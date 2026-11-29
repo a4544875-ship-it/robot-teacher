@@ -972,6 +972,7 @@ function home(gb){if(global.__SOC_BUNDLE_URL&&BST!==2){gb.className='games one';
   h+=(global.__town?'':townHtml(id));h+='<div class="soc-book"><h3>家鄉護照・集徽章</h3><div class="soc-bdg">'+m.units.filter(function(u){return u.ls.length}).map(function(u){var on=kid&&unitBadge(id,u);return '<span class="'+(on?'on':'')+'"><em><img src="'+img('badge')+'" alt=""><b>'+esc(u.n.length>4?u.n.slice(0,4):u.n)+'</b></em>'+esc(u.n)+'</span>'}).join('')+'</div></div>';
   h+='<p class="soc-note">點地圖上的小島開始闖關。每一課答對 7 成以上拿 2 顆星，整站每一課都有 2 顆星就能拿到家鄉徽章；9 成以上拿 3 顆星，還能提早去下一站（最多超前 3 站）。答錯的題目會在「錯題複習站」再出現。</p></div>';
   gb.className='games one';gb.innerHTML=h;
+  if(global.__socialGuardian27)global.__socialGuardian27.entry(gb);
   gb.querySelectorAll('[data-u]').forEach(function(b){b.addEventListener('click',function(){var u=UK[b.dataset.u],st=openState(id,u);
     if(st==='build'){C.sfx('no');C.say('「'+u.n+'」還在建造中，很快就開放！','oops');return}
     if(st==='lock'){C.sfx('no');C.say('「'+u.n+'」學校還沒教到喔！把前面的站都拿到 3 顆星，就能提早去。','oops');return}

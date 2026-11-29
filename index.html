@@ -87,7 +87,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <script src="assets/v12/tutor.js?v=12.0.1"></script>
 <script src="assets/v13/parent.js?v=16.4.0"></script>
 <script src="assets/v14/care.js?v=14.1.0"></script>
-<script src="assets/v15/social.js?v=23.0.0"></script>
+<script src="assets/v15/social.js?v=27.0.0"></script>
 <script src="assets/v15/adv.js?v=22.1.0"></script>
 <script src="assets/v15/town.js?v=16.2.0"></script>
 <script src="assets/v16/expert-sci.js?v=16.3.0"></script>
@@ -105,6 +105,10 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <link rel="stylesheet" href="assets/v26/science.css?v=26.0.0">
 <script src="assets/v26/science-core.js?v=26.0.0"></script>
 <script src="assets/v26/science.js?v=26.0.0"></script>
+<link rel="stylesheet" href="assets/v27/guardian.css?v=27.0.0">
+<script src="assets/v27/guardian-core.js?v=27.0.0"></script>
+<script src="assets/v27/guardian-store.js?v=27.0.0"></script>
+<script src="assets/v27/guardian.js?v=27.0.0"></script>
 <script src="assets/v24/core.js?v=24.0.1"></script>
 </head>
 <body>
@@ -5905,6 +5909,13 @@ if(window.SocialFactory)try{(function(){
     finishBonus:function(score,total){var x=Store.finishGame(who,'soc',{score:score,total:total,roundPts:roundPts,eg:egrade});Learn.play('soc');return x},
     goHome:function(){gOpen='soc';backGameHome()},addCleanup:function(f){var c0=cleanupGame;cleanupGame=function(){try{f()}catch(e){}return c0.apply(this,arguments)}}});
   window.__soc=SOCX;
+  /* GUARDIAN_V27_START: additive mode; original social lessons and rewards remain native. */
+  if(window.SocialGuardian27)window.__socialGuardian27=SocialGuardian27({Store:Store,SOC:SOCX,who:function(){return who},isKid:isKid,sfx:sfx,confetti:confetti,
+    cleanup:function(){cleanupGame()},home:function(){gOpen='soc';backGameHome();updatePill()},
+    award:function(owner,points){Store.award(owner,points,'soc')},
+    finish:function(owner,points,stars){Learn.play('soc');return Store.finishGame(owner,'soc',{score:stars,total:3,roundPts:points,eg:egrade})||0},
+    addCleanup:function(f){var oldCleanup=cleanupGame;cleanupGame=function(){f();return oldCleanup.apply(this,arguments)}}});
+  /* GUARDIAN_V27_END */
   if(window.AdvFactory){var ADV=window.AdvFactory({SOC:SOCX,Store:Store,Net:Net,isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,kidName:function(){return nm()},
     award:function(n){var g0=curGame;curGame='soc';try{award(n)}finally{curGame=g0}},finishBonus:function(score,total){var x=Store.finishGame(who,'soc',{score:score,total:total,roundPts:0,eg:egrade});Learn.play('socadv');return x},
     refresh:function(){try{if(gOpen==='soc'&&!curGame)renderGameHome();updatePill()}catch(e){}}});ADV.css();window.__socAdv=ADV}
