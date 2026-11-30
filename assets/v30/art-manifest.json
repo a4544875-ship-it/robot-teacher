@@ -1,0 +1,29 @@
+[
+  {
+    "name": "lion-front",
+    "source": "exec-d0effd10-455e-45e6-a934-883051a779b3.png",
+    "runtimeSize": [
+      384,
+      474
+    ],
+    "bytes": 43248
+  },
+  {
+    "name": "lion-back",
+    "source": "exec-89525e2f-0e58-4137-94ee-24dec5484ad8.png",
+    "runtimeSize": [
+      384,
+      474
+    ],
+    "bytes": 39042
+  },
+  {
+    "name": "lion-side",
+    "source": "exec-14f223a9-7c3c-4828-9512-34389bd7dbf0.png",
+    "runtimeSize": [
+      384,
+      474
+    ],
+    "bytes": 30830
+  }
+]
