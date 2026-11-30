@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),K=require('../assets/v29/community-core'),Host=require('../assets/v31/community-host');
+const clone=x=>JSON.parse(JSON.stringify(x)),kids={a:{name:'甲',sa:{xp:300,c:42,z:{'3a3':3,'3b1':2},t:{'3a3':1}},so:{keep:7}},b:{name:'乙',sa:{xp:10,c:5}}};let who='a',child=true,eligible=true,awards=0,writes=0;
+const Store={kid:id=>kids[id],mut:(id,f)=>{writes++;f(kids[id]);}};
+const config=()=>({owner:who,who:()=>who,isKid:()=>child,eligible:()=>eligible,zone:'3b1',Store,reward:s=>{awards++;return {stars:3,xp:90,coins:30,social:30}}});
+const finishState=()=>{let s=K.fresh();for(const p of K.places){K.act(s,'pick',p.item);K.act(s,'use',p.id)}for(const p of K.places)K.act(s,'use',p.id);return s};
+const before=clone(kids.a),one=Host.createSession(config());assert.deepEqual(one.load(),K.fresh());assert.throws(()=>one.finish(K.fresh()));let done=finishState();one.save(done);assert.equal(one.finish(done).status,'complete');assert.equal(one.finish(done).status,'complete');assert.equal(awards,1);
+const reload=Host.createSession(config());assert.ok(reload.load().done);reload.finish(done);assert.equal(awards,1);reload.restart();assert.throws(()=>one.save(done));assert.deepEqual(reload.load(),K.fresh());assert.equal(kids.a.sa.xp,before.sa.xp);assert.equal(kids.a.sa.c,before.sa.c);assert.deepEqual(kids.a.so,before.so);assert.deepEqual(kids.a.sa.z,before.sa.z);
+who='b';assert.throws(()=>reload.save(K.fresh()));const two=Host.createSession(config());assert.deepEqual(two.load(),K.fresh());assert.equal(kids.a.sa.community31['3b1'].state.done,false);two.stop();assert.throws(()=>two.save(K.fresh()));
+eligible=false;const demo=Host.createSession(config());demo.load();demo.save(done);assert.equal(demo.finish(done).status,'practice');assert.equal(awards,1);assert.equal(kids.b.sa.community31['3b1'].state.done,false);
+child=false;const beforeTeacher=writes,teacher=Host.createSession(config());teacher.load();teacher.save(done);teacher.finish(done);assert.equal(writes,beforeTeacher);
+who='a';child=true;eligible=true;let attempts=0;const failing=Host.createSession({...config(),zone:'test',reward(){attempts++;throw Error('offline')}});failing.load();failing.save(done);assert.equal(failing.finish(done).status,'pending');failing.finish(done);assert.equal(attempts,1);assert.throws(()=>failing.restart());
+// Verify the extracted native reward path preserves the old completion formula.
+const source=fs.readFileSync(require.resolve('../assets/v15/adv.js'),'utf8'),helper=source.slice(source.indexOf('function completeZone('),source.indexOf('Game.prototype.finish=function()'));
+for(const [miss,hurt,stars]of [[0,0,3],[1,0,2],[0,3,2],[4,0,1]]){
+ const kid={sa:{xp:300,c:42,z:{'3b1':3},t:{old:1},community31:{keep:1}},so:{keep:7}},calls=[];
+ const box={C:{who:()=> 'a',isKid:()=>true,award:n=>calls.push(['award',n]),finishBonus:(a,b)=>{calls.push(['bonus',a,b]);return 4}},sa:()=>kid.sa,saMut:(id,f)=>{kid.sa.z=kid.sa.z||{};kid.sa.t=kid.sa.t||{};f(kid.sa)},lvOf:xp=>Math.floor(xp/100)};
+ const settle=vm.runInNewContext(helper+';completeZone',box),r=settle({k:'3b1'},{miss,hurt,xp:12,coins:7});assert.equal(r.stars,stars);assert.equal(kid.sa.xp,300+12+stars*30);assert.equal(kid.sa.c,42+7+stars*10);assert.equal(kid.sa.z['3b1'],3);assert.equal(kid.sa.t.old,1);assert.equal(kid.sa.community31.keep,1);assert.equal(kid.so.keep,7);assert.equal(r.social,34);assert.deepEqual(calls,[['award',3],['bonus',Math.max(0,8-miss),8]]);
+}
+console.log('PASS: per-child isolation, no trial migration, completion guard, reload dedupe, stale-run and owner guards, demo/parent no rewards, pending reward safety, and native reward parity.');
+
+who='a';child=true;eligible=true;const throttled=Host.createSession({...config(),zone:'frequency'});let pos=throttled.load(),startWrites=writes;for(let i=0;i<30;i++){pos.x+=1;throttled.save(pos);}assert.equal(writes,startWrites,'Walking should not write cloud state each second');throttled.stop();assert.equal(writes,startWrites+1,'Exit flushes final position');const saved=kids.a.sa.community31.frequency.state;assert.equal(saved.x,pos.x);
+const checkpoint=Host.createSession({...config(),zone:'checkpoint'});let carry=checkpoint.load();startWrites=writes;K.act(carry,'pick','book');checkpoint.save(carry);assert.equal(writes,startWrites+1,'Item pickup is saved immediately');console.log('PASS: movement saves are batched, exit flushes position, and item milestones persist immediately.');

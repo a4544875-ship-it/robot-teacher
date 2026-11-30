@@ -3,8 +3,10 @@
   'use strict';
   const K=Community29,N=CommunityNav,$=s=>document.querySelector(s);
   const canvas=$('canvas'),ctx=canvas.getContext('2d'),stage=$('#stage'),panel=$('#panel');
+  const host=window.frameElement&&window.frameElement.__communityHost||null;
+  if(location.pathname.indexOf('/games/lion-community/')!==-1&&!host){document.querySelector('#app').innerHTML='<header><h1>請從社會遊戲樂園進入</h1></header><p style="padding:24px"><a style="color:white" href="./">回遊戲首頁選擇帳號</a></p>';return;}
   const key='lion-community29-pilot',reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  let s;try{s=K.restore(JSON.parse(localStorage.getItem(key)))}catch(e){s=K.fresh()}
+  let s;try{s=K.restore(host?host.load():JSON.parse(localStorage.getItem(key)))}catch(e){if(host){if(host.failure)host.failure(e.message);$('#goal b').textContent=e.message;$('#act').disabled=true;if($('#exit'))$('#exit').onclick=host.exit;return;}s=K.fresh()}
   Object.assign(s,N.project(s.x,s.y));
   const art={},files=['community-world','library','post-office','park-pavilion','mist-monster','book','parcel','repair-kit'];
   let rig,ready=false,paused=true,last=0,time=0,saveClock=0,noticeUntil=4,jumping=0;
@@ -13,17 +15,18 @@
   const builds={};let safeHead=96;
   function setText(e,t){if(e.textContent!==t){e.textContent=t;return true}return false}
   function measureHud(){safeHead=$('#goal').offsetTop+$('#goal').offsetHeight+12}
-  function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch(e){toast('這個瀏覽器暫時無法保存進度。')}}
+  function save(force=false){try{if(host)host.save(s,force);else localStorage.setItem(key,JSON.stringify(s));return true;}catch(e){if(host)paused=true;toast(host?e.message:'這個瀏覽器暫時無法保存進度。',8);return false;}}
   function toast(t,seconds=3){$('#notice').textContent=t;noticeUntil=time+seconds;$('#notice').hidden=false}
   function show(html){
-    paused=true;keys={};move={x:0,y:0};walking=false;panel.innerHTML=html;panel.showModal();
+    paused=true;keys={};move={x:0,y:0};walking=false;if(panel.open)panel.close();panel.innerHTML=html;panel.showModal();
     panel.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{panel.close();paused=false;last=0});
   }
-  function intro(){show('<img src="assets/v29/community-world.webp" alt="社區街道"><h2>讓家鄉重新熱鬧起來！</h2><p>沿街道找回物品，送到設施門口，讓圖書館、郵局與公園恢復開放。</p><p class="hint">搖桿、方向鍵或點道路移動。河流、建築物、花圃與欄杆不能穿過；過河要走橋。靠近後按右邊按鈕互動。</p><p class="hint">這是獨立試玩版，不計正式積分，成果保存在目前瀏覽器。</p><button data-close class="primary">'+(s.restored.length||s.carry?'繼續冒險':'開始冒險')+'</button>')}
+  function intro(){show('<img src="assets/v29/community-world.webp" alt="社區街道"><h2>讓家鄉重新熱鬧起來！</h2><p>沿街道找回物品，送到設施門口，讓圖書館、郵局與公園恢復開放。</p><p class="hint">搖桿、方向鍵或點道路移動。河流、建築物、花圃與欄杆不能穿過；過河要走橋。靠近後按右邊按鈕互動。</p><p class="hint">'+(host?(host.mode==='formal'?'探索成果會存到目前孩子的帳號，過關沿用冒險獎勵。':'目前為體驗模式，取得本單元的家鄉徽章後可記錄正式過關獎勵。'):'這是獨立試玩版，不計正式積分，成果保存在目前瀏覽器。')+'</p><button data-close class="primary">'+(s.restored.length||s.carry?'繼續冒險':'開始冒險')+'</button>')}
   function finish(){
-    finishAt=0;
-    show('<h2>社區重新開放了！</h2><p>你恢復了三處設施，也用正確的設施用途打散迷霧。</p><p>✓ 圖書館：借書、閱讀<br>✓ 郵局：寄信、寄包裹<br>✓ 公園：散步、遊戲與休閒</p><p class="hint">對應原題庫：居住地方的生活、地方的居民活動。本次不計正式積分。</p><div class="choices"><button id="again">再探索一次</button><button data-close>看看修復成果</button></div>');
-    $('#again').onclick=()=>{s=K.fresh();Object.assign(s,N.project(s.x,s.y));route=null;action=null;jumping=0;particles=[];Object.keys(builds).forEach(k=>delete builds[k]);save();panel.close();paused=false;last=0;updateHud();toast('新的探索開始了！')};
+    finishAt=0;let receipt=null;if(host){try{receipt=host.finish(s);}catch(e){show('<h2>成果尚未確認</h2><p>'+e.message+'</p><button data-close>回到街道</button>');return;}}
+    const rewards=receipt?(receipt.status==='complete'?'<p class="hint">過關成果已記錄<br>'+('★'.repeat(receipt.stars||0))+'<br>經驗 +'+(+receipt.xp||0)+' · 家鄉幣 +'+(+receipt.coins||0)+' · 社會分 +'+(+receipt.social||0)+'</p>':receipt.status==='pending'?'<p class="hint">成果已保留，獎勵尚待確認；不會重複發放。</p>':'<p class="hint">體驗完成！取得本單元的家鄉徽章後，可挑戰正式過關獎勵。</p>'):'<p class="hint">對應原題庫：居住地方的生活、地方的居民活動。本次不計正式積分。</p>';
+    show('<h2>社區重新開放了！</h2><p>你恢復了三處設施，也用正確的設施用途打散迷霧。</p><p>✓ 圖書館：借書、閱讀<br>✓ 郵局：寄信、寄包裹<br>✓ 公園：散步、遊戲與休閒</p>'+rewards+'<div class="choices"><button id="again">再探索一次</button><button data-close>看看修復成果</button></div>');
+    $('#again').onclick=()=>{try{s=host?K.restore(host.restart()):K.fresh();}catch(e){let error=panel.querySelector('[role=alert]');if(!error){error=document.createElement('p');error.setAttribute('role','alert');panel.appendChild(error)}error.textContent=e.message;return;}Object.assign(s,N.project(s.x,s.y));route=null;action=null;jumping=0;particles=[];Object.keys(builds).forEach(k=>delete builds[k]);save();panel.close();paused=false;last=0;updateHud();toast('新的探索開始了！')};
   }
   function resize(){
     const r=stage.getBoundingClientRect();W=r.width;H=r.height;const d=Math.min(devicePixelRatio||1,2);
@@ -57,14 +60,15 @@
     if(paused||action)return;if(s.done){finish();return}if(!near)return;
     const kind=s.restored.length===3?'roar':s.carry?'deliver':'pick',command=kind==='pick'?'pick':'use';
     const preview=K.act(K.restore(JSON.parse(JSON.stringify(s))),command,near.id);
-    if(!preview.ok){toast(preview.text);return}
+    if(!preview.ok){K.act(s,command,near.id);save();toast(preview.text);return}
+    if(host&&host.sfx)host.sfx('tap');
     action={kind,command,target:near,item:kind==='pick'?near.id:s.carry,elapsed:0,duration:kind==='pick'?.95:kind==='deliver'?1.6:1.25};
     route=null;move={x:0,y:0};keys={};walking=false;jumping=0;
     face(near.x-s.x,near.y-s.y);updateHud();
   }
   function commitAction(){
     const a=action,r=K.act(s,a.command,a.target.id);action=null;
-    if(r.ok){save();burst(a.target.x,a.target.y-20);if(r.build)builds[a.target.id]=time;if(s.done)finishAt=time+1.1;}
+    if(r.ok){if(!save())return;if(host&&host.sfx)host.sfx('win');burst(a.target.x,a.target.y-20);if(r.build)builds[a.target.id]=time;if(s.done)finishAt=time+1.1;}
     toast(r.text+(r.build&&s.restored.length===3?' 迷霧怪出現了！':''));updateHud();
   }
   function navigate(x,y,name='目的地'){
@@ -72,6 +76,7 @@
     route=next;routeName=name;blockedMark=null;
     toast('沿道路前往'+name,1.6);
   }
+  if($('#exit'))$('#exit').onclick=()=>{save(true);if(host)host.exit();};
   $('#act').onclick=interact;
   $('#jump').onclick=()=>{if(!paused&&!action&&jumping<=0)jumping=.65};
   $('#pause').onclick=()=>{save();show('<h2>休息一下</h2><p>探索與修復進度已保存。尚未完成的交付動作，會在回來後繼續。</p><button data-close>繼續冒險</button>')};
@@ -106,7 +111,7 @@
   });
   addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
   addEventListener('blur',()=>{keys={};release();save()});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){save();keys={};release();paused=true;if(!panel.open)show('<h2>進度已保存</h2><button data-close>繼續探索</button>')}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){save(true);keys={};release();paused=true;if(!panel.open)show('<h2>進度已保存</h2><button data-close>繼續探索</button>')}});
   panel.addEventListener('cancel',()=>{paused=false;last=0});addEventListener('resize',resize);
   function simulate(dt){
     time+=dt;walking=false;
@@ -191,6 +196,6 @@
       const src=art[name],c=document.createElement('canvas');c.width=K.places.some(p=>p.id===name)?660:320;c.height=Math.round(c.width*src.height/src.width);c.getContext('2d').drawImage(src,0,0,c.width,c.height);art[name]=c;
       if(K.places.some(p=>p.id===name)){const dim=document.createElement('canvas');dim.width=c.width;dim.height=c.height;const d=dim.getContext('2d');d.filter='saturate(.25) brightness(.75)';d.globalAlpha=.65;d.drawImage(c,0,0);art[name+'-dim']=dim;}
     }
-    art.trail=trailArt();rig=LionActor.create({front:art['lion-front'],back:art['lion-back'],side:art['lion-side']});ready=true;resize();updateHud();if(s.done)finish();else intro();requestAnimationFrame(frame);
-  }).catch(e=>{$('#goal b').textContent='圖片載入未完成，請重新開啟';toast(e.message)});
+    art.trail=trailArt();rig=LionActor.create({front:art['lion-front'],back:art['lion-back'],side:art['lion-side']});ready=true;resize();updateHud();if(host&&host.ready)host.ready();if(s.done)finish();else intro();requestAnimationFrame(frame);
+  }).catch(e=>{$('#goal b').textContent='圖片載入未完成，請重新開啟';toast(e.message);if(host&&host.failure)host.failure('場景載入未完成，請返回後重試。')});
 })();

@@ -99,7 +99,7 @@ function addCss(){if(css)return;css=true;var st=document.createElement('style');
 
 /* ================= 社會島首頁的入口 ================= */
 function entry(){var id=C.who(),s=sa(id),lv=lvOf(+s.xp||0),nz=0;ZONES.forEach(function(z){if(zoneOpen(id,z)==='open')nz++});
-  return '<button class="soc-advtop" data-advtop="1"><img src="'+img('l_run')+'" alt=""><b>小石獅守護家鄉</b><span class="lv"><i>Lv.'+lv+'</i><i>寶物 '+Object.keys(s.t||{}).length+'</i></span></button>'}
+  return '<button class="soc-advtop" data-advtop="1"><img src="assets/v30/lion-front.webp" alt=""><b>小石獅守護家鄉</b><span class="lv"><i>Lv.'+lv+'</i><i>寶物 '+Object.keys(s.t||{}).length+'</i></span></button>'}
 
 /* ================= 大廳 ================= */
 var ROOT=null;
@@ -108,10 +108,10 @@ function open(){addCss();close();try{musPrev=global.Music.want();global.Music.pl
 function close(){if(G)G.stop();G=null;if(ROOT){ROOT.remove();ROOT=null;try{global.Music.play(musPrev||'soc')}catch(e){}}try{C.Net.off()}catch(e){}C.refresh&&C.refresh()}
 function lobby(){try{global.Music.play('adv')}catch(e){}var id=C.who(),s=sa(id),xp=+s.xp||0,lv=lvOf(xp),nx=LV[lv]||LV[LV.length-1],pv=LV[lv-1]||0;
   var h='<div class="sav-lob"><div class="sav-lh"><button class="sav-x" data-x="1" aria-label="離開">✕</button><h2>小石獅守護家鄉</h2></div>';
-  h+='<div class="sav-me"><img src="'+img('l_front')+'" alt=""><div class="t"><b>'+(C.isKid()?esc(C.kidName())+' 的小石獅':'小石獅')+'・Lv.'+lv+'</b><div class="sav-xp"><i style="width:'+Math.min(100,Math.round((xp-pv)/Math.max(1,nx-pv)*100))+'%"></i></div><small>經驗 '+xp+(lv<LV.length?' / '+nx:'')+'・家鄉幣 '+(+s.c||0)+'・愛心 '+(4+Math.min(3,Math.floor(lv/3)))+' 顆・吼聲範圍 '+(4.5+lv*.2).toFixed(1)+'</small></div></div>';
-  h+='<p class="sav-note">搗蛋怪把家鄉的寶物偷走了！外面的站拿到家鄉徽章，冒險裡那一區就會開放。每一區要跑酷、用動作答題，最後打倒搗蛋怪拿回寶物。'+(DEMO?'<b>測試版：還沒通過的區也先開放試玩。</b>':'')+'</p>';
+  h+='<div class="sav-me"><img src="assets/v30/lion-front.webp" alt=""><div class="t"><b>'+(C.isKid()?esc(C.kidName())+' 的小石獅':'小石獅')+'・Lv.'+lv+'</b><div class="sav-xp"><i style="width:'+Math.min(100,Math.round((xp-pv)/Math.max(1,nx-pv)*100))+'%"></i></div><small>經驗 '+xp+(lv<LV.length?' / '+nx:'')+'・家鄉幣 '+(+s.c||0)+'・愛心 '+(4+Math.min(3,Math.floor(lv/3)))+' 顆・吼聲範圍 '+(4.5+lv*.2).toFixed(1)+'</small></div></div>';
+  h+='<p class="sav-note">搗蛋怪把家鄉的寶物偷走了！外面的站拿到家鄉徽章，冒險裡那一區就會開放。沿路探索、用動作完成任務，最後取回家鄉寶物。'+(DEMO?'<b>測試版：還沒通過的區也先開放試玩。</b>':'')+'</p>';
   h+='<div class="sav-zs">';ZONES.forEach(function(z,i){var st=zoneOpen(id,z),stars=+(s.z||{})[z.k]||0;
-    h+='<button class="sav-z '+st+'" data-z="'+i+'">'+(st==='open'?'<span class="tag">已解鎖</span>':st==='demo'?'<span class="tag d">試玩</span>':'')+'<img class="b" src="'+img(z.boss)+'" alt=""><b>'+esc(z.n)+'</b><small>'+(st==='build'?'建造中':st==='lock'?'外面的站拿到徽章才開放':'魔王：'+esc(z.bn))+'</small><span class="st">'+[0,1,2].map(function(j){return j<stars?'★':'☆'}).join('')+'</span></button>'});
+    h+='<button class="sav-z '+st+'" data-z="'+i+'">'+(st==='open'?'<span class="tag">已解鎖</span>':st==='demo'?'<span class="tag d">試玩</span>':'')+'<img class="b" src="'+(z.k==='3b1'?'assets/v29/mist-monster.webp':img(z.boss))+'" alt=""><b>'+esc(z.n)+'</b><small>'+(st==='build'?'建造中':st==='lock'?'外面的站拿到徽章才開放':(z.k==='3b1'?'探索社區・恢復設施':'魔王：'+esc(z.bn)))+'</small><span class="st">'+[0,1,2].map(function(j){return j<stars?'★':'☆'}).join('')+'</span></button>'});
   h+='</div><h3 style="margin:4px 0 0">寶物館</h3><div class="sav-trs">'+ZONES.map(function(z){var on=(s.t||{})[z.k];return '<span class="'+(on?'':'off')+'"><img src="'+img(z.tr[0])+'" alt="">'+esc(on?z.tr[1]:'？？？')+'</span>'}).join('')+'</div></div>';
   ROOT.innerHTML=h;
   ROOT.querySelector('[data-x]').addEventListener('click',function(){C.sfx('tap');close()});
@@ -119,7 +119,7 @@ function lobby(){try{global.Music.play('adv')}catch(e){}var id=C.who(),s=sa(id),
     if(st==='build'){C.sfx('no');C.say('「'+z.n+'」還在建造中！','oops');return}
     if(st==='lock'){C.sfx('no');C.say('先在外面的站拿到「'+(SOC._units[z.k]||{}).n+'」的家鄉徽章！','oops');return}
     C.sfx('tap');pickMode(z)})})}
-function pickMode(z){var h='<div class="sav-mod"><div class="sav-card sav-pick"><div class="who"><img src="'+img(z.boss)+'" alt=""><h3>'+esc(z.n)+'<br><small style="font-size:15px;color:#b05a1d">魔王：'+esc(z.bn)+'</small></h3></div><p class="sav-note">約 5 分鐘：跑酷 → 跳對的平台 → 吼開對的門 → 送東西 → 搬東西分類 → 打倒魔王。</p><div class="row"><button class="sav-go" data-m="1">一個人玩</button><button class="sav-go g" data-m="2">兩人連線</button><button class="sav-go s" data-m="0">返回</button></div></div></div>';
+function pickMode(z){var h='<div class="sav-mod"><div class="sav-card sav-pick"><div class="who"><img src="'+(z.k==='3b1'?'assets/v29/mist-monster.webp':img(z.boss))+'" alt=""><h3>'+esc(z.n)+'<br><small style="font-size:15px;color:#b05a1d">魔王：'+esc(z.k==='3b1'?'迷霧怪':z.bn)+'</small></h3></div><p class="sav-note">'+(z.k==='3b1'?'單人：探索街道、拿取物品、修復設施、打散迷霧。雙人：合作守護家鄉。':'約 5 分鐘：跑酷 → 跳對的平台 → 吼開對的門 → 送東西 → 搬東西分類 → 打倒魔王。')+'</p><div class="row"><button class="sav-go" data-m="1">一個人玩</button><button class="sav-go g" data-m="2">兩人連線</button><button class="sav-go s" data-m="0">返回</button></div></div></div>';
   var d=document.createElement('div');d.innerHTML=h;var m=d.firstChild;ROOT.appendChild(m);
   m.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');m.remove();var v=b.dataset.m;if(v==='1')start(z,null);else if(v==='2')coopLobby(z)})})}
 /* ---------- 兩人連線大廳 ---------- */
@@ -148,8 +148,12 @@ function pickQs(z,R){var P=pool(z),choice=P.filter(function(q){return (q.t==='mc
 function opts(q,R,n){var o=shufR([q.a].concat(shufR(q.o,R).slice(0,(n||3)-1)),R);return o}
 function optLabel(q,v){return q.t==='mi'?cap(v):v}
 
+function startCommunity(z){var owner=C.who();G=global.CommunityAdventure31.mount({root:ROOT,zone:z.k,owner:owner,Store:C.Store,who:C.who,isKid:C.isKid,
+  eligible:function(){return zoneOpen(owner,z)==='open'},sfx:C.sfx,
+  reward:function(state){return completeZone(z,{miss:state.miss||0,hurt:0,xp:0,coins:0})},
+  exit:function(){if(G)G.stop();G=null;lobby();C.refresh&&C.refresh()}})}
 /* ================= 3D 遊戲 ================= */
-function start(z,net){if(!ROOT)return;ROOT.innerHTML='<div class="sav-mod"><div class="sav-card"><h3>載入 3D 冒險中…</h3></div></div>';
+function start(z,net){if(!ROOT)return;if(z.k==='3b1'&&!net&&global.CommunityAdventure31){startCommunity(z);return}ROOT.innerHTML='<div class="sav-mod"><div class="sav-card"><h3>載入 3D 冒險中…</h3></div></div>';
   loadThree().then(function(TH){T=TH;if(!ROOT)return;G=new Game(z,net);G.run()},function(){ROOT.innerHTML='<div class="sav-mod"><div class="sav-card"><h3>3D 載入失敗</h3><p>請確認網路後再試一次。</p><button class="sav-go" id="savBack">回大廳</button></div></div>';ROOT.querySelector('#savBack').onclick=lobby})}
 
 function Game(z,net){this.z=z;this.net=net;this.seed=net?net.seed:Math.floor(Math.random()*1e9);this.R=rng(this.seed);this.Q=pickQs(z,this.R)}
@@ -453,9 +457,10 @@ Game.prototype.prog=function(){var g=this,p=Math.max(0,Math.min(1,-g.P.z/190));i
 Game.prototype.ask=function(t,btns){var g=this;g.paused=true;var m=document.createElement('div');m.className='sav-mod';m.innerHTML='<div class="sav-card"><h3>'+esc(t)+'</h3><div style="display:flex;gap:10px;justify-content:center">'+btns.map(function(b,i){return '<button class="sav-go'+(i?' s':'')+'" data-i="'+i+'">'+esc(b[0])+'</button>'}).join('')+'</div></div>';ROOT.appendChild(m);
   m.querySelectorAll('[data-i]').forEach(function(b){b.addEventListener('click',function(){m.remove();g.paused=false;var f=btns[+b.dataset.i][1];if(f)f()})})};
 /* ---------- 結算 ---------- */
-Game.prototype.finish=function(){var g=this;if(g.ended)return;g.ended=true;g.paused=true;var id=C.who(),z=g.z,st=g.miss===0&&g.hurt<=2?3:g.miss<=2?2:1,xp=(g.xp||0)+st*30,coins=g.coins+st*10,first=false,lv0=lvOf(+sa(id).xp||0),bonus=0;
+function completeZone(z,g){var id=C.who(),st=g.miss===0&&g.hurt<=2?3:g.miss<=2?2:1,xp=(g.xp||0)+st*30,coins=(g.coins||0)+st*10,first=false,lv0=lvOf(+sa(id).xp||0),bonus=0;
   if(C.isKid()){saMut(id,function(o){o.xp=(+o.xp||0)+xp;o.c=(+o.c||0)+coins;o.z[z.k]=Math.max(+o.z[z.k]||0,st);if(!o.t[z.k]){o.t[z.k]=1;first=true}o.n=(+o.n||0)+1});C.award(3);bonus=C.finishBonus(Math.max(0,8-g.miss),8)||0}
-  var lv1=lvOf(+sa(id).xp||0);
+  return {stars:st,xp:xp,coins:coins,first:first,lv0:lv0,lv1:lvOf(+sa(id).xp||0),bonus:bonus,social:30+bonus}}
+Game.prototype.finish=function(){var g=this;if(g.ended)return;g.ended=true;g.paused=true;var id=C.who(),z=g.z,r=completeZone(z,g),st=r.stars,xp=r.xp,coins=r.coins,first=r.first,lv0=r.lv0,bonus=r.bonus,lv1=r.lv1;
   var m=document.createElement('div');m.className='sav-mod';m.innerHTML='<div class="sav-card sav-end"><h3 style="text-align:center">「'+esc(z.n)+'」守護成功！</h3><div class="sav-stars">'+[0,1,2].map(function(j){return '<i class="'+(j<st?'on':'')+'">★</i>'}).join('')+'</div>'+
     (first?'<div class="tr"><img src="'+img(z.tr[0])+'" alt="">拿回寶物：'+esc(z.tr[1])+'</div>':'')+
     '<div class="rw"><span>經驗 +'+xp+'</span><span>家鄉幣 +'+coins+'</span><span>社會分 +'+(30+bonus)+'</span>'+(lv1>lv0?'<span style="background:#e3f6ea">升級到 Lv.'+lv1+'！</span>':'')+'</div>'+
