@@ -1,0 +1,147 @@
+[
+  {
+    "name": "community-world",
+    "source": "exec-11ac3c59-a3ec-409a-858a-ea1facdba9db.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alphaExtrema": null,
+    "transparentFraction": 0,
+    "runtimeSize": [
+      1536,
+      1024
+    ],
+    "runtimeBytes": 547226
+  },
+  {
+    "name": "library",
+    "source": "exec-217f441f-a1ff-4c73-8ae4-17fea67ad6cc.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "transparentFraction": 0.5129515329996744,
+    "runtimeSize": [
+      768,
+      512
+    ],
+    "runtimeBytes": 101304
+  },
+  {
+    "name": "post-office",
+    "source": "exec-4657e2ea-63f3-42f2-9775-9affd9f852e2.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "transparentFraction": 0.5729967753092448,
+    "runtimeSize": [
+      768,
+      512
+    ],
+    "runtimeBytes": 89886
+  },
+  {
+    "name": "park-pavilion",
+    "source": "exec-a35b3095-3593-4c50-b921-f470052bcda4.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "transparentFraction": 0.45981280008951825,
+    "runtimeSize": [
+      768,
+      512
+    ],
+    "runtimeBytes": 122670
+  },
+  {
+    "name": "mist-monster",
+    "source": "exec-d1abced2-ec5f-42dd-b719-3c7ca0ab7f67.png",
+    "size": [
+      1293,
+      1217
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "runtimeSize": [
+      420,
+      395
+    ],
+    "runtimeBytes": 38152
+  },
+  {
+    "name": "book",
+    "source": "exec-bd6c1f69-91f5-4233-a4f1-e46c728e6e3e.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "runtimeSize": [
+      420,
+      384
+    ],
+    "runtimeBytes": 43532
+  },
+  {
+    "name": "parcel",
+    "source": "exec-612f8d7f-00a2-45e8-bde9-1090d015c022.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      254
+    ],
+    "runtimeSize": [
+      420,
+      280
+    ],
+    "runtimeBytes": 25696
+  },
+  {
+    "name": "repair-kit",
+    "source": "exec-52b2f495-7cde-4f49-8e20-ccf936bef228.png",
+    "size": [
+      1312,
+      1199
+    ],
+    "mode": "RGBA",
+    "alphaExtrema": [
+      0,
+      255
+    ],
+    "runtimeSize": [
+      420,
+      384
+    ],
+    "runtimeBytes": 54766
+  }
+]
