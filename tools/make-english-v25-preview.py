@@ -12,7 +12,7 @@ var qaArgs=new URLSearchParams(location.search),qaGame=qaArgs.get('game')||'towe
 if(qaArgs.has('fixed'))PGX.pool=function(){return WORDS.filter(function(w){return ['cat','dog','pig','book','bag','hat','car','ball','cup'].indexOf(w[0])>=0})};
 if(qaArgs.has('net')){Net.set=function(){};Net.off=function(){};Net.peers=function(){return {qa_peer:{tok:'qa-v25-race',k:'ren',n:'測試隊友',sc:0,pr:0}}};}
 if(qaArgs.has('safe')){var qaStyle=document.createElement('style');qaStyle.textContent='.v25-game{--v25-left:44px!important;--v25-right:20px!important;--v25-bottom:20px!important}';document.head.appendChild(qaStyle);}
-startGame(GAMES.filter(function(g){return g.id===qaGame})[0]);if(qaArgs.has('play'))setTimeout(function(){var b=document.querySelector('#mSolo');if(b)b.click()},250);
+if(qaGame==='library'){gOpen=qaArgs.get('subject')||'en';renderGameHome();}else startGame(GAMES.filter(function(g){return g.id===qaGame})[0]);if(qaArgs.has('play'))setTimeout(function(){var b=document.querySelector('#mSolo');if(b)b.click()},250);
 """
 s=s[:a]+fixture+s[b:]
 s=s.replace('var sc=a.sc,my=0,op=0,',"var sc=a.sc,my=+(new URLSearchParams(location.search).get('floor')||0),op=0,")
