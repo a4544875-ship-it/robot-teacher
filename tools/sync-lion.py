@@ -3,7 +3,7 @@
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];p=root/'assets/v15/adv.js';s=p.read_text(encoding='utf-8')
 a='/* LION_PREMIUM_START */';b='/* LION_PREMIUM_END */'
-block=a+'\n'+(root/'assets/v15/adv-premium-source.js').read_text(encoding='utf-8')+'\n'+b+'\n'
+block=a+'\n'+(root/'assets/v15/adv-premium-source.js').read_text(encoding='utf-8')+'\n'+(root/'assets/v38/lion-polish-source.js').read_text(encoding='utf-8-sig')+'\n'+(root/'assets/v39/island-art-source.js').read_text(encoding='utf-8-sig')+'\n'+b+'\n'
 if a in s:
  start=s.index(a);end=s.index(b,start)+len(b)+1;s=s[:start]+block+s[end:]
 else:

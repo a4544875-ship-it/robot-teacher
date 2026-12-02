@@ -15,14 +15,14 @@ function p16Mats(g){var p=g.p16;if(p.mats)return p.mats;var c=p16Palette(g);retu
  * guardian with a broad curly mane, stone paws, red cape and golden bell. */
 function p16Lion(g,body,parts,m,height,makeMat){
  body.scale.setScalar(height/1.88);
- var stone=m.stone,light=m.light,dark=m.dark,ink=m.ink,white=m.white,red=m.red,gold=m.gold;
- stone.color.setHex(0x9e9082).convertSRGBToLinear();light.color.setHex(0xbfac98).convertSRGBToLinear();dark.color.setHex(0x7e6d5d).convertSRGBToLinear();
+ var stone=m.stone,light=m.light,dark=m.dark,ink=m.ink,white=m.white,red=m.red,gold=m.gold,blue=m.blue;
+ stone.color.setHex(0xb5a795).convertSRGBToLinear();light.color.setHex(0xe1d1b9).convertSRGBToLinear();dark.color.setHex(0x8f7e68).convertSRGBToLinear();
  red.color.setHex(0xb82f26).convertSRGBToLinear();gold.color.setHex(0xe7b63e).convertSRGBToLinear();
  var iris=makeMat(0x57321c),innerEar=makeMat(0x998071),mouthMat=makeMat(0x4b211d),tongueMat=makeMat(0xd96353);
  iris.roughness=.24;ink.roughness=.25;white.roughness=.32;gold.roughness=.32;
  // One shared, subtle stone grain texture; no downloaded character textures.
  if(!g.p16.lionGrain){var cv=document.createElement('canvas');cv.width=cv.height=128;var cx=cv.getContext('2d'),pixels=cx.createImageData(128,128),rand=rng(22147);for(var i=0;i<pixels.data.length;i+=4){var v=235+Math.floor(rand()*20);pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v;pixels.data[i+3]=255}cx.putImageData(pixels,0,0);g.p16.lionGrain=new T.CanvasTexture(cv);g.p16.lionGrain.encoding=T.sRGBEncoding}
- [stone,light,dark].forEach(function(mat){mat.map=g.p16.lionGrain;mat.bumpMap=g.p16.lionGrain;mat.bumpScale=.011;mat.roughness=.88;mat.needsUpdate=true});
+ [stone,light,dark].forEach(function(mat){mat.map=g.p16.lionGrain;mat.bumpMap=g.p16.lionGrain;mat.bumpScale=.004;mat.roughness=.72;mat.needsUpdate=true});
  var sphere=new T.SphereGeometry(1,24,16);
  function orb(r,mat,x,y,z,sx,sy,sz,parent){var o=p16Mesh(sphere,mat,x,y,z,parent||body);o.scale.set(r*(sx||1),r*(sy||1),r*(sz||1));return o}
  function mesh(geo,mat,x,y,z,parent){return p16Mesh(geo,mat,x,y,z,parent||body)}
@@ -45,12 +45,16 @@ function p16Lion(g,body,parts,m,height,makeMat){
   var brow=orb(.185,stone,side*.185,.229,.286,1,.46,.58,head);brow.rotation.z=side*-.10;var roll=mesh(spiralGeo,light,side*.245,.235,.389,head);roll.scale.set(.062,.055,.045);roll.rotation.z=side*.6;
   orb(.17,light,side*.22,-.107,.292,1,.79,.85,head);
  });
- var smile=new T.Shape();smile.moveTo(-.275,.012);smile.quadraticCurveTo(0,.065,.275,.012);smile.quadraticCurveTo(.22,-.205,0,-.205);smile.quadraticCurveTo(-.22,-.205,-.275,.012);
+ var smile=new T.Shape();smile.moveTo(-.275,.012);smile.quadraticCurveTo(0,.065,.275,.012);smile.quadraticCurveTo(.22,-.115,0,-.115);smile.quadraticCurveTo(-.22,-.115,-.275,.012);
  parts.mouth=mesh(new T.ShapeGeometry(smile,18),mouthMat,0,-.105,.405,head);
  var jaw=new T.Group();jaw.position.set(0,-.255,.258);head.add(jaw);parts.jaw=jaw;orb(.255,stone,0,0,0,1.10,.27,.73,jaw);orb(.126,tongueMat,0,.024,.17,1,.25,.44,jaw);
- [-1,1].forEach(function(side){var tooth=mesh(new T.ConeGeometry(.028,.085,12),white,side*.18,-.145,.430,head);tooth.rotation.z=Math.PI;mesh(new T.ConeGeometry(.021,.046,10),white,side*.14,.045,.17,jaw)});
+ [-1,1].forEach(function(side){var tooth=mesh(new T.ConeGeometry(.022,.045,12),white,side*.18,-.145,.430,head);tooth.rotation.z=Math.PI;mesh(new T.ConeGeometry(.021,.046,10),white,side*.14,.045,.17,jaw)});
  orb(.115,stone,0,-.015,.427,1,.64,.82,head);[-1,1].forEach(function(side){orb(.023,dark,side*.047,-.036,.511,1,.65,.28,head)});
  curl(head,0,-.328,.23,.090,false,.2);
+ // Carved guardian crest, inset sapphire and warm cheek accents.
+ var crest=mesh(new T.OctahedronGeometry(.105,0),gold,0,.29,.422,head);crest.scale.set(.85,1.15,.32);
+ var gem=mesh(new T.OctahedronGeometry(.073,0),blue,0,.29,.454,head);gem.scale.set(.85,1.15,.38);parts.gem=gem;
+ [-1,1].forEach(function(side){orb(.072,makeMat(0xd6a68b),side*.29,-.12,.38,1,.38,.12,head)});
  // Red collar, cape and a real gold bell are the artwork's identifying details.
  var collar=p16Ring(.27,.060,red,0,.94,0,body);collar.rotation.x=Math.PI/2;
  [-1,1].forEach(function(side){orb(.035,gold,side*.19,.885,.215,1,1,.5);orb(.032,stone,side*.17,.58,.292,1,1,.45)});

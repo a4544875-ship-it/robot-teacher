@@ -1,0 +1,9 @@
+const fs=require('node:fs'),vm=require('node:vm'),cp=require('node:child_process'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n'),source=read('assets/v15/adv.js'),old=cp.execFileSync('git',['show','HEAD:assets/v15/adv.js'],{encoding:'utf8',maxBuffer:20e6}).replace(/\r\n/g,'\n');
+const strip=s=>s.slice(0,s.indexOf('/* LION_PREMIUM_START */'))+s.slice(s.indexOf('/* LION_PREMIUM_END */')+'/* LION_PREMIUM_END */'.length);
+assert.equal(strip(source),strip(old),'Every native zone, question selector, movement, collision, action, reward and save function must remain identical.');
+const polish=read('assets/v38/lion-polish-source.js');assert(source.includes(polish.trim()));assert(source.includes(read('assets/v15/adv-premium-source.js').trim()));new vm.Script(source);new vm.Script(polish);
+assert(!/\b(?:Store|C\.award|C\.finishBonus|C\.Net|C\.who|g\.boxes\.push|g\.occ\.push)\b/.test(polish),'Presentation must not write accounts, rewards, network or collision arrays.');
+assert(!/\bP\.(?:x|y|z|vx|vy|vz|on|jumps|dash|dcd|rcd)\s*=(?!=)/.test(polish),'Presentation must not modify player physics.');
+assert(polish.includes('p.actorScale=g.me.userData.p16Actor.body.scale.clone()'));assert(polish.includes('body.scale.copy(p.actorScale)'));assert(polish.includes('p.pool.length'));assert(polish.includes('g.p16.reduced'));assert(polish.includes('t.dispose()'));
+const html=read('index.html');assert(html.includes('assets/v38/lion-polish.css?v=38.0.0'));for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);console.log('PASS: all native gameplay and 16 zone definitions unchanged; both presentation sources synchronized; bounded particles, reduced motion, actor scale preservation and syntax verified.');

@@ -1,0 +1,39 @@
+{
+  "mode": "built-in image_gen",
+  "purpose": "Generated materials applied to native 3D island geometry, not a flat scene replacement",
+  "assets": [
+    {
+      "kind": "path",
+      "runtime": "assets/v39/island-path.webp",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 117204,
+      "sha256": "70f24fa6216ddee1f0beb7ef3955968c886eee1706be4819b60fd7ba59a061c8",
+      "sourceFile": "exec-5a6df263-f96e-4e15-8367-f7adbd9c9344.png"
+    },
+    {
+      "kind": "grass",
+      "runtime": "assets/v39/island-grass.webp",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 131664,
+      "sha256": "577b33f73fd23e7b09e5f53765e108ed30a1beb210de6c4ef31b379c49289a65",
+      "sourceFile": "exec-00d02b26-e073-48aa-9973-1775df94620a.png"
+    },
+    {
+      "kind": "cliff",
+      "runtime": "assets/v39/island-cliff.webp",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 149444,
+      "sha256": "88d4c8c8074ce74f9ed6287b2d04c91bb8cff79a4faffcf0faa2bc871794d794",
+      "sourceFile": "exec-35d8b725-39eb-4f3b-a7da-d750a61afd33.png"
+    }
+  ]
+}
