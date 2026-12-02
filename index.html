@@ -90,7 +90,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <script src="assets/v15/social.js?v=27.2.0"></script>
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
-<script src="assets/v15/adv.js?v=31.0.0"></script>
+<script src="assets/v15/adv.js?v=37.0.0"></script>
 <script src="assets/v15/town.js?v=16.2.0"></script>
 <script src="assets/v16/expert-sci.js?v=16.3.0"></script>
 <script src="assets/v16/expert-soc.js?v=16.3.0"></script>
@@ -5937,7 +5937,7 @@ if(window.SocialFactory)try{(function(){
 if(window.Explorations36){(function(){
  var home=renderGameHome,clean=cleanupGame;
  cleanupGame=function(){Explorations36.stop();return clean.apply(this,arguments)};
- renderGameHome=function(){home.apply(this,arguments);if(gOpen!=='math'&&gOpen!=='soc')return;var box=$('#games');if(!box||box.querySelector('[data-exploration]'))return;
+ renderGameHome=function(){home.apply(this,arguments);if(gOpen!=='math')return;var box=$('#games');if(!box||box.querySelector('[data-exploration]'))return;
  var kind=gOpen==='math'?'bubble':'community',b=document.createElement('button');b.type='button';b.className='gcard';b.dataset.exploration=kind;b.style.cssText='grid-column:1/-1;min-height:120px;background:linear-gradient(125deg,#fffdf1,#dbeeff);border:2px solid #d8b75f;border-radius:24px;color:#173e62';
  b.innerHTML='<span class="ico"><img src="'+(kind==='bubble'?'assets/v4/cover-mbond.webp':'assets/v29/library.webp')+'" alt="" style="width:100px;height:100px;object-fit:contain"></span><span class="ft"><b>'+(kind==='bubble'?'珊瑚海・多解探索':'小石獅・社區新任務')+'</b><small>'+(kind==='bubble'?'找出不同解法，挑戰加法與乘法條件':'分類書籍、核對地址、配置公園')+'</small><small>延伸練習 · 本機獨立進度 · 不計正式積分</small></span>';
  b.onclick=function(){cleanupGame();Explorations36.open(kind,who)};box.appendChild(b);
