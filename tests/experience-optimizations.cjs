@@ -1,15 +1,28 @@
 // Static regression checks for the 2026-12 experience optimizations.
-// Reads index.html as text only; does not execute the page.
+// Reads files as text only; does not execute the page.
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const island=fs.readFileSync(path.join(__dirname,'../assets/v24/index.html'),'utf8');
+const islandJs=fs.readFileSync(path.join(__dirname,'../assets/v24/game.js'),'utf8');
 for(const marker of [
   'body.rt-playing nav.tabs{display:none!important}',
-  "exitBtn.textContent='✕ 離開遊戲'",
+  '#gPlay .gbar{position:sticky',
+  "exitBtn.textContent='✕'",
+  'trappedDialogs',
+  'body .v2toast{pointer-events:none!important',
+  'body .rt-warn{pointer-events:none!important',
   "e.key==='Escape'",
   '今天先玩這兩局','主線 1 局','錯題複習 1 局',
+  '錯題直達','點了直接開始',
+  "gameById('tower')","gameById('mbingo')",
+  "document.querySelector('#mSolo')",
   '單局最高','累計積分','沒玩過就是 0 星',
   '已熟練重玩遞減','錯題修正加成','firstPlay)bonus+=30',
   '__rtReviewGame===gid',
 ])assert.ok(html.includes(marker),'missing marker: '+marker);
+// The floating exit must never sit over the answer area again.
+assert.ok(!/\.rt-exit\{[^}]*bottom:/.test(html),'floating exit is back at the bottom');
 assert.ok(!html.includes("'<span class=\"best\">最高 '"),'unlabelled best score remains');
-console.log('PASS: exit/safe-area, today next step, score labels and review rewards present.');
+assert.ok(island.includes('id="welcome-map"'),'word island welcome has no exit');
+assert.ok(islandJs.includes("$('#welcome-map').onclick"),'welcome exit not wired');
+console.log('PASS: no floating exit over games, trapped-dialog exit, today next step, direct review, score labels and review rewards present.');

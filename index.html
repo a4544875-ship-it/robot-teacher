@@ -1491,8 +1491,15 @@ body:has(.obplay.scip) .plus{top:calc(118px + env(safe-area-inset-top,0px))}
 body.rt-playing nav.tabs{display:none!important}
 body.rt-playing .scroll{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 #gBody{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-.rt-exit{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;min-height:48px;padding:10px 18px;border-radius:999px;background:#14173a;color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(20,23,58,.35);border:3px solid #fff}
+/* 離開鈕不浮在遊戲上：一般遊戲用頂部固定選單列的「← 選單」，
+   全螢幕遊戲用自己的 ✕；只有沒有關閉鈕的彈窗才出現右上角小 ✕ */
+#gPlay .gbar{position:sticky;top:0;z-index:30;padding:8px 0;background:var(--bg)}
+.rt-exit{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));z-index:10001;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#14173a;color:#fff;font-size:18px;font-weight:800;box-shadow:0 6px 18px rgba(20,23,58,.35);border:3px solid #fff}
 .rt-exit[hidden]{display:none!important}
+/* 提示浮層不擋操作：不吃點擊，移到畫面上方，不壓答案／送出鈕 */
+body .v2toast{pointer-events:none!important;bottom:auto!important;top:calc(76px + env(safe-area-inset-top))!important}
+body .rt-warn{pointer-events:none!important}
+body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!important}
 .rt-next{margin:12px 0;padding:14px;border-radius:20px;background:linear-gradient(135deg,#fff7d6,#e3f2ff);color:#183956;border:2px solid #f0c94a;box-shadow:var(--shadow)}
 .rt-next h3{margin:0 0 4px;font-size:18px}.rt-next p{margin:0 0 10px;font-size:14px;line-height:1.5}
 .rt-next .rt-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -5580,7 +5587,7 @@ function wi24Start(g,index){
  if(resume)roundPts=+record.runPoints||0;
  var engine=Core.make(index,context),initial=resume?engine.validate(record.state):engine.fresh(),runId=initial.runId,finished=false,claimMap=resume?JSON.parse(JSON.stringify(record.claims||{})):{};
  var frame=document.createElement('iframe'),session=wi24Token(),owner=who;
- frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=24.0.1&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
+ frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=24.0.2&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
  function validOwner(){return WI24.frame===frame&&frame.isConnected&&who===owner&&curGame==='obby'}
  function post(type,data){if(validOwner())frame.contentWindow.postMessage(Object.assign({channel:'word-island-24',session:session,type:type},data||{}),location.origin)}
  function persist(state){if(!isKid())return;Store.mut(owner,function(k){var o=k.obby||(k.obby={});if(!o.v24||typeof o.v24!=='object')o.v24={version:24,levels:{}};if(!o.v24.levels)o.v24.levels={};var old=o.v24.levels[index]||{};var savedContext={seed:context.seed,runId:state.runId,pool:context.pool,basics:context.basics,avatar:context.avatar};o.v24.levels[index]=Object.assign({},old,{context:savedContext,state:state,claims:claimMap,runPoints:roundPts,updated:Date.now()});});}
@@ -5989,19 +5996,28 @@ if(window.PolishUI){
    1 不卡住不遮住 2 分數星星標籤一致 3 今日任務下一步 4 獎勵導向錯題複習 */
 (function(){
   var exitBtn=document.createElement('button');
-  exitBtn.type='button';exitBtn.className='rt-exit';exitBtn.textContent='✕ 離開遊戲';
-  exitBtn.setAttribute('aria-label','離開目前遊戲，回到遊戲選單');exitBtn.hidden=true;
+  exitBtn.type='button';exitBtn.className='rt-exit';exitBtn.textContent='✕';
+  exitBtn.setAttribute('aria-label','關閉彈窗');exitBtn.title='關閉';exitBtn.hidden=true;
   document.body.appendChild(exitBtn);
   function playing(){return gPlay&&!gPlay.hidden}
-  function openDialogs(){return Array.prototype.filter.call(document.querySelectorAll('[role="dialog"],.apimodal,.gdn,.book'),function(el){return !el.hidden&&el.getClientRects().length&&el.id!=='gate'})}
+  function hasClose(el){
+    return Array.prototype.some.call(el.querySelectorAll('button'),function(b){
+      var t=((b.getAttribute('aria-label')||'')+' '+(b.textContent||'')).trim();
+      return /✕|×|關閉|離開|返回|回上一頁|回選單|回地圖|回大門|知道了|繼續|完成|取消/.test(t);
+    });
+  }
+  /* 只補「真的沒有出口」的彈窗；一般遊戲頂部有「← 選單」、
+     全螢幕遊戲（闖關島／餐廳／小鎮／守護者等）有自己的 ✕，
+     不再浮一顆按鈕擋住答案與操作區 */
+  function trappedDialogs(){return Array.prototype.filter.call(document.querySelectorAll('[role="dialog"],.apimodal'),function(el){return !el.hidden&&el.getClientRects().length&&el.id!=='gate'&&!hasClose(el)})}
   function sync(){
     var on=playing();
     document.body.classList.toggle('rt-playing',!!on);
-    exitBtn.hidden=!on&&!openDialogs().length;
+    exitBtn.hidden=!trappedDialogs().length;
   }
   function leave(){
-    var ds=openDialogs();
-    if(ds.length&&!playing()){ds[ds.length-1].remove();sync();return}
+    var ds=trappedDialogs();
+    if(ds.length){ds[ds.length-1].remove();sync();return}
     window.__rtReviewGame='';
     try{cleanupGame()}catch(e){}
     if(playing())backGameHome();
@@ -6009,7 +6025,7 @@ if(window.PolishUI){
   }
   exitBtn.addEventListener('click',function(){try{sfx('tap')}catch(e){}leave()});
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&(playing()||openDialogs().length)){e.preventDefault();leave()}
+    if(e.key==='Escape'&&(playing()||trappedDialogs().length)){e.preventDefault();leave()}
   },true);
   /* 瀏覽器返回先回遊戲選單，不要直接離站；開始玩時留一個 history 點 */
   var pushed=false;
@@ -6051,12 +6067,18 @@ if(window.PolishUI){
 
   /* 今日下一步：主線 1 局＋錯題複習 1 局，點了直接開始 */
   function gameById(id){return GAMES.filter(function(g){return g.id===id})[0]}
-  function weakCount(){try{var S=Learn.stats(who);return S.wl+S.tl+sciWeakAll(Store.kid(who)).length}catch(e){return 0}}
+  /* 錯題直達：英文去爬塔（出題優先挑要加強的單字）、數學去賓果、
+     自然去錯題主題的站點；都不停在地圖／選單讓孩子自己找 */
   function reviewGame(){
     try{var S=Learn.stats(who);
-      if(S.wl>=S.tl&&S.wl>0)return gameById('obby');
-      if(S.tl>0)return gameById('mbingo');
-      if(sciWeakAll(Store.kid(who)).length)return GAMES.filter(function(g){return g.sub==='sci'&&!g.hide})[0];
+      if(S.wl>=S.tl&&S.wl>0)return {g:gameById('tower'),n:S.wl};
+      if(S.tl>0)return {g:gameById('mbingo'),n:S.tl};
+      var sw=sciWeakAll(Store.kid(who));
+      if(sw.length){
+        var st=STN.filter(function(s){return s.t===sw[0].t})[0];
+        var g=(st&&gameById(st.id))||GAMES.filter(function(x){return x.sub==='sci'&&!x.hide})[0];
+        return {g:g,n:sw.length};
+      }
     }catch(e){}
     return null;
   }
@@ -6072,7 +6094,16 @@ if(window.PolishUI){
     gOpen=g.sub||'en';showTab('game');
     window.__rtReviewGame=review?g.id:'';
     try{sfx('win')}catch(e){}
-    startGame(g);sync();
+    startGame(g);
+    /* 直達第一題：選單型遊戲自動按「自己挑戰」，
+       站點型自動進下一關，不讓孩子在地圖／選單裡找錯題入口 */
+    var solo=document.querySelector('#mSolo');
+    if(solo){solo.click()}
+    else{
+      var lv=document.querySelector('[data-lv].next:not([disabled])')||document.querySelector('[data-lv]:not([disabled])');
+      if(lv&&(review||g.sub==='sci'))lv.click();
+    }
+    sync();
   }
   var day0=renderDay;
   renderDay=function(){
@@ -6080,17 +6111,17 @@ if(window.PolishUI){
     var el=document.querySelector('#dayBox');
     if(!el||el.hidden||!isKid()||gOpen)return;
     if(el.querySelector('.rt-next'))return;
-    var main=mainQuest(),rev=reviewGame(),wc=weakCount();
+    var main=mainQuest(),rev=reviewGame();
     var box=document.createElement('div');box.className='rt-next';
     box.innerHTML='<h3>▶ 今天先玩這兩局</h3><p>不用想先玩哪個：先完成主線，再把錯題修好。錯題修正和第一次完成，獎勵最多。</p>'+
       '<div class="rt-row">'+
       '<button type="button" class="rt-main" id="rtMain">🎯 主線 1 局：'+esc(main?main.zh:'單字闖關島')+'<small>約 3 分鐘・完成今日任務</small></button>'+
-      (rev?'<button type="button" id="rtReview">🩹 錯題複習 1 局：'+esc(rev.zh)+'<small>要加強 '+wc+' 題・修好額外加分</small></button>'
+      (rev&&rev.g?'<button type="button" id="rtReview">🩹 錯題複習 1 局：'+esc(rev.g.zh)+'<small>要加強 '+rev.n+' 題・點了直接開始・修好額外加分</small></button>'
           :'<button type="button" disabled>🩹 錯題複習<small>目前沒有要加強的題目，太棒了</small></button>')+
       '</div><p class="rt-score-note">分數怎麼看：上方是各科「累計積分」；★ 是關卡熟練度（沒玩過就是 0 星）；卡片上的「單局最高」只是一局的最高分。</p>';
     el.appendChild(box);
     var mb=box.querySelector('#rtMain');if(mb)mb.addEventListener('click',function(){startQuest(main,false)});
-    var rb=box.querySelector('#rtReview');if(rb)rb.addEventListener('click',function(){startQuest(rev,true)});
+    var rb=box.querySelector('#rtReview');if(rb)rb.addEventListener('click',function(){startQuest(rev.g,true)});
   };
   var back0=backGameHome;
   backGameHome=function(){window.__rtReviewGame='';var r=back0.apply(this,arguments);sync();return r};
