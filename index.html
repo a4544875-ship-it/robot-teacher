@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 // 可安裝的網頁 App：註冊離線快取。只在 https 網站上啟用，直接開檔案時不會動作。
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadController&&!sessionStorage.getItem('rt-sw-reloaded-125')){sessionStorage.setItem('rt-sw-reloaded-125','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=125',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1521,7 +1521,8 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <link rel="stylesheet" href="assets/mobile-magic/theme.css?v=4.4.0">
 <link rel="stylesheet" href="assets/habitat/scene.css?v=1.2.0">
 <link rel="stylesheet" href="assets/community/ui.css?v=1.0.0">
-<link rel="stylesheet" href="assets/polish/experience.css?v=1.0.1">
+<link rel="stylesheet" href="assets/polish/experience.css?v=1.0.2">
+<style>/* v125: cover fade must reach card bottom (no blue bar), inline so stale CSS cache cannot undo it */#gBody .v3-cover::before,#gBody .v4-cover::before,#gBody .v4-menu-cover::before{max-height:none!important}</style>
 <link rel="stylesheet" href="assets/word-island-v4.css?v=4.1.0">
 <link rel="stylesheet" href="assets/v15/adv-premium.css?v=1.1.0"><link rel="stylesheet" href="assets/v38/lion-polish.css?v=38.0.0">
 <script src="assets/polish/experience.js?v=1.0.0"></script>
