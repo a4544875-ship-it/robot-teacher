@@ -1507,7 +1507,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 .rt-next button small{display:block;font-weight:600;color:#4a6480;margin-top:2px}
 .rt-next button.rt-main{border-color:#f0a800;background:#fff3c4}
 .rt-next button[disabled]{opacity:.55}
-.rt-score-note{margin:10px 0 0;font-size:13px;color:var(--ink-soft);line-height:1.5}
+.rt-next .rt-plus{font-size:16px;font-weight:900;color:#e65100}
 @media (max-width:520px){.rt-next .rt-row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.rt-exit,.rt-next button{transition:none!important;animation:none!important}}
 </style>
@@ -1813,11 +1813,13 @@ var Store=(function(){
     finishGame:function(id,gid,info){var k=kids[id];if(!k)return 0;
       var g=k.byGame[gid]||(k.byGame[gid]={pts:0,plays:0,best:0});var firstPlay=!g.plays;g.plays++;if(info.roundPts>g.best)g.best=info.roundPts;
       /* 獎勵導向學習：首次完成與錯題複習給額外分；同日重玩次數記在 k.rw，供 award() 遞減刷分 */
-      var rw=k.rw&&typeof k.rw==='object'?k.rw:(k.rw={});if(rw.d!==today()){rw.d=today();rw.fin={};rw.rev=0}
-      rw.fin=rw.fin&&typeof rw.fin==='object'?rw.fin:{};rw.fin[gid]=(+rw.fin[gid]||0)+1;
+      var rw=k.rw&&typeof k.rw==='object'?k.rw:(k.rw={});if(rw.d!==today()){rw.d=today();rw.fin={};rw.rev=0;rw.rec={}}
+      rw.fin=rw.fin&&typeof rw.fin==='object'?rw.fin:{};rw.rec=rw.rec&&typeof rw.rec==='object'?rw.rec:{};rw.fin[gid]=(+rw.fin[gid]||0)+1;
       var bonus=0;if(k.lastDay!==today()){k.lastDay=today();bonus+=20}
       if(firstPlay)bonus+=30;
-      if(window.__rtReviewGame===gid&&(+info.total>0)&&(+info.score)/(+info.total)>=.6){bonus+=30;rw.rev=(+rw.rev||0)+1}
+      /* 今日推薦：主線／錯題各完成 1 次 +100 分（每天各一次，避免刷分） */
+      var recKind=window.__rtRecommendGame===gid?window.__rtRecommendKind:'';
+      if(recKind&&!rw.rec[recKind]){bonus+=100;rw.rec[recKind]=1;if(recKind==='review')rw.rev=(+rw.rev||0)+1}
       if(bonus){k.pts+=bonus;g.pts+=bonus;dayAdd(k,bonus)}
       dirty[id]=true;touchK(id);flushKids();
       pushActivity({kid:id,type:'game',ts:Date.now(),gid:gid,score:info.score,total:info.total,pts:info.roundPts+bonus,eg:info.eg});return bonus;},
@@ -6018,7 +6020,7 @@ if(window.PolishUI){
   function leave(){
     var ds=trappedDialogs();
     if(ds.length){ds[ds.length-1].remove();sync();return}
-    window.__rtReviewGame='';
+    window.__rtReviewGame='';window.__rtRecommendGame='';window.__rtRecommendKind='';
     try{cleanupGame()}catch(e){}
     if(playing())backGameHome();
     sync();
@@ -6092,7 +6094,7 @@ if(window.PolishUI){
   function startQuest(g,review){
     if(!g||!GAME_FN[g.id])return;
     gOpen=g.sub||'en';showTab('game');
-    window.__rtReviewGame=review?g.id:'';
+    window.__rtReviewGame=review?g.id:'';window.__rtRecommendGame=g.id;window.__rtRecommendKind=review?'review':'main';
     try{sfx('win')}catch(e){}
     startGame(g);
     /* 直達第一題：選單型遊戲自動按「自己挑戰」，
@@ -6113,18 +6115,18 @@ if(window.PolishUI){
     if(el.querySelector('.rt-next'))return;
     var main=mainQuest(),rev=reviewGame();
     var box=document.createElement('div');box.className='rt-next';
-    box.innerHTML='<h3>▶ 今天先玩這兩局</h3><p>不用想先玩哪個：先完成主線，再把錯題修好。錯題修正和第一次完成，獎勵最多。</p>'+
+    box.innerHTML='<h3>⭐ 今日推薦</h3>'+
       '<div class="rt-row">'+
-      '<button type="button" class="rt-main" id="rtMain">🎯 主線 1 局：'+esc(main?main.zh:'單字闖關島')+'<small>約 3 分鐘・完成今日任務</small></button>'+
-      (rev&&rev.g?'<button type="button" id="rtReview">🩹 錯題複習 1 局：'+esc(rev.g.zh)+'<small>要加強 '+rev.n+' 題・點了直接開始・修好額外加分</small></button>'
-          :'<button type="button" disabled>🩹 錯題複習<small>目前沒有要加強的題目，太棒了</small></button>')+
-      '</div><p class="rt-score-note">分數怎麼看：上方是各科「累計積分」；★ 是關卡熟練度（沒玩過就是 0 星）；卡片上的「單局最高」只是一局的最高分。</p>';
+      '<button type="button" class="rt-main" id="rtMain">🎯 '+esc(main?main.zh:'單字闖關島')+'<small class="rt-plus">完成 +100 分</small></button>'+
+      (rev&&rev.g?'<button type="button" id="rtReview">🩹 錯題複習<small class="rt-plus">完成 +100 分</small></button>'
+          :'<button type="button" disabled>🩹 錯題複習<small>今天沒有錯題 👍</small></button>')+
+      '</div>';
     el.appendChild(box);
     var mb=box.querySelector('#rtMain');if(mb)mb.addEventListener('click',function(){startQuest(main,false)});
     var rb=box.querySelector('#rtReview');if(rb)rb.addEventListener('click',function(){startQuest(rev.g,true)});
   };
   var back0=backGameHome;
-  backGameHome=function(){window.__rtReviewGame='';var r=back0.apply(this,arguments);sync();return r};
+  backGameHome=function(){window.__rtReviewGame='';window.__rtRecommendGame='';window.__rtRecommendKind='';var r=back0.apply(this,arguments);sync();return r};
 })();
 
 Store.connect();
