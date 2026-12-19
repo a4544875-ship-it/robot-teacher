@@ -12,13 +12,13 @@ for(const marker of [
   'body .v2toast{pointer-events:none!important',
   'body .rt-warn{pointer-events:none!important',
   "e.key==='Escape'",
-  '今天先玩這兩局','主線 1 局','錯題複習 1 局',
-  '錯題直達','點了直接開始',
+  '⭐ 推薦','🩹 錯題','+100','rt-review','奇蹟知識島金藍徽章風',
+  '錯題直達',
   "gameById('tower')","gameById('mbingo')",
   "document.querySelector('#mSolo')",
-  '單局最高','累計積分','沒玩過就是 0 星',
+  '單局最高','累計積分',
   '已熟練重玩遞減','錯題修正加成','firstPlay)bonus+=30',
-  '__rtReviewGame===gid',
+  '__rtRecommendGame===gid',
 ])assert.ok(html.includes(marker),'missing marker: '+marker);
 // The floating exit must never sit over the answer area again.
 assert.ok(!/\.rt-exit\{[^}]*bottom:/.test(html),'floating exit is back at the bottom');
@@ -26,3 +26,5 @@ assert.ok(!html.includes("'<span class=\"best\">最高 '"),'unlabelled best scor
 assert.ok(island.includes('id="welcome-map"'),'word island welcome has no exit');
 assert.ok(islandJs.includes("$('#welcome-map').onclick"),'welcome exit not wired');
 console.log('PASS: no floating exit over games, trapped-dialog exit, today next step, direct review, score labels and review rewards present.');
+
+for(const verbose of ['今天先玩這兩局','不用想先玩哪個','分數怎麼看','完成 +100 分</small>'])assert.ok(!html.includes(verbose),'verbose recommendation copy returned: '+verbose);
