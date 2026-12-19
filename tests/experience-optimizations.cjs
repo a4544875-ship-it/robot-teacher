@@ -28,3 +28,9 @@ assert.ok(islandJs.includes("$('#welcome-map').onclick"),'welcome exit not wired
 console.log('PASS: no floating exit over games, trapped-dialog exit, today next step, direct review, score labels and review rewards present.');
 
 for(const verbose of ['今天先玩這兩局','不用想先玩哪個','分數怎麼看','完成 +100 分</small>'])assert.ok(!html.includes(verbose),'verbose recommendation copy returned: '+verbose);
+// Cover cards: white fade overlay must cover the whole card, or the dark
+// gradient layer shows as a blue bar cutting the description text.
+const polishCss=fs.readFileSync(path.join(__dirname,'../assets/polish/experience.css'),'utf8');
+assert.ok(!/cover:before\{max-height:(110|75)px/.test(polishCss),'cover overlay height cap brings back the blue bar');
+assert.ok(polishCss.includes('.v4-menu-cover:before{max-height:none!important}'),'menu cover overlay not uncapped');
+console.log('PASS: game cover cards have no blue bar under the big image.');
