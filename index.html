@@ -1486,6 +1486,23 @@ body:has(.obplay.scip) .plus{top:calc(118px + env(safe-area-inset-top,0px))}
 #games>.casual-games>summary span{display:block;font-size:13px;font-weight:500;margin-left:18px;color:#425e78}
 #games .casual-games-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:0 12px 14px}
 #games>.casual-games>summary:focus-visible{outline:3px solid #1469c6;outline-offset:-4px}
+
+/* ===== 2026-12 遊戲體驗優化：不卡住／分數一致／今日下一步／錯題獎勵 ===== */
+body.rt-playing nav.tabs{display:none!important}
+body.rt-playing .scroll{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+#gBody{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.rt-exit{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;min-height:48px;padding:10px 18px;border-radius:999px;background:#14173a;color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(20,23,58,.35);border:3px solid #fff}
+.rt-exit[hidden]{display:none!important}
+.rt-next{margin:12px 0;padding:14px;border-radius:20px;background:linear-gradient(135deg,#fff7d6,#e3f2ff);color:#183956;border:2px solid #f0c94a;box-shadow:var(--shadow)}
+.rt-next h3{margin:0 0 4px;font-size:18px}.rt-next p{margin:0 0 10px;font-size:14px;line-height:1.5}
+.rt-next .rt-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rt-next button{min-height:64px;border-radius:16px;padding:10px;text-align:left;background:#fff;color:#183956;border:2px solid #bcd7f5;font-weight:800;line-height:1.35}
+.rt-next button small{display:block;font-weight:600;color:#4a6480;margin-top:2px}
+.rt-next button.rt-main{border-color:#f0a800;background:#fff3c4}
+.rt-next button[disabled]{opacity:.55}
+.rt-score-note{margin:10px 0 0;font-size:13px;color:var(--ink-soft);line-height:1.5}
+@media (max-width:520px){.rt-next .rt-row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.rt-exit,.rt-next button{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="assets/island-v2.css?v=2.0.0">
 <link rel="stylesheet" href="assets/english-premium-v3.css?v=3.0.0"><link rel="stylesheet" href="assets/v35/diner.css?v=35.0.0"><script src="assets/v35/diner-learning.js?v=35.0.0"></script>
@@ -1705,7 +1722,7 @@ var Store=(function(){
   function dayAdd(k,n){n=+n||0;if(!n)return;var o=k.dp&&typeof k.dp==='object'?k.dp:(k.dp={}),d=dayKey();o[d]=(+o[d]||0)+n;var ks=Object.keys(o).sort();while(ks.length>62)delete o[ks.shift()]}
   function kblank(){return {pts:0,byGame:{},qCount:0,lastDay:'',obby:{v:2},garden:{}}}
   function knorm(d){var b=kblank();/* 雲端資料可能是唯讀（凍結）物件，先深拷貝才能修改 */try{d=d?fsDec(JSON.parse(JSON.stringify(d))):{}}catch(e){d={}}b.pts=+d.pts||0;b.byGame=d.byGame||{};b.qCount=+d.qCount||0;b.lastDay=d.lastDay||'';b.obby=(d.obby&&typeof d.obby==='object')?d.obby:{v:2};b.garden=(d.garden&&typeof d.garden==='object')?d.garden:{};
-    ['m','day','streak','wk','likes','likeD','pw','gf','lk','lkD','hv','sc','mu','mo','rd','hw','lab','dp','pg','ds','tm','rs','er','so','sa','tn'].forEach(function(f){if(d[f]&&typeof d[f]==='object')b[f]=d[f]});['water','spent','gift','dn','conq','scl','rev'].forEach(function(f){if(+d[f]>0)b[f]=+d[f]});if(typeof d.fac==='string')b.fac=d.fac;if(typeof d.gr==='string'&&d.gr)b.gr=d.gr;if(typeof d.pin==='string'&&d.pin)b.pin=d.pin;if(typeof d.avd==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d.avd)&&d.avd.length<60000)b.avd=d.avd;
+    ['m','day','streak','wk','likes','likeD','pw','gf','lk','lkD','hv','sc','mu','mo','rd','hw','lab','dp','pg','ds','tm','rs','er','so','sa','tn','rw'].forEach(function(f){if(d[f]&&typeof d[f]==='object')b[f]=d[f]});['water','spent','gift','dn','conq','scl','rev'].forEach(function(f){if(+d[f]>0)b[f]=+d[f]});if(typeof d.fac==='string')b.fac=d.fac;if(typeof d.gr==='string'&&d.gr)b.gr=d.gr;if(typeof d.pin==='string'&&d.pin)b.pin=d.pin;if(typeof d.avd==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d.avd)&&d.avd.length<60000)b.avd=d.avd;
     /* v2：關卡改成 20 關、順序重排，舊版的最快紀錄對不上新關卡，只保留已解鎖的進度 */
     if(b.obby.v!==2)b.obby={v:2,stage:Math.min(+b.obby.stage||0,4)};return b}
   function ensure(id){if(!kids[id]){kids[id]=kblank();dirty[id]=false;writing[id]=0}}
@@ -1787,8 +1804,14 @@ var Store=(function(){
     award:function(id,pts,gid){var k=kids[id];if(!k)return;k.pts+=pts;dayAdd(k,pts);
       var g=k.byGame[gid]||(k.byGame[gid]={pts:0,plays:0,best:0});g.pts+=pts;dirty[id]=true;touchK(id);scheduleFlush();emit();},
     finishGame:function(id,gid,info){var k=kids[id];if(!k)return 0;
-      var g=k.byGame[gid]||(k.byGame[gid]={pts:0,plays:0,best:0});g.plays++;if(info.roundPts>g.best)g.best=info.roundPts;
-      var bonus=0;if(k.lastDay!==today()){k.lastDay=today();k.pts+=20;g.pts+=20;bonus=20;dayAdd(k,20)}
+      var g=k.byGame[gid]||(k.byGame[gid]={pts:0,plays:0,best:0});var firstPlay=!g.plays;g.plays++;if(info.roundPts>g.best)g.best=info.roundPts;
+      /* 獎勵導向學習：首次完成與錯題複習給額外分；同日重玩次數記在 k.rw，供 award() 遞減刷分 */
+      var rw=k.rw&&typeof k.rw==='object'?k.rw:(k.rw={});if(rw.d!==today()){rw.d=today();rw.fin={};rw.rev=0}
+      rw.fin=rw.fin&&typeof rw.fin==='object'?rw.fin:{};rw.fin[gid]=(+rw.fin[gid]||0)+1;
+      var bonus=0;if(k.lastDay!==today()){k.lastDay=today();bonus+=20}
+      if(firstPlay)bonus+=30;
+      if(window.__rtReviewGame===gid&&(+info.total>0)&&(+info.score)/(+info.total)>=.6){bonus+=30;rw.rev=(+rw.rev||0)+1}
+      if(bonus){k.pts+=bonus;g.pts+=bonus;dayAdd(k,bonus)}
       dirty[id]=true;touchK(id);flushKids();
       pushActivity({kid:id,type:'game',ts:Date.now(),gid:gid,score:info.score,total:info.total,pts:info.roundPts+bonus,eg:info.eg});return bonus;},
     recordQ:function(id,o){var k=kids[id];if(k){k.qCount++;dirty[id]=true;touchK(id);scheduleFlush()}
@@ -2730,7 +2753,7 @@ function sciHomeOld(){
         '<span class="ssb"><i style="width:'+(p.n?Math.round(p.m/p.n*100):0)+'%"></i></span><small>學會 '+p.m+' / '+p.n+(p.w?'・<em>要加強 '+p.w+'</em>':'')+'</small></span></button>'}).join('')+'</div>'+
     '<h3 class="shh"><span class="no">2</span>選一種玩法<small>'+(cur?'目前：'+cur[2]+' '+esc(cur[1]):'目前：🌍 全部混合')+'</small></h3><div class="sgm">'+
     GAMES.filter(function(g){return g.sub==='sci'}).map(function(g){var best=isKid()?(Store.kid(who).byGame[g.id]||{}).best:0,ik=SCI_GICO[g.id];
-      return '<button class="sg '+g.cls.replace(' feat','')+'" data-g="'+g.id+'">'+(best?'<span class="sgb en">最高 '+best+'</span>':'')+
+      return '<button class="sg '+g.cls.replace(' feat','')+'" data-g="'+g.id+'">'+(best?'<span class="sgb en" title="單局最高分，不是累計分數">單局最高 '+best+' 分</span>':'')+
         '<span class="sgi">'+(ik&&SIMG[ik]?'<img src="'+SIMG[ik]+'" alt="">':g.ico)+'</span><b>'+esc(g.zh)+'</b><span class="sgs en">'+esc(g.en)+'</span><small>'+esc(g.d)+'</small></button>'}).join('')+'</div>'+
     '<p class="shu">小提醒：答錯的題目會收進「圖鑑與錯題本」，連續答對 3 次就算學會。</p>';
   gb.innerHTML=h;
@@ -2787,7 +2810,7 @@ function renderGameHome(){
   var casual=document.createElement('details');casual.className='casual-games';casual.innerHTML='<summary>休閒挑戰 <span>換個玩法，輕鬆複習</span></summary><div class="casual-games-list"></div>';var casualList=casual.querySelector('.casual-games-list');
   GAMES.filter(function(g){return (g.sub||'en')===gsub&&!g.hide}).forEach(function(g){var best=isKid()?(Store.kid(who).byGame[g.id]||{}).best:0;
     var b=document.createElement('button');b.className='gcard '+g.cls;b.dataset.gameId=g.id;
-    b.innerHTML='<span class="new">'+g.tag+'</span>'+(best?'<span class="best">最高 '+best+'</span>':'')+(isKid()&&tierSub(g.id)&&+(Store.kid(who).byGame[g.id]||{}).tr>0?'<span class="gtier t'+(Store.kid(who).byGame[g.id]||{}).tr+'" title="玩過的最高等級">★ '+TNAME[(Store.kid(who).byGame[g.id]||{}).tr]+'</span>':'')+'<span class="ico">'+(g.img?pic(g.id==='diner'&&isKid()&&dnTierOf(+Store.kid(who).dn||0)?'dns'+dnTierOf(+Store.kid(who).dn||0):g.img):g.ico)+'</span><span class="ft"><b>'+g.zh+'</b><span class="sub">'+g.en+'</span><small>'+g.d+'</small></span>';
+    b.innerHTML='<span class="new">'+g.tag+'</span>'+(best?'<span class="best" title="單局最高分，不是累計分數">單局最高 '+best+' 分</span>':'')+(isKid()&&tierSub(g.id)&&+(Store.kid(who).byGame[g.id]||{}).tr>0?'<span class="gtier t'+(Store.kid(who).byGame[g.id]||{}).tr+'" title="玩過的最高等級">★ '+TNAME[(Store.kid(who).byGame[g.id]||{}).tr]+'</span>':'')+'<span class="ico">'+(g.img?pic(g.id==='diner'&&isKid()&&dnTierOf(+Store.kid(who).dn||0)?'dns'+dnTierOf(+Store.kid(who).dn||0):g.img):g.ico)+'</span><span class="ft"><b>'+g.zh+'</b><span class="sub">'+g.en+'</span><small>'+g.d+'</small></span>';
     b.addEventListener('click',function(){sfx('tap');startGame(g)});(g.casual?casualList:gb).appendChild(b);});
   if(casualList.childElementCount)gb.appendChild(casual);
   var mbo=document.querySelector('.mbk');if(mbo)mbo.remove();if(gsub==='math'&&!lobby)mbHome(gb);
@@ -2800,7 +2823,12 @@ $('#gBack').addEventListener('click',function(){sfx('tap');backGameHome();say('�
 function shell(title){curGame=GAMES.filter(function(x){return x.zh===title})[0].id;roundPts=0;gHome.hidden=true;gPlay.hidden=false;PANELS.game.scrollTop=0;var T=tierOf(curGame);document.body.dataset.tier=T;$('#gTitle').textContent=title+'・'+egrade+'年級'+(tierSub(curGame)&&isKid()?'・'+'★'+TNAME[T]:'');$('#gProg').textContent='';gBody.innerHTML=''}
 function prog(t){$('#gProg').textContent=t}
 function startGame(g){cleanupGame();GAME_FN[g.id](g)}
-function award(n){if(!isKid())return;if(MATH_IDS[curGame]&&curGame!=='mbingo'&&(n===1||n===2))Learn.mathok();if(curGame==='soc'&&(n===1||n===2))Learn.pt('soc');var T=tierOf(curGame),pts=Math.round(n*10*TMUL[T]);roundPts+=pts;Store.award(who,pts,curGame);plusFx(pts)}
+function award(n){if(!isKid())return;if(MATH_IDS[curGame]&&curGame!=='mbingo'&&(n===1||n===2))Learn.mathok();if(curGame==='soc'&&(n===1||n===2))Learn.pt('soc');var T=tierOf(curGame),pts=Math.round(n*10*TMUL[T]);
+  /* 已熟練重玩遞減：同遊戲今天完成 2 次後半分、3 次後四分之一；錯題複習不遞減 */
+  try{var rw=Store.kid(who).rw,fin=rw&&rw.d===today()&&rw.fin?+rw.fin[curGame]||0:0;
+    if(window.__rtReviewGame!==curGame&&fin>=3)pts=Math.max(1,Math.round(pts/4));
+    else if(window.__rtReviewGame!==curGame&&fin===2)pts=Math.max(1,Math.round(pts/2));}catch(e){}
+  roundPts+=pts;Store.award(who,pts,curGame);plusFx(pts)}
 /* 挑戰等級（v16）：數學、英文遊戲依孩子目前等級加分；金星標準 ×1、藍星進階 ×1.5、紫星高手 ×2 */
 var TMUL=[1,1.5,2],TNAME=['標準','進階','高手'];
 function tierSub(gid){return MATH_IDS[gid]?'m':(!gid||gid==='soc'||gid==='lab'||SCI_IDS[gid])?null:'e'}
@@ -2809,7 +2837,7 @@ function finish(o){
   var bonus=isKid()?Store.finishGame(who,curGame,{score:o.score||0,total:o.total||0,roundPts:roundPts,eg:egrade}):0;
   var total=roundPts+bonus;
   var el=document.createElement('div');el.className='summary';
-  el.innerHTML='<div class="big">'+o.icon+'</div><h3>'+esc(o.title)+'</h3><p>'+esc(o.text)+'</p><div class="pts en">+'+total+' 分'+(bonus?'（含每日獎勵 '+bonus+'）':'')+'</div><div class="row"><button class="btn alt" id="again">再玩一次</button><button class="btn ghost" id="menu">回選單</button></div>';
+  el.innerHTML='<div class="big">'+o.icon+'</div><h3>'+esc(o.title)+'</h3><p>'+esc(o.text)+'</p><div class="pts en">+'+total+' 分'+(bonus?'（含額外獎勵 '+bonus+'）':'')+'</div><div class="row"><button class="btn alt" id="again">再玩一次</button><button class="btn ghost" id="menu">回選單</button></div>';
   gBody.innerHTML='';gBody.appendChild(el);
   $('#again').addEventListener('click',function(){sfx('tap');o.replay()});
   $('#menu').addEventListener('click',function(){sfx('tap');backGameHome()});
@@ -3599,7 +3627,7 @@ var OB=(function(){
       var h='<div class="card"><div class="big">'+(race?(win?'🏆':'🥈'):boss?'👑':'🎉')+'</div><h3>'+(race?(win?'你贏了！':esc(String(ot||'對手').slice(0,12))+' 先到終點！'):S.stage===STG.length-1?'全部破關！你是闖關島冠軍！':boss?'打敗魔王！'+WORLDS[Math.floor(S.stage/5)].n+'破關！':'過關！')+'</h3>'+
         '<div class="tm en">'+ft(ms)+'</div><div class="st">'+'★★★'.slice(0,st)+'<i>'+'★★★'.slice(st)+'</i></div>'+
         '<p>'+(rec?'🎊 你的新紀錄！':'你的最快紀錄 '+ft(prev))+(sb?'<br>'+esc(sib.short)+' 的最快紀錄 '+ft(sb)+(ms<sb?'，你比較快！':''):'')+'</p>'+
-        '<div class="pts en">+'+(roundPts+bonus)+' 分'+(bonus?'（含每日獎勵 '+bonus+'）':'')+'</div>'+facLine(roundPts+bonus,fb,false)+'<div class="row">'+
+        '<div class="pts en">+'+(roundPts+bonus)+' 分'+(bonus?'（含額外獎勵 '+bonus+'）':'')+'</div>'+facLine(roundPts+bonus,fb,false)+'<div class="row">'+
         (race?'<button class="btn alt" id="obA">再比一次</button>':(S.stage<STG.length-1?'<button class="btn alt" id="obN">下一關 →</button>':'')+'<button class="btn ghost" id="obA">再玩一次</button>')+'<button class="btn ghost" id="obM">回地圖</button></div></div>';
       r.innerHTML=h;r.hidden=false;var g=S.g,sg=S.stage,eg=S.eg;
       $('#obM').addEventListener('click',function(){sfx('tap');stop();map(g)});
@@ -3692,7 +3720,7 @@ var OB=(function(){
   function arcEnd(a,o){
     if(a.over||A!==a)return;a.over=true;var fb=null;if(!a.g.sub&&isKid()){fb=Learn.roundBonus();if(fb.ok>0){award(5);if(fb.bonus)award(fb.bonus/10)}else fb=null}Learn.round0();Learn.play(a.g.id);if(a.tok||a.g.duel||a.g.coop)Learn.vs();$('#obPrompt').hidden=true;$('#arQ').hidden=true;if(o.win===false)sfx('no');else{sfx('win');confetti(null,36)}
     var bonus=isKid()?Store.finishGame(who,a.g.id,{score:o.score,total:o.total,roundPts:roundPts,eg:a.o.eg}):0,r=$('#obRes'),g=a.g,vs=!!a.tok;
-    r.innerHTML='<div class="card"><div class="big">'+(o.icon==='🏆'?ic('trophy','xl'):o.icon)+'</div><h3>'+esc(o.title)+'</h3><p>'+esc(o.text)+'</p><div class="pts en">+'+(roundPts+bonus)+' 分'+(bonus?'（含每日獎勵 '+bonus+'）':'')+'</div>'+(fb?facLine(roundPts+bonus,fb,true):'')+'<div class="row"><button class="btn alt" id="obA">'+(vs?'再比一次':'再玩一次')+'</button><button class="btn ghost" id="obM">回選單</button></div></div>';
+    r.innerHTML='<div class="card"><div class="big">'+(o.icon==='🏆'?ic('trophy','xl'):o.icon)+'</div><h3>'+esc(o.title)+'</h3><p>'+esc(o.text)+'</p><div class="pts en">+'+(roundPts+bonus)+' 分'+(bonus?'（含額外獎勵 '+bonus+'）':'')+'</div>'+(fb?facLine(roundPts+bonus,fb,true):'')+'<div class="row"><button class="btn alt" id="obA">'+(vs?'再比一次':'再玩一次')+'</button><button class="btn ghost" id="obM">回選單</button></div></div>';
     r.hidden=false;
     $('#obA').addEventListener('click',function(){sfx('tap');if(vs)globby(g);else launch(g)});
     $('#obM').addEventListener('click',function(){sfx('tap');stop();backGameHome()});
@@ -5956,6 +5984,117 @@ if(window.PolishUI){
  PolishUI.init({id:function(){return who},openBook:function(){openBook(who)},goSubject:function(sub){closeGarden();gOpen=sub;showTab('game')},wordArt:function(emoji){var keys={'🐱':'cat','🐶':'dog','🐷':'pig','🐟':'fish','🐦':'bird','🐮':'cow','🦆':'duck','🐝':'bee','🥚':'egg','🎂':'cake','📖':'book','🎒':'bag','🎩':'hat','🚗':'car','⚽':'ball','☕':'cup'};return keys[emoji]?'assets/word-'+keys[emoji]+'.webp':''},rewardArt:function(key){return window.HabitatView&&HabitatView.rewards[key]||''}});
  var polishRec0=renderRec;renderRec=function(){polishRec0.apply(this,arguments);if(!isKid())return;var k=Store.kid(who),dp=k.dp||{},day=Learn.day(),week=0,history=[];for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);var key=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);week+=+dp[key]||0;history.push({label:i===0?'今天':(d.getMonth()+1)+'/'+d.getDate(),value:+dp[key]||0,recorded:Object.prototype.hasOwnProperty.call(dp,key)})}var subjects={};['en','math','sci','soc'].forEach(function(sub){subjects[sub]=honorNumber(subPts(k,sub))});PolishUI.records(PANELS.rec,{id:who,name:(kidOf(who)||{}).short||'',today:honorNumber(dp[day]),week:honorNumber(week),words:Learn.stats(who).w,subjects:subjects,history:history.reverse()})};
 }
+
+/* ===== 2026-12 遊戲體驗優化模組 =====
+   1 不卡住不遮住 2 分數星星標籤一致 3 今日任務下一步 4 獎勵導向錯題複習 */
+(function(){
+  var exitBtn=document.createElement('button');
+  exitBtn.type='button';exitBtn.className='rt-exit';exitBtn.textContent='✕ 離開遊戲';
+  exitBtn.setAttribute('aria-label','離開目前遊戲，回到遊戲選單');exitBtn.hidden=true;
+  document.body.appendChild(exitBtn);
+  function playing(){return gPlay&&!gPlay.hidden}
+  function openDialogs(){return Array.prototype.filter.call(document.querySelectorAll('[role="dialog"],.apimodal,.gdn,.book'),function(el){return !el.hidden&&el.getClientRects().length&&el.id!=='gate'})}
+  function sync(){
+    var on=playing();
+    document.body.classList.toggle('rt-playing',!!on);
+    exitBtn.hidden=!on&&!openDialogs().length;
+  }
+  function leave(){
+    var ds=openDialogs();
+    if(ds.length&&!playing()){ds[ds.length-1].remove();sync();return}
+    window.__rtReviewGame='';
+    try{cleanupGame()}catch(e){}
+    if(playing())backGameHome();
+    sync();
+  }
+  exitBtn.addEventListener('click',function(){try{sfx('tap')}catch(e){}leave()});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&(playing()||openDialogs().length)){e.preventDefault();leave()}
+  },true);
+  /* 瀏覽器返回先回遊戲選單，不要直接離站；開始玩時留一個 history 點 */
+  var pushed=false;
+  window.addEventListener('popstate',function(){if(playing()){pushed=false;leave()}});
+  if(window.MutationObserver&&gPlay){
+    new MutationObserver(function(){
+      if(playing()&&!pushed){pushed=true;try{history.pushState({rtGame:1},'')}catch(e){}}
+      if(!playing())pushed=false;
+      sync();
+    }).observe(gPlay,{attributes:true,attributeFilter:['hidden']});
+    new MutationObserver(sync).observe(document.body,{childList:true,subtree:false});
+  }
+  /* 沒有關閉鈕的彈窗補上固定離開鈕（英文闖關島關卡彈窗等） */
+  document.addEventListener('click',function(){setTimeout(sync,60)},true);
+  sync();
+
+  /* 分數標籤一致：星星＝關卡熟練度，分數＝累計積分，單局最高分另標 */
+  var pill=document.querySelector('#starPill');
+  if(pill){pill.title='各科累計積分（英文／數學／自然／社會）';pill.setAttribute('aria-label','各科累計積分')}
+
+  /* 錯題修正加成：原本要加強的單字／乘法答對，額外 +20 分（每天最多 5 次） */
+  function weakBonus(gid){
+    if(!isKid())return;
+    try{
+      var k=Store.kid(who),rw=k.rw||{};
+      if(rw.d===today()&&(+rw.wb||0)>=5)return;
+      Store.mut(who,function(x){var r=x.rw&&typeof x.rw==='object'?x.rw:(x.rw={});
+        if(r.d!==today()){r.d=today();r.fin=r.fin||{};r.wb=0}r.wb=(+r.wb||0)+1});
+      roundPts+=20;Store.award(who,20,curGame||gid);plusFx(20);
+      say('錯題修好了！額外 +20 分，這比刷高分更厲害！','happy');
+    }catch(e){}
+  }
+  var ok0=Learn.ok;
+  Learn.ok=function(w){var weak=false;try{weak=isKid()&&w&&Learn.st(Store.kid(who),w[0])===1}catch(e){}
+    var r=ok0.apply(Learn,arguments);if(weak)weakBonus('obby');return r};
+  var t0=Learn.t;
+  Learn.t=function(a,b,ok){var weak=false;try{weak=ok&&isKid()&&Learn.st(Store.kid(who),a+'×'+b)===1}catch(e){}
+    var r=t0.apply(Learn,arguments);if(weak)weakBonus('mbingo');return r};
+
+  /* 今日下一步：主線 1 局＋錯題複習 1 局，點了直接開始 */
+  function gameById(id){return GAMES.filter(function(g){return g.id===id})[0]}
+  function weakCount(){try{var S=Learn.stats(who);return S.wl+S.tl+sciWeakAll(Store.kid(who)).length}catch(e){return 0}}
+  function reviewGame(){
+    try{var S=Learn.stats(who);
+      if(S.wl>=S.tl&&S.wl>0)return gameById('obby');
+      if(S.tl>0)return gameById('mbingo');
+      if(sciWeakAll(Store.kid(who)).length)return GAMES.filter(function(g){return g.sub==='sci'&&!g.hide})[0];
+    }catch(e){}
+    return null;
+  }
+  function mainQuest(){
+    try{var I=Learn.info(who);
+      for(var i=0;i<I.q.length;i++){var q=I.q[i];
+        if(q.t==='play'&&(I.p[i]||0)<q.n&&gameById(q.g)&&GAME_FN[q.g])return gameById(q.g)}
+    }catch(e){}
+    return gameById('obby');
+  }
+  function startQuest(g,review){
+    if(!g||!GAME_FN[g.id])return;
+    gOpen=g.sub||'en';showTab('game');
+    window.__rtReviewGame=review?g.id:'';
+    try{sfx('win')}catch(e){}
+    startGame(g);sync();
+  }
+  var day0=renderDay;
+  renderDay=function(){
+    day0.apply(this,arguments);
+    var el=document.querySelector('#dayBox');
+    if(!el||el.hidden||!isKid()||gOpen)return;
+    if(el.querySelector('.rt-next'))return;
+    var main=mainQuest(),rev=reviewGame(),wc=weakCount();
+    var box=document.createElement('div');box.className='rt-next';
+    box.innerHTML='<h3>▶ 今天先玩這兩局</h3><p>不用想先玩哪個：先完成主線，再把錯題修好。錯題修正和第一次完成，獎勵最多。</p>'+
+      '<div class="rt-row">'+
+      '<button type="button" class="rt-main" id="rtMain">🎯 主線 1 局：'+esc(main?main.zh:'單字闖關島')+'<small>約 3 分鐘・完成今日任務</small></button>'+
+      (rev?'<button type="button" id="rtReview">🩹 錯題複習 1 局：'+esc(rev.zh)+'<small>要加強 '+wc+' 題・修好額外加分</small></button>'
+          :'<button type="button" disabled>🩹 錯題複習<small>目前沒有要加強的題目，太棒了</small></button>')+
+      '</div><p class="rt-score-note">分數怎麼看：上方是各科「累計積分」；★ 是關卡熟練度（沒玩過就是 0 星）；卡片上的「單局最高」只是一局的最高分。</p>';
+    el.appendChild(box);
+    var mb=box.querySelector('#rtMain');if(mb)mb.addEventListener('click',function(){startQuest(main,false)});
+    var rb=box.querySelector('#rtReview');if(rb)rb.addEventListener('click',function(){startQuest(rev,true)});
+  };
+  var back0=backGameHome;
+  backGameHome=function(){window.__rtReviewGame='';var r=back0.apply(this,arguments);sync();return r};
+})();
 
 Store.connect();
 renderGameHome();
