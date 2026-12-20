@@ -35,3 +35,6 @@ body.soft-motion *{scroll-behavior:auto!important;transition:none!important;anim
 @media(orientation:landscape) and (max-height:600px){#app .mission{left:calc(14px + var(--safe-left));right:auto}}
 
 @media(orientation:landscape) and (max-height:360px){#app .mission-head>span{font-size:8px;letter-spacing:.3px;white-space:nowrap}}
+
+/* 進度與標籤不被邊緣切掉 */
+.mission{max-width:calc(100vw - 24px)}#level-status{white-space:normal;overflow-wrap:anywhere;padding-right:6px}.world-marker .bubble{max-width:calc(100vw - 24px);overflow-wrap:anywhere}.chapter{min-width:0}.chapter b{overflow-wrap:anywhere}

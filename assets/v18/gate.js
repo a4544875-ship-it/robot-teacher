@@ -50,13 +50,10 @@ var seen=false,lastList='';
 /* ---------- 1. 選帳號 ---------- */
 /* 只產生帳號卡片（不含背景、標題、面板），雲端資料更新時用來比對、只換卡片 */
 function listHTML(){var h='';
-  var ks=KIDS.slice(),top=null,best=-1;ks.forEach(function(k){var p=+(Store.kid(k.id)||{}).pts||0;if(p>best){best=p;top=k.id}});
-  ks.forEach(function(k,i){var d=Store.kid(k.id)||{},e=growOf(k.id,'en'),m=growOf(k.id,'math'),sp=subPts(d,'sci'),L=scLevel(sp),c=cfgOf(k.id);
-    function socTile(id){var R=null;try{R=window.__soc&&__soc.report(id)}catch(e){}var pts=R?R.pts:0,pc=R&&R.total?R.badges/R.total*100:0;return tile('so','社會',pts,pc,0)}
-    function tile(cls,label,pts,pc,x){return '<span class="g18t '+cls+'"><span class="i">'+ICO[cls]+'</span><b>'+label+'</b><small>這一輪 '+num(pts)+' 分'+(x?' <em title="每滿 10000 分收成一次，總分含已收成的">已收成×'+x+'</em>':'')+'</small><span class="bar"><i style="--w:'+(pts>0?Math.max(5,Math.min(100,pc)):0).toFixed(0)+'%"></i></span></span>'}
-    h+='<button class="g18card" data-id="'+k.id+'" style="--i:'+i+'"><span class="g18shine"></span>'+(c?big(c,{crown:k.id===top&&best>0}):'<span class="g18big emo"><span class="g18ring"></span><span class="g18emo">'+esc(k.emo)+'</span></span>')+
-      '<span class="g18info"><span class="g18nm"><b>'+esc(k.name)+'</b><span class="g18tot" title="四科累計總分（含英文、數學已收成的分數）"><i>★</i>總分 '+num(d.pts)+'</span></span><span class="g18tiles">'+
-      tile('en','英文',e.cur,(e.cur-e.lv[0])/(e.nx[0]-e.lv[0])*100,e.n)+tile('math','數學',m.cur,(m.cur-m.lv[0])/(m.nx[0]-m.lv[0])*100,m.n)+tile('sci','自然',sp,L.to?(sp-L.from)/(L.to-L.from)*100:100,0)+socTile(k.id)+'</span></span></button>'});
+  KIDS.forEach(function(k,i){var d=Store.kid(k.id)||{},c=cfgOf(k.id);
+    h+='<button class="g18card" data-id="'+k.id+'" style="--i:'+i+'" aria-label="'+esc(k.name)+'，點一下登入"><span class="g18shine"></span>'+(c?big(c):'<span class="g18big emo"><span class="g18ring"></span><span class="g18emo">'+esc(k.emo)+'</span></span>')+
+      '<span class="g18info"><span class="g18nm"><b>'+esc(k.name)+'</b><span class="g18tot" title="四科累計總分"><i>★</i>總分 '+num(d.pts)+'</span></span>'+
+      '<span class="g18login">'+(d.pin?'🔒 點一下，輸入密碼登入':'✨ 第一次進來，點一下設定密碼')+'</span></span></button>'});
   return h}
 function bindCards(){gate.querySelectorAll('.g18card').forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('tap'))return;sfx('tap');b.classList.add('tap');setTimeout(function(){pinScreen(b.dataset.id)},180)})})}
 /* 雲端資料（分數、名單）更新時呼叫：已經在選帳號畫面，就只把有變的卡片換掉，
@@ -68,47 +65,56 @@ function refreshPick(){if(!ready||getMode()!=='pick'||!gate.classList.contains('
   lastList=h;wrap.classList.add('again');list.innerHTML=h;bindCards();return true}
 function pickScreen(){setMode('pick');gate.classList.remove('cover');gate.classList.add('g18');try{Music.play('cover')}catch(e){}
   lastList=listHTML();
-  var h='<div class="g18head">'+bot()+plaque('你是誰呢？')+'<p class="g18sub">選自己的帳號，分數和學習紀錄都會記在這裡！</p></div><div class="g18panel"><div class="g18list">'+lastList;
+  var h='<div class="g18head">'+bot()+plaque('你是誰呢？')+'<p class="g18sub">選自己的帳號，登入後就能看到自己的分數和紀錄！</p></div><div class="g18panel"><div class="g18list">'+lastList;
   h+='</div></div><button class="g18parent" id="toParent"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor" opacity=".75"/><path d="M2.5 19c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5Z" fill="currentColor"/><path d="M14.5 14.2c.7-.4 1.4-.6 2.2-.6 2.4 0 4.3 1.4 4.8 4.4h-5.3" fill="currentColor" opacity=".75"/></svg>家長區（看孩子的紀錄）</button>';
   gate.innerHTML=stage(h,'pick'+(seen?' again':''));seen=true;
   bindCards();
   gate.querySelector('#toParent').addEventListener('click',function(){sfx('tap');gate.classList.remove('g18');renderPin()})}
 
 /* ---------- 2. 輸入密碼（自製數字鍵盤） ---------- */
-var pend={};
+var pend={},authed={};
 function pinScreen(id,note){var k=kidOf(id);if(!k)return pickScreen();setMode('kpin');gate.classList.add('g18');
-  var first=!Store.kid(id).pin,step=1,buf='',firstVal='',c=pend[id]||cfgOf(id);
+  var first=!Store.kid(id).pin,step=1,buf='',firstVal='',c=cfgOf(id),parentStage=first;
   var h='<div class="g18pin"><div class="g18pav">'+(c?big(c,{cls:'xl'}):'<span class="g18big emo xl"><span class="g18ring"></span><span class="g18emo">'+esc(k.emo)+'</span></span>')+
-    '<button class="g18edit" id="g18edit" aria-label="換頭像"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z" fill="#fff" stroke="#1d3b8c" stroke-width="2" stroke-linejoin="round"/><path d="M14 6l4 4" stroke="#1d3b8c" stroke-width="2"/></svg><span>換頭像</span></button></div>'+
+    '</div>'+
     plaque(esc(k.name),true)+'<div class="g18panel pinp"><p class="g18q" id="g18q"></p><div class="g18boxes" id="g18boxes">'+[0,1,2,3].map(function(){return '<span><i></i></span>'}).join('')+'</div><p class="g18msg'+(note?' ok':'')+'" id="g18msg" role="alert">'+(note||'')+'</p>'+
     '<div class="g18pad" id="g18pad">'+[1,2,3,4,5,6,7,8,9,'del',0,'ok'].map(function(x){return '<button data-k="'+x+'"'+(x==='del'?' class="del" aria-label="刪除"':x==='ok'?' class="ok" aria-label="確定"':'')+'>'+(x==='del'?'<svg viewBox="0 0 24 24"><path d="M9 5h11v14H9l-6-7Z" fill="#5d6a8c"/><path d="m12 9 5 6m0-6-5 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>':x==='ok'?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':x)+'</button>'}).join('')+'</div>'+
-    '<small class="g18hint" id="g18hint"></small></div><button class="g18back" id="pinBack"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>回去選帳號</button></div>';
+    '<button class="g18parentok" id="g18parentok" hidden>👨‍👩‍👧 我是家長，同意設定密碼</button><small class="g18hint" id="g18hint"></small></div><button class="g18back" id="pinBack"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>回去選帳號</button></div>';
   gate.innerHTML=stage(h,'pinw');
   var q=gate.querySelector('#g18q'),bx=gate.querySelectorAll('#g18boxes span'),msg=gate.querySelector('#g18msg'),hint=gate.querySelector('#g18hint');
-  function texts(){q.textContent=first?(step===1?'第一次進來，幫自己設定 4 位數密碼：':'再輸入一次，確認密碼：'):'請輸入你的 4 位數密碼：';
-    hint.textContent=pend[id]?'✨ 輸入密碼後就會換上新頭像':first?'要記住喔！忘記的話請爸爸媽媽到家長區幫你重設。':'忘記密碼的話，請爸爸媽媽到家長區幫你重設。'}
+  function parentPins(){var out=[];try{var gp=Store.getPin&&Store.getPin();if(gp)out.push(gp)}catch(e){}
+    try{(Store.accts?Store.accts():[]).forEach(function(a){if(a&&a.pin&&((a.kids||[]).indexOf(id)>=0))out.push(a.pin)})}catch(e){}return out}
+  var pok=gate.querySelector('#g18parentok'),padEl=gate.querySelector('#g18pad'),boxEl=gate.querySelector('#g18boxes');
+  function texts(){var loading=parentStage&&Store.pinLoaded&&!Store.pinLoaded(),hasP=parentPins().length>0;
+    if(loading){q.textContent='連線中，請稍等……';hint.textContent='正在確認家長密碼設定。';pok.hidden=true;padEl.style.display='none';boxEl.style.display='none';return}
+    if(parentStage){q.textContent=hasP?'請爸爸媽媽輸入家長密碼，才能幫'+k.short+'設定密碼：':'請爸爸媽媽在旁邊確認，才能幫'+k.short+'設定密碼：';
+      hint.textContent=hasP?'這是為了不讓別人亂設密碼。':'還沒設定家長密碼，先請家長按下面按鈕確認。'}
+    else{q.textContent=first?(step===1?'第一次進來，幫自己設定 4 位數密碼：':'再輸入一次，確認密碼：'):'請輸入你的 4 位數密碼：';
+      hint.textContent=first?'要記住喔！忘記的話請爸爸媽媽到家長區幫你重設。':'忘記密碼的話，請爸爸媽媽到家長區幫你重設。'}
+    var confirmOnly=parentStage&&!hasP;pok.hidden=!confirmOnly;padEl.style.display=confirmOnly?'none':'';boxEl.style.display=confirmOnly?'none':''}
   function draw(){bx.forEach(function(b,i){var on=i<buf.length;if(on&&!b.classList.contains('on')){b.classList.remove('on');void b.offsetWidth}b.classList.toggle('on',on);b.classList.toggle('cur',i===buf.length)})}
   function shake(t){sfx('no');msg.classList.remove('ok');msg.textContent=t;var p=gate.querySelector('#g18boxes');p.classList.remove('bad');void p.offsetWidth;p.classList.add('bad');buf='';setTimeout(draw,260)}
-  function success(){var save=pend[id];if(save){Store.mut(id,function(d){d.ava=save});delete pend[id]}
+  function success(){authed[id]=1;delete pend[id];
     gate.querySelector('.g18pin').classList.add('win');msg.textContent='歡迎回來，'+k.short+'！';try{confetti(gate.querySelector('.g18pav'),46)}catch(e){}sfx('win');
     setTimeout(function(){gate.classList.remove('g18');document.removeEventListener('keydown',onKey);enter(id)},900)}
   function done(){var v=buf;if(v.length<4)return;
+    if(parentStage){if(parentPins().indexOf(hashPin(v))>=0){parentStage=false;buf='';msg.classList.add('ok');msg.textContent='家長確認好了！';texts();draw();sfx('ok')}else shake('家長密碼不對喔，請爸爸媽媽再試一次！');return}
     if(first){if(step===1){firstVal=v;step=2;buf='';msg.textContent='';texts();draw();sfx('ok');return}
       if(v!==firstVal){step=1;firstVal='';texts();return shake('兩次不一樣，重新設定一次。')}
       Store.mut(id,function(d){d.pin=hashPin(v)});return success()}
     if(hashPin(v)===Store.kid(id).pin)success();else shake('密碼不對喔，再試一次！')}
-  function key(x){if(gate.querySelector('.g18pin.win'))return;if(x==='del'){buf=buf.slice(0,-1);sfx('tap')}else if(x==='ok'){if(buf.length<4){shake('要輸入 4 個數字喔！');return}return done()}else if(buf.length<4){buf+=x;sfx('tap');msg.textContent=''}
+  function key(x){if(gate.querySelector('.g18pin.win'))return;if(parentStage&&!parentPins().length)return;if(x==='del'){buf=buf.slice(0,-1);sfx('tap')}else if(x==='ok'){if(buf.length<4){shake('要輸入 4 個數字喔！');return}return done()}else if(buf.length<4){buf+=x;sfx('tap');msg.textContent=''}
     draw();if(buf.length===4)setTimeout(done,160)}
   gate.querySelector('#g18pad').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');key(b.dataset.k)});
   function onKey(e){if(getMode()!=='kpin'){document.removeEventListener('keydown',onKey);return}if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')}
   document.addEventListener('keydown',onKey);
   gate.querySelector('#pinBack').addEventListener('click',function(){sfx('tap');document.removeEventListener('keydown',onKey);pickScreen()});
-  gate.querySelector('#g18edit').addEventListener('click',function(){sfx('tap');document.removeEventListener('keydown',onKey);avScreen(id)});
-  texts();draw()}
+  pok.addEventListener('click',function(){sfx('tap');parentStage=false;buf='';msg.classList.add('ok');msg.textContent='家長確認好了！';texts();draw()});
+  texts();draw();if(parentStage&&Store.pinLoaded&&!Store.pinLoaded()){var lt=setInterval(function(){if(getMode()!=='kpin'||Store.pinLoaded()){clearInterval(lt);if(getMode()==='kpin')texts()}},400)}}
 
 /* ---------- 3. 選頭像 ---------- */
-function avScreen(id){var k=kidOf(id);if(!k)return pickScreen();setMode('kav');gate.classList.add('g18');
-  var c={id:(pend[id]||cfgOf(id)||{id:'adv'}).id};
+function avScreen(id){var k=kidOf(id);if(!k)return pickScreen();if(!authed[id])return pinScreen(id,'登入後才能換頭像喔！');setMode('kav');gate.hidden=false;gate.classList.add('g18');
+  var c={id:(cfgOf(id)||{id:'adv'}).id};
   var h='<div class="g18av"><div class="g18head s">'+bot()+plaque('選擇你的頭像')+'</div>'+
     '<div class="g18prev"><div class="g18orbit"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="g18pv"></div><b id="g18pvn"></b></div>'+
     '<div class="g18panel"><div class="g18grid" id="g18grid">'+AV.map(function(a,i){return '<button data-av="'+a[0]+'" style="--i:'+i+'" aria-label="'+a[1]+'"><span class="g18tilebg"></span>'+canvas({id:a[0]},false)+'<i class="ck"><svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i><small>'+a[1]+'</small></button>'}).join('')+'</div></div>'+
@@ -119,8 +125,8 @@ function avScreen(id){var k=kidOf(id);if(!k)return pickScreen();setMode('kav');g
   function prev(pop){pv.innerHTML=big(c,{cls:'xl'});gate.querySelector('#g18pvn').textContent=(AVM[c.id]||AV[0])[1];if(pop)pv.firstChild.classList.add('pop')}
   function grid(){gate.querySelectorAll('#g18grid button').forEach(function(b){b.classList.toggle('sel',b.dataset.av===c.id)})}
   gate.querySelector('#g18grid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;sfx('tap');c.id=b.dataset.av;grid();prev(true)});
-  gate.querySelector('#g18ok').addEventListener('click',function(){sfx('win');pend[id]={id:c.id};try{confetti(pv,36)}catch(e){}setTimeout(function(){pinScreen(id,'✨ 新頭像選好了！輸入密碼就會換上')},420)});
-  gate.querySelector('#g18cancel').addEventListener('click',function(){sfx('tap');pinScreen(id)});
+  gate.querySelector('#g18ok').addEventListener('click',function(){sfx('win');Store.mut(id,function(d){d.ava={id:c.id}});try{confetti(pv,36)}catch(e){}setTimeout(function(){gate.classList.remove('g18');gate.hidden=true;enter(id)},420)});
+  gate.querySelector('#g18cancel').addEventListener('click',function(){sfx('tap');gate.classList.remove('g18');gate.hidden=true;enter(id)});
   grid();prev(false)}
 
 /* ---------- 樣式 ---------- */
@@ -207,6 +213,8 @@ var CSS=`
 .g18tot i{font-style:normal;color:#ff9d00;text-shadow:0 1px 0 #fff;font-size:17px}
 .g18tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .g18card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av nm" "av tl";column-gap:14px;row-gap:8px;align-items:center}
+.g18login{grid-area:tl;font-size:14.5px;font-weight:800;color:#5a6494}
+.g18parentok{border:0;border-radius:999px;padding:13px 20px;font-weight:900;font-size:16px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#4767d6,#2a3f9c);box-shadow:0 4px 0 #18267a}
 .g18card>.g18big{grid-area:av}.g18info{display:contents}.g18nm{grid-area:nm}.g18tiles{grid-area:tl}
 @media (max-width:520px){.g18card{grid-template-areas:"av nm" "tl tl";padding:12px}.g18card>.g18big{width:80px;margin:6px 0 0 4px}.g18nm{align-self:end}.g18t{padding:5px 2px 6px}.g18t b{font-size:12.5px}.g18t small{font-size:11px}}
 .g18t{--c:#3b82f6;--bg:#eef5ff;position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px 7px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--c);min-width:0;text-align:center}

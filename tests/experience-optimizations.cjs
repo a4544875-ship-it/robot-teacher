@@ -34,3 +34,12 @@ const polishCss=fs.readFileSync(path.join(__dirname,'../assets/polish/experience
 assert.ok(!/cover:before\{max-height:(110|75)px/.test(polishCss),'cover overlay height cap brings back the blue bar');
 assert.ok(polishCss.includes('.v4-menu-cover:before{max-height:none!important}'),'menu cover overlay not uncapped');
 console.log('PASS: game cover cards have no blue bar under the big image.');
+// v130 all-optimization batch
+for(const marker of [
+  'rt-rank-fold','rtNextStep','rt-currency','點一下直接去做這個任務',
+  '⭐ 推薦 \'','sxSay','暫停 \'','社會\':[\'什麼是鄉鎮市區？\'',
+])assert.ok(html.includes(marker),'missing v130 marker: '+marker);
+const mathV4=fs.readFileSync(path.join(__dirname,'../assets/math-v4.js'),'utf8');
+assert.ok(mathV4.includes('started=false'),'snake must wait for first input');
+assert.ok(mathV4.includes('小蛇才會開始走'),'snake start hint missing');
+console.log('PASS: v130 quest shortcuts, rank folding, next step, snake waits for input.');

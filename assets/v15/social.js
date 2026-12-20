@@ -843,19 +843,19 @@ function addCss(){if(css)return;css=true;var st=document.createElement('style');
 '.soc-now{display:flex;gap:10px;align-items:center;background:#fff;border:2px dashed #f0c27b;border-radius:16px;padding:8px 12px;color:var(--soc-ink);font-size:14px}.soc-now b{color:#b05a1d}',
 '.soc-map{position:relative;width:100%;max-width:640px;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:0 10px 26px rgba(30,80,140,.25)}',
 '.soc-map>img{display:block;width:100%;height:auto}',
-'.soc-sign{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#5b3412;font-size:clamp(13px,3.6vw,19px);letter-spacing:.06em;text-shadow:0 1px 0 #ffe7c2;pointer-events:none;white-space:nowrap}',
+'.soc-sign{position:absolute;transform:translate(-50%,-50%);font-weight:900;color:#5b3412;font-size:clamp(13px,3.6vw,19px);letter-spacing:.06em;text-shadow:0 1px 0 #ffe7c2;pointer-events:none;white-space:normal;max-width:36%;text-align:center;line-height:1.25;overflow-wrap:anywhere}',
 '.soc-sign.rib{background:linear-gradient(#c98b4a,#9c6431);color:#fff8ec;text-shadow:0 1px 0 #6b3f17;padding:4px 16px;border-radius:999px;border:2px solid #f6d29b;box-shadow:0 3px 8px rgba(0,0,0,.25)}',
 '.soc-hot{position:absolute;transform:translate(-50%,-50%);width:34%;aspect-ratio:1.5;border:0;background:transparent;border-radius:40%;padding:0;cursor:pointer}',
 '.soc-hot:focus-visible{outline:4px solid #fff;outline-offset:-4px}',
 '.soc-hot.today::after{content:"";position:absolute;inset:8%;border-radius:40%;border:4px solid #ffe66b;box-shadow:0 0 18px 4px rgba(255,230,107,.85);animation:socpulse 1.6s ease-in-out infinite}',
 '@keyframes socpulse{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:1;transform:scale(1.03)}}',
-'.soc-lab{position:absolute;transform:translate(-50%,0);border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(#fffaf0,#ffe9c7);color:#5b3412;border-radius:12px;padding:3px 10px 4px;box-shadow:0 3px 0 #b97a3d,0 5px 10px rgba(0,0,0,.22);font-weight:800;font-size:clamp(10.5px,2.5vw,14px);white-space:nowrap;line-height:1.22}',
+'.soc-lab{position:absolute;transform:translate(-50%,0);border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;background:linear-gradient(#fffaf0,#ffe9c7);color:#5b3412;border-radius:12px;padding:3px 10px 4px;box-shadow:0 3px 0 #b97a3d,0 5px 10px rgba(0,0,0,.22);font-weight:800;font-size:clamp(10.5px,2.5vw,14px);white-space:normal;max-width:34%;text-align:center;overflow-wrap:anywhere;line-height:1.22}',
 '.soc-lab small{font-weight:700;font-size:.82em;color:#9b6a35}.soc-lab .st{color:#e7a614;letter-spacing:1px}',
 '.soc-lab.lock,.soc-lab.build{background:linear-gradient(#f2f2f2,#dcdcdc);color:#6b6b6b;box-shadow:0 3px 0 #a8a8a8,0 5px 10px rgba(0,0,0,.18)}.soc-lab.lock small,.soc-lab.build small{color:#7d7d7d}',
 '.soc-lab.now{background:linear-gradient(#fff6b8,#ffd75e);box-shadow:0 3px 0 #c98f12,0 5px 12px rgba(0,0,0,.25)}',
 '.soc-lab.ahead{background:linear-gradient(#e7f7ff,#bfe6ff);box-shadow:0 3px 0 #4f93c9,0 5px 10px rgba(0,0,0,.2)}',
 '.soc-lab .tg{font-size:.72em;background:#2f8f5b;color:#fff;border-radius:999px;padding:0 6px;margin-bottom:1px}',
-'.soc-lab.got::before{content:"";position:absolute;right:-12px;top:-12px;width:28px;height:28px;background:url(BADGE) center/contain no-repeat}',
+'.soc-lab.got{padding-right:20px}.soc-lab.got::before{content:"";position:absolute;right:-14px;top:-16px;width:26px;height:26px;pointer-events:none;background:url(BADGE) center/contain no-repeat}',
 '.soc-dim{position:absolute;transform:translate(-50%,-50%);width:30%;aspect-ratio:1.6;border-radius:40%;background:radial-gradient(rgba(60,70,90,.45),rgba(60,70,90,0) 70%);pointer-events:none}',
 '.soc-hub{position:absolute;transform:translate(-50%,-50%);width:24%;aspect-ratio:1;border:0;border-radius:50%;background:transparent;cursor:pointer;padding:0}',
 '.soc-hubl{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background:#2f6fb5;color:#fff;font-weight:800;font-size:clamp(11px,3vw,14px);padding:3px 10px;border-radius:999px;white-space:normal;text-align:center;max-width:34vw;line-height:1.25;box-shadow:0 3px 0 #1d4f87,0 5px 10px rgba(0,0,0,.25)}',
@@ -949,6 +949,8 @@ function addCss(){if(css)return;css=true;var st=document.createElement('style');
 '.gates.has-soc .gatebtn.sc{grid-column:auto;justify-self:stretch;width:100%}',
 '.gatebtn.so .pic{animation-delay:-2.4s}',
 '.hero.soc{background:linear-gradient(135deg,#f59a3c,#e0574a)}',
+'.soc-revlist{background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 #d8c9ad;color:var(--soc-ink);line-height:1.7}',
+'.soc-revlist b{color:#b05a1d}.soc-revlist ul{margin:6px 0;padding-left:20px}',
 '@media (prefers-reduced-motion:reduce){.soc-hot.today::after{animation:none}.soc-opt.no{animation:none}}'
 ].join('\n').replace('BADGE',img('badge'));document.head.appendChild(st)}
 
@@ -962,11 +964,11 @@ function home(gb){if(global.__SOC_BUNDLE_URL&&BST!==2){gb.className='games one';
   if(kid&&gradeOf(id)<3)h+='<div class="soc-now">社會課三年級才開始，先來預習看看吧！</div>';
   h+='<div class="soc-map"><img src="'+img(m.img)+'" alt="'+(g===3?'三':'四')+'年級社會地圖">';
   m.sign.forEach(function(s){h+='<span class="soc-sign'+(g===4?' rib':'')+'" style="left:'+s.x+'%;top:'+s.y+'%">'+esc(s.t)+'</span>'});
-  m.units.forEach(function(u){var st=openState(id,u),isNow=now&&now.k===u.k,bd=kid&&unitBadge(id,u),ns=kid?unitStars(id,u):0,mx=u.ls.length*3;
+  m.units.forEach(function(u){var st=openState(id,u),isNow=now&&now.k===u.k,bd=kid&&unitBadge(id,u),ns=kid?unitStars(id,u):0,mx=u.ls.length*3,full=kid&&mx>0&&ns>=mx;
     if(st==='lock'||st==='build')h+='<span class="soc-dim" style="left:'+u.x+'%;top:'+u.y+'%"></span>';
-    h+='<button class="soc-hot'+(isNow?' today':'')+'" data-u="'+u.k+'" style="left:'+u.x+'%;top:'+u.y+'%" aria-label="'+esc(u.n)+'"></button>';
+    h+='<button class="soc-hot'+(isNow&&!full?' today':'')+'" data-u="'+u.k+'" style="left:'+u.x+'%;top:'+u.y+'%" aria-label="'+esc(u.n)+'"></button>';
     var sub=st==='build'?'建造中':st==='lock'?'還沒教到':mx?('<span class="st">★</span> '+ns+' / '+mx):'';
-    h+='<button class="soc-lab '+(st==='open'?'':st)+(isNow?' now':'')+(bd?' got':'')+'" data-u="'+u.k+'" style="left:'+u.x+'%;top:'+(u.ly!=null?u.ly:u.y+7.2)+'%">'+(u.tag?'<span class="tg">'+esc(u.tag)+'</span>':'')+esc(u.n)+'<small>'+(isNow?'學校教到這裡・':st==='ahead'?'可以超前・':'')+sub+'</small></button>'});
+    h+='<button class="soc-lab '+(st==='open'?'':st)+(isNow&&!full?' now':'')+(bd?' got':'')+'" data-u="'+u.k+'" style="left:'+u.x+'%;top:'+(u.ly!=null?u.ly:u.y+7.2)+'%">'+(u.tag?'<span class="tg">'+esc(u.tag)+'</span>':'')+esc(u.n)+'<small>'+(isNow&&full?'已完成，可複習・':isNow?'學校教到這裡・':st==='ahead'?'可以超前・':'')+sub+'</small></button>'});
   h+='<button class="soc-hub" data-hub="1" style="left:'+m.hub.x+'%;top:'+m.hub.y+'%" aria-label="錯題複習站">'+(due?'<i>'+due+'</i>':'')+'</button><span class="soc-hubl" style="left:'+m.hub.x+'%;top:'+m.hub.ly+'%">錯題複習站</span>';
   h+='</div>';
   h+=(global.__town?'':townHtml(id));h+='<div class="soc-book"><h3>家鄉護照・集徽章</h3><div class="soc-bdg">'+m.units.filter(function(u){return u.ls.length}).map(function(u){var on=kid&&unitBadge(id,u);return '<span class="'+(on?'on':'')+'"><em><img src="'+img('badge')+'" alt=""><b>'+esc(u.n.length>4?u.n.slice(0,4):u.n)+'</b></em>'+esc(u.n)+'</span>'}).join('')+'</div></div>';
@@ -979,7 +981,7 @@ function home(gb){if(global.__SOC_BUNDLE_URL&&BST!==2){gb.className='games one';
   var ae=gb.querySelector('[data-advtop]');if(ae)ae.addEventListener('click',function(){global.__socAdv.open()});
   var te=gb.querySelector('[data-town]');if(te)te.addEventListener('click',function(){C.sfx('win');global.__town.open()});
   var hb=gb.querySelector('[data-hub]');if(hb)hb.addEventListener('click',function(){C.sfx('tap');review()});
-  C.say(now?'學校正在上「'+now.n+'」，去那一站練習吧！':'點地圖上的小島開始探險！','happy');
+  C.say(now?(kid&&unitMaster(id,now)?'「'+now.n+'」已完成，可以複習，或去挑戰下一站！':'學校正在上「'+now.n+'」，去那一站練習吧！'):'點地圖上的小島開始探險！','happy');
 }
 
 /* ================= 站點頁 ================= */
@@ -1007,7 +1009,12 @@ function review(){var id=C.who(),g=C.isKid()?mapGrade(id):3,units=MAP[g].units.f
   var due=C.isKid()?dueList(id,uk).map(qById).filter(Boolean):[],pick=shuf(due).slice(0,8),extra=[];
   units.forEach(function(u){u.ls.forEach(function(l){(BANK[l[0]]||[]).forEach(function(q){extra.push(q)})})});
   shuf(extra).forEach(function(q){if(pick.length<8&&pick.indexOf(q)<0)pick.push(q)});
-  play({k:'rev',n:'錯題複習站',g:g,ls:[],rev:true,due:due.length},null,pick)}
+  addCss();C.shell('社會小鎮');C.title('錯題複習站');var B=C.body(),src={};
+  pick.forEach(function(q){var from='綜合練習';units.forEach(function(u){u.ls.forEach(function(l){if(l[0]===q.lk)from=u.n+'・'+l[1]})});src[from]=(src[from]||0)+1});
+  var rows=Object.keys(src).map(function(k){return '<li><b>'+esc(k)+'</b>：'+src[k]+' 題</li>'}).join('');
+  B.innerHTML='<div class="soc"><div class="soc-revlist"><b>📒 這次要複習的錯題從哪裡來？</b><p>'+(due.length?'這些是你之前答錯、今天到期要再練習的題目（答對後會隔幾天再出現，記牢了就會畢業）。':'今天沒有到期的錯題，這次先用下面的題目暖身練習。')+'</p><ul>'+rows+'</ul><p>共 '+pick.length+' 題，慢慢想，答錯也沒關係，會有解說。</p></div><button class="soc-next" id="socRevGo">開始複習 →</button></div>';
+  B.querySelector('#socRevGo').addEventListener('click',function(){C.sfx('tap');play({k:'rev',n:'錯題複習站',g:g,ls:[],rev:true,due:due.length},null,pick)});
+  C.say(due.length?'先看看這次錯題是從哪幾課來的，再開始複習！':'今天沒有到期錯題，先暖身練習！','happy')}
 
 /* ================= 闖關 ================= */
 var TY={mc:'選選看',mi:'看圖選',tf:'是非題',sort:'分分看',ord:'排順序',pair:'配配看',shop:'購物任務'};

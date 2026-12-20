@@ -10,6 +10,7 @@ var THEMES=[['indigo','星空紫',['#3f51d9','#7b5cff','#b05cff']],['ocean','海
 function theme(k){for(var i=0;i<THEMES.length;i++)if(THEMES[i][0]===k)return THEMES[i][2];return THEMES[0][2]}
 var PS2={e:'en',m:'math',s:'sci'};var SUBC={en:['🔤','英文','#2f7bf6','#e7f0ff'],math:['🔢','數學','#f07d16','#fff1e2'],sci:['🔬','自然','#1f9e6a','#e3f7ee'],soc:['🏙️','社會','#d2553f','#ffece6']};
 var CSS=[
+'.pd-acc.danger{margin-top:22px;box-shadow:0 0 0 2px #f3b8b0,0 6px 18px rgba(31,42,68,.07)}.pd-acc.danger>summary b{color:#b2321f}',
 '.pd-acc{background:var(--pd-card);border-radius:20px;box-shadow:0 6px 18px rgba(31,42,68,.07);overflow:hidden}',
 '.pd-acc>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;min-height:56px}.pd-acc>summary::-webkit-details-marker{display:none}',
 '.pd-acc>summary .hd{flex:1;min-width:0;display:flex;flex-direction:column}.pd-acc>summary b{font-size:16px}.pd-acc>summary small{font-size:12.5px;color:var(--pd-soft);line-height:1.45}',
@@ -121,7 +122,7 @@ global.ParentFactory=function(C){
   function days(n){var o=[],now=new Date();for(var i=0;i<n;i++){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);o.push({k:dkey(d),d:d})}return o}
   function ds(id){var o=(S.kid(id)||{}).ds;return o&&typeof o==='object'?o:{}}
   function dsDay(id,k){var r=ds(id)[k];return r&&typeof r==='object'?r:null}
-  function restNow(id){var r=(S.kid(id)||{}).rs||{},t=(S.kid(id)||{}).tm||{};if(r.u&&r.u>Date.now())return '😴 休息中，到 '+new Date(r.u).toTimeString().slice(0,5);if(t.off)return '休息提醒已關閉';return '這段已玩 '+Math.floor((+r.a||0)/60)+' / '+(+t.p||30)+' 分'}
+  function restNow(id){var r=(S.kid(id)||{}).rs||{},t=(S.kid(id)||{}).tm||{};if(r.u&&r.u>Date.now())return '😴 休息中，到 '+new Date(r.u).toTimeString().slice(0,5);if(t.off)return '休息提醒已關閉';return '本段連續已玩 '+Math.floor((+r.a||0)/60)+' / '+(+t.p||30)+' 分（休息提醒）'}
   function mins(n){n=+n||0;return n>=60?Math.floor(n/60)+' 小時 '+(n%60)+' 分':n+' 分鐘'}
   function dp(id){var o=(S.kid(id)||{}).dp;return o&&typeof o==='object'?o:{}}
   function sumDays(id,n){var o=dp(id),t=0;days(n).forEach(function(x){t+=+o[x.k]||0});return t}
@@ -137,7 +138,7 @@ global.ParentFactory=function(C){
 
   /* ---------- 共用元件 ---------- */
   var OPEN={};
-  function acc(key,head,sub,body,open){var o=OPEN[key]!=null?OPEN[key]:!!open;return '<details class="pd-acc" data-acc="'+key+'"'+(o?' open':'')+'><summary><span class="hd"><b>'+head+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="ar">›</span></summary><div class="pd-accb">'+body+'</div></details>'}
+  function acc(key,head,sub,body,open,cls){var o=OPEN[key]!=null?OPEN[key]:!!open;return '<details class="pd-acc'+(cls?' '+cls:'')+'" data-acc="'+key+'"'+(o?' open':'')+'><summary><span class="hd"><b>'+head+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="ar">›</span></summary><div class="pd-accb">'+body+'</div></details>'}
   function tierTxt(id,ps){var P=C.PGX();if(!P||!P.chal)return '';var l=P.chal(id,ps);return '<span style="color:'+['#e0a800','#2f7bf0','#a23ff0'][l]+'">★</span>'+['標準','進階','高手'][l]}
   function xeRow(id){var r=(S.kid(id)||{}).xe;return Array.isArray(r)?[0,1,2,3].map(function(i){return +r[i]||0}):[0,0,0,0]}
   function kidBtns(sel){var ks=kids();return '<div class="pd-kids">'+ks.map(function(k){return '<button data-kid="'+k.id+'" aria-pressed="'+(k.id===sel)+'">'+C.kface(k)+esc(k.short)+'</button>'}).join('')+'</div>'}
@@ -163,12 +164,12 @@ global.ParentFactory=function(C){
     var h='<div id="pdFam"></div>';var today=days(1)[0].k;
     ks.forEach(function(k){var d=S.kid(k.id)||{},info=C.Learn.info(k.id),ls=lastSeen(k.id),t0=+dp(k.id)[today]||0,tm=+((dsDay(k.id,today)||{}).t)||0,done=info.p.filter(function(x,i){return x>=info.q[i].n}).length;
       var pe=progLine(k.id,'e'),pm=progLine(k.id,'m'),alerts=[],rvm=rvInfo(k.id,'m'),rve=rvInfo(k.id,'e');
-      if(!ls||Date.now()-ls>3*864e5)alerts.push('⏰ '+(ls?'已經 '+ago(ls)+'沒來練習了':'還沒有開始玩'));
+      if(!ls||Date.now()-ls>3*864e5)alerts.push('⏰ '+(ls?'已經 '+Math.floor((Date.now()-ls)/864e5)+' 天沒來練習了':'還沒有開始玩'));
       if(rvm.hard.length+rve.hard.length>=5)alerts.push('📕 有 '+(rvm.hard.length+rve.hard.length)+' 題常錯的題目');
       if(pm&&pm.acc!==null&&pm.ans>=10&&pm.acc<60)alerts.push('🔢 數學「'+pm.S.U[1]+'」正確率 '+pm.acc+'%');
       if(pe&&pe.acc!==null&&pe.ans>=10&&pe.acc<60)alerts.push('🔤 英文「'+pe.S.U[1]+'」正確率 '+pe.acc+'%');
       h+='<div class="pd-kc"><div class="top">'+C.kface(k)+'<div><b>'+esc(k.name)+'</b><small>最近一次：'+ago(ls)+(info.streak?'・連續 '+info.streak+' 天 🔥':'')+'</small></div></div>'+
-        '<div class="pd-today"><div class="big"><small>⏱️ 今天玩了</small><b>'+mins(tm)+'</b><i>'+esc(restNow(k.id))+'</i></div><div class="big"><small>✅ 今日任務</small><b>'+done+' / 3'+(info.done?' 🎉':'')+'</b><i>今天得 '+num(t0)+' 分</i></div></div>'+
+        '<div class="pd-today"><div class="big"><small>⏱️ 今天玩了（全天累計）</small><b>'+mins(tm)+'</b><i>'+esc(restNow(k.id))+'</i></div><div class="big"><small>✅ 今日任務</small><b>'+done+' / 3'+(info.done?' 🎉':'')+'</b><i>今天得 '+num(t0)+' 分</i></div></div>'+
         '<ul class="pd-qs">'+info.q.map(function(q,i){var ok=info.p[i]>=q.n;return '<li class="'+(ok?'ok':'')+'">'+(ok?'✅ ':'⬜ ')+esc(q.txt)+(!ok&&q.n>1&&info.p[i]?' <small>'+Math.min(info.p[i],q.n)+'/'+q.n+'</small>':'')+'</li>'}).join('')+'</ul>'+
         alerts.map(function(a){return '<div class="pd-alert">'+esc(a)+'</div>'}).join('')+
         '<button class="pd-more" data-goto="'+k.id+'">看 '+esc(k.short)+' 的學習狀況 ›</button></div>'});
@@ -259,7 +260,8 @@ global.ParentFactory=function(C){
     h+=acc('s-acct','👨‍👩‍👧 家長帳號',(ps.length+1)+' 個帳號',body,!!ui.edit);
     h+=acc('s-roster','👥 孩子角色與密碼',C.KIDS().map(function(k){return esc(k.short)}).join('、'),'<div id="pdRoster">'+C.rosterHtml()+'</div><h4 style="margin:6px 0 0;font-size:14px">🔒 孩子的登入密碼</h4>'+kpin);
     var er=errSec();
-    h+=acc('s-adv','🛠 進階','當機紀錄'+(er.n?' '+er.n+' 筆':'')+'・全部歸零',er.h+'<h4 style="margin:10px 0 0;font-size:14px;color:#c43c2a">🗑 全部歸零</h4>'+(ui.clr?'<div><button class="pd-btn dg" data-act="clr2">⚠️ 再按一次「確定全部歸零」</button> <button class="pd-btn" data-act="clrX">取消</button></div>':'<div><button class="pd-btn dg" data-act="clr">全部歸零（分數、等級、紀錄）</button></div>')+'<p class="pd-note">會把「所有孩子」的分數、等級、問過的問題和遊戲紀錄全部清空，沒辦法復原。</p>',!!ui.clr);
+    h+=acc('s-err','🛠 當機紀錄',(er.n?er.n+' 筆':'沒有紀錄')+(er.bg?'・另有 '+er.bg+' 筆切到背景（不算當機）':''),er.h);
+    h+=acc('s-danger','⚠️ 危險區：全部歸零','不可復原，請小心','<p class="pd-note" style="margin:0 0 10px">會把「所有孩子」的分數、等級、問過的問題和遊戲紀錄全部清空，<b>沒辦法復原</b>。這和上面的「清除當機紀錄」不一樣。</p>'+(ui.clr?'<div><button class="pd-btn dg" data-act="clr2">⚠️ 再按一次「確定全部歸零」</button> <button class="pd-btn" data-act="clrX">取消</button></div>':'<div><button class="pd-btn dg" data-act="clr">全部歸零（分數、等級、紀錄）</button></div>'),!!ui.clr,'danger');
     return h}
   function acctForm(p){var sel=ui.kids||[];return '<div class="pd-form"><label>家長名字</label><input type="text" id="pdAName" maxlength="12" placeholder="例如：Leon 媽媽" value="'+esc(ui.name!=null?ui.name:(p?p.name:''))+'">'+
     '<label>看得到哪些孩子</label><div class="pd-pick">'+C.KIDS().map(function(k){return '<button data-pk="'+k.id+'" aria-pressed="'+(sel.indexOf(k.id)>=0)+'">'+C.kface(k)+esc(k.short)+'</button>'}).join('')+'</div>'+
@@ -275,10 +277,19 @@ global.ParentFactory=function(C){
       '<p class="pd-note">孩子連續操作滿設定的時間，會出現全畫面的休息倒數（如果正在玩一局，會等這局結束，最多再 3 分鐘）。放下平板超過休息時間，就會重新計時。休息中可以按「家長解鎖」，輸入任何一個看得到這個孩子的家長密碼。</p>')}
   function errSec(){var ks=C.KIDS(),rows=[];ks.forEach(function(k){var a=(S.kid(k.id)||{}).er;if(Array.isArray(a))a.forEach(function(e){rows.push({k:k,e:e})})});
     var mine=global.__rtErrs?global.__rtErrs.all():[];rows.sort(function(a,b){return b.e.t-a.e.t});
-    function line(e,who){return '<details class="pd-q"><summary><b>'+(e.k==='stall'?'🐢 ':'⚠️ ')+esc(e.m)+(e.c>1?' ×'+e.c:'')+'</b><small>'+esc(C.fmtTime(e.t))+'・'+esc(who)+'・'+esc(e.d||'')+(e.g?'・遊戲 '+esc(C.gInfo(e.g)):e.tab?'・'+esc(e.tab):'')+'</small></summary><div class="ans">'+(e.s?'位置：'+esc(e.s)+'<br>':'')+(e.st?esc(e.st)+'<br>':'')+'版本：'+esc(e.v||'—')+(e.o?'・樂園：'+esc(e.o):'')+'</div></details>'}
-    return {n:rows.length,h:(rows.length?rows.slice(0,30).map(function(x){return line(x.e,x.k.short)}).join(''):'<div class="pd-alert ok">✅ 孩子們的裝置目前沒有回報錯誤。</div>')+
-      '<h4 style="margin:14px 0 6px;font-size:14px">這台裝置</h4>'+(mine.length?mine.slice(0,10).map(function(e){return line(e,e.w||'家長')}).join(''):'<p class="pd-note">這台裝置沒有紀錄。</p>')+
-      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pd-btn sm" data-act="errClr">清除全部紀錄</button></div><p class="pd-note">「⚠️」是程式出錯，「🐢」是畫面卡住超過 2.5 秒。孩子說當機時，看這裡的時間、裝置和遊戲，就能知道是哪裡出問題，可以直接截圖給 Claude 看。</p>'}}
+    var TAB={chat:'問小機老師',game:'遊戲區',rank:'排行榜',rec:'紀錄／家長區',de:'紀錄／家長區'};
+    var ISLE={en:'英文島',math:'數學島',sci:'自然島',soc:'社會島',lab:'奇蹟研究所'};
+    function stallSec(e){var m=String(e.m||'').match(/([\d.]+)\s*秒/);return e.k==='stall'&&m?+m[1]:0}
+    function isBg(e){return stallSec(e)>300}
+    function where(e){var w=[];if(e.g)w.push('遊戲：'+C.gInfo(e.g));else if(e.tab)w.push(TAB[e.tab]||'其他畫面');if(e.o&&ISLE[e.o])w.push(ISLE[e.o]);return w.join('・')}
+    function whoTxt(w){if(!w||w==='parent')return '家長';var k=ks.filter(function(x){return x.id===w})[0];return k?k.short:'家長'}
+    function line(e,who){var bg=isBg(e),kind=bg?'🌙 切到背景，不算當機':e.k==='stall'?'🐢 畫面卡住':'⚠️ 程式錯誤';
+      var title=bg?'切到背景約 '+Math.round(stallSec(e)/60)+' 分鐘（不算當機）':esc(e.m);
+      return '<details class="pd-q"><summary><b>'+kind+'：'+title+(e.c>1?' ×'+e.c:'')+'</b><small>'+esc(C.fmtTime(e.t))+'・'+esc(who)+(e.d?'・'+esc(e.d):'')+(where(e)?'・'+esc(where(e)):'')+'</small></summary><div class="ans">'+(bg?'這是平板切到背景或鎖屏太久造成的，不是真的當機，可以不用理它。<br>':'')+(e.s?'位置：'+esc(e.s)+'<br>':'')+(e.st?esc(e.st)+'<br>':'')+'版本：'+esc(e.v||'—')+'</div></details>'}
+    var all=rows.map(function(x){return x.e}).concat(mine),bgN=all.filter(isBg).length;
+    return {n:all.length-bgN,bg:bgN,h:(rows.length?rows.slice(0,30).map(function(x){return line(x.e,x.k.short)}).join(''):'<div class="pd-alert ok">✅ 孩子們的裝置目前沒有回報錯誤。</div>')+
+      '<h4 style="margin:14px 0 6px;font-size:14px">這台裝置</h4>'+(mine.length?mine.slice(0,10).map(function(e){return line(e,whoTxt(e.w))}).join(''):'<p class="pd-note">這台裝置沒有紀錄。</p>')+
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pd-btn sm" data-act="errClr">清除當機紀錄</button></div><p class="pd-note">「⚠️ 程式錯誤」是程式出錯，「🐢 畫面卡住」是畫面卡住超過 2.5 秒；卡住超過 5 分鐘的多半是切到背景，會標成「🌙 切到背景，不算當機」。孩子說當機時，看這裡的時間、裝置和遊戲，就能知道是哪裡出問題，可以直接截圖給 Claude 看。</p>'}}
   /* ---------- 主畫面 ---------- */
   var TABS=[['overview','🏠 今天'],['kid','🧒 孩子'],['settings','⚙️ 設定']];
   function render(force){var el=C.PANELS.rec;if(!el)return;var ae=document.activeElement;if(!force&&ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;var a=acct();if(!a){cur='admin';a=acct()}

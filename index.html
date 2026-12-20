@@ -72,7 +72,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <script src="assets/v23/adventure.js?v=23.0.0"></script>
 <script src="assets/v23/questions.js?v=23.0.0"></script>
 <script src="assets/velocity-v4.js?v=23.0.0"></script>
-<script src="assets/math-v4.js?v=23.0.0"></script>
+<script src="assets/math-v4.js?v=23.1.0"></script>
 <script src="assets/v21/music.js?v=21.0.0"></script>
 <link rel="stylesheet" href="assets/v8/family.css?v=8.3.1">
 <script src="assets/v8/family.js?v=8.3.1"></script>
@@ -81,13 +81,13 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <script src="assets/v9/lab-bank-g2.js?v=9.2.0"></script>
 <script src="assets/v9/lab-bank-g4.js?v=9.2.0"></script>
 <script src="assets/v9/lab-studio.js?v=23.0.0"></script>
-<script src="assets/v9/lab.js?v=23.0.0"></script>
-<script src="assets/v10/progress.js?v=16.5.0"></script>
+<script src="assets/v9/lab.js?v=23.1.0"></script>
+<script src="assets/v10/progress.js?v=16.6.0"></script>
 <script src="assets/v11/esk.js?v=11.2.0"></script>
-<script src="assets/v12/tutor.js?v=12.0.1"></script>
-<script src="assets/v13/parent.js?v=16.4.0"></script>
+<script src="assets/v12/tutor.js?v=12.1.0"></script>
+<script src="assets/v13/parent.js?v=16.5.0"></script>
 <script src="assets/v14/care.js?v=14.1.0"></script>
-<script src="assets/v15/social.js?v=27.3.0"></script>
+<script src="assets/v15/social.js?v=27.4.0"></script>
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
 <script src="assets/v15/adv.js?v=39.0.0"></script>
@@ -96,7 +96,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <script src="assets/v16/expert-soc.js?v=16.3.0"></script>
 <script src="assets/v16/expert-en.js?v=16.3.0"></script>
 <script src="assets/v17/cover.js?v=17.0.0"></script>
-<script src="assets/v18/gate.js?v=18.4.0"></script>
+<script src="assets/v18/gate.js?v=18.5.0"></script>
 <script src="assets/mobile-magic/ui.js?v=4.4.0"></script>
 <script src="assets/habitat/scene.js?v=1.2.0"></script>
 <link rel="stylesheet" href="assets/v23/adventure.css?v=23.0.0">
@@ -1521,12 +1521,12 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <link rel="stylesheet" href="assets/mobile-magic/theme.css?v=4.4.0">
 <link rel="stylesheet" href="assets/habitat/scene.css?v=1.2.0">
 <link rel="stylesheet" href="assets/community/ui.css?v=1.0.0">
-<link rel="stylesheet" href="assets/polish/experience.css?v=1.0.2">
+<link rel="stylesheet" href="assets/polish/experience.css?v=1.1.0">
 <style>/* v125: cover fade must reach card bottom (no blue bar), inline so stale CSS cache cannot undo it */#gBody .v3-cover::before,#gBody .v4-cover::before,#gBody .v4-menu-cover::before{max-height:none!important}</style>
-<style>/* v129 其他優化：彩帶不擋字、橫幅圖示不遮字、頂部列手機更精簡、地圖標籤不截斷 */#fx{z-index:40!important}.cf{width:8px;height:11px;opacity:.9}.hero .big{flex:none}.hero>span:last-child{min-width:0}.hero b{white-space:normal}.sp .sl{font-style:normal;font-size:11px;font-weight:900;opacity:.85;margin-right:2px}.gbar{position:relative;z-index:5}@media(max-width:640px){.top{gap:6px;padding:4px 8px 2px}.mascot{width:40px;height:40px}.speech{font-size:13.5px;line-height:1.35;padding:6px 10px}.hero{padding:10px 12px}.hero .big{font-size:34px}.hero .big .ic{width:46px;height:46px}}</style>
+<style>.dyq[role=button]:active{transform:scale(.99)}.rt-currency{font-size:12px;line-height:1.6;color:#5b6b82;margin:8px 2px 0}.rt-rank-fold{margin:8px 0;border:1px solid #d8e4f1;border-radius:14px;background:#ffffffd9;padding:4px 12px}.rt-rank-fold summary{cursor:pointer;font-weight:800;padding:10px 2px;min-height:44px;display:flex;align-items:center}.rt-nextstep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:12px;border:1px solid #d7bf84;border-radius:16px;background:linear-gradient(120deg,#fffaf0,#edf6ff)}.rt-nextstep button{min-height:46px;border:1px solid #c7a45e;border-radius:12px;padding:8px 14px;background:#fff;font-weight:800;cursor:pointer}/* v130 全部優化 *//* v129 其他優化：彩帶不擋字、橫幅圖示不遮字、頂部列手機更精簡、地圖標籤不截斷 */#fx{z-index:40!important}.cf{width:8px;height:11px;opacity:.9}.hero .big{flex:none}.hero>span:last-child{min-width:0}.hero b{white-space:normal}.sp .sl{font-style:normal;font-size:11px;font-weight:900;opacity:.85;margin-right:2px}.gbar{position:relative;z-index:5}@media(max-width:640px){.top{gap:6px;padding:4px 8px 2px}.mascot{width:40px;height:40px}.speech{font-size:13.5px;line-height:1.35;padding:6px 10px}.hero{padding:10px 12px}.hero .big{font-size:34px}.hero .big .ic{width:46px;height:46px}}</style>
 <link rel="stylesheet" href="assets/word-island-v4.css?v=4.1.0">
 <link rel="stylesheet" href="assets/v15/adv-premium.css?v=1.1.0"><link rel="stylesheet" href="assets/v38/lion-polish.css?v=38.0.0">
-<script src="assets/polish/experience.js?v=1.0.0"></script>
+<script src="assets/polish/experience.js?v=1.1.0"></script>
 
 
 <header class="top">
@@ -2350,6 +2350,7 @@ function sxRun(k,back){var pool=sxPool(k),qs=[],seen={};pool.slice().sort(functi
   var i=0,right=0;roundPts=0;document.body.dataset.tier='2';$('#gTitle').textContent=(STK[k]?STK[k].zh:k)+'・高手關';
   function show(){if(i>=qs.length)return end();var q=qs[i],opts=[q.a].concat(q.w).sort(function(){return Math.random()-.5});$('#gProg').textContent=(i+1)+' / '+qs.length;
     gBody.innerHTML='<div class="sxq"><div class="sxtop"><span class="tag">★ 高手關</span><span>第 '+(i+1)+' / '+qs.length+' 題・答對 '+right+'</span></div><h3>'+esc(q.q)+'</h3><div class="sxo">'+opts.map(function(o){return '<button data-o="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><div class="sxf" hidden></div></div>';
+    var sayB=gBody.querySelector('#sxSay');if(sayB)sayB.addEventListener('click',function(){try{var u=new SpeechSynthesisUtterance(q.say);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}});
     gBody.querySelectorAll('[data-o]').forEach(function(b){b.addEventListener('click',function(){if(gBody.querySelector('.sxo.done'))return;var ok=b.dataset.o===q.a;gBody.querySelector('.sxo').classList.add('done');
       gBody.querySelectorAll('[data-o]').forEach(function(x){if(x.dataset.o===q.a)x.classList.add('ok')});if(!ok)b.classList.add('bad');
       if(ok){right++;award(2);sfx("ok")}else{sfx("no")}
@@ -2367,16 +2368,16 @@ function sxRun(k,back){var pool=sxPool(k),qs=[],seen={};pool.slice().sort(functi
 var ENX=[{k:'sp',ic:'🔤',n:'拼字高手',d:'選出正確拼字・長單字、易混淆字母'},{k:'gram',ic:'🧩',n:'文法高手',d:'a/an、is/are、單複數、動詞變化'},{k:'sent',ic:'💬',n:'句子高手',d:'中翻英、句子排列、對話回應'},{k:'read',ic:'📖',n:'閱讀高手',d:'讀短文回答問題，要推理和計算'}];
 function enxRow(){var d=isKid()&&Store.kid(who),r=d&&Array.isArray(d.xe)?d.xe:[];return [0,1,2,3].map(function(i){return +r[i]||0})}
 function enxMis(w,R){var s={},vow='aeiou',out=[],t=0;function add(x){if(x&&x!==w&&!s[x]&&/^[a-z]+$/.test(x)){s[x]=1;out.push(x)}}
-  while(out.length<3&&t++<80){var a=w.split(''),i=Math.floor(R()*a.length),m=Math.floor(R()*5);
+  while(out.length<3&&t++<80){var a=w.split(''),i=1+Math.floor(R()*(a.length-1)),m=Math.floor(R()*5);
     if(m===0&&i<a.length-1){var c=a[i];a[i]=a[i+1];a[i+1]=c}
     else if(m===1&&vow.indexOf(a[i])>=0){a[i]=vow[(vow.indexOf(a[i])+1+Math.floor(R()*4))%5]}
     else if(m===2){a.splice(i,0,a[i])}
     else if(m===3&&a.length>4){a.splice(i,1)}
     else{var sw={c:'k',k:'c',s:'c',f:'ph',i:'y',y:'i',e:'a',a:'e',o:'u',u:'o',r:'l',l:'r',b:'d',d:'b'};if(sw[a[i]])a[i]=sw[a[i]]}
     add(a.join(''))}
-  while(out.length<3)add(w+'e'.repeat(out.length+1));return out}
+  while(out.length<3){var b=w.split(''),vi=b.findIndex(function(c){return 'aeiou'.indexOf(c)>0});if(vi<0)break;b[vi]='aeiou'[('aeiou'.indexOf(b[vi])+1+out.length)%5];add(b.join(''))}return out}
 function enxSpell(){var R=Math.random,ws=WORDS.filter(function(w){return w[0].length>=5&&/^[a-z]+$/.test(w[0])});ws.sort(function(){return R()-.5});
-  return ws.slice(0,12).map(function(w){return {q:'「'+w[2]+'」的英文，哪一個拼字正確？',a:w[0],w:enxMis(w[0],R),x:w[0]+' = '+w[2]+'。拼字時一個字母一個字母慢慢唸，最不容易錯。',en:1}})}
+  return ws.slice(0,12).map(function(w){return {q:'「'+w[2]+'」的英文，哪一個拼字正確？',a:w[0],w:enxMis(w[0],R),x:w[0]+' = '+w[2]+'。拼字時一個字母一個字母慢慢唸，最不容易錯。',en:1,say:w[0]}})}
 function enxPool(i){var E=window.EXPERT&&EXPERT.en||{},k=ENX[i].k;if(k==='sp')return enxSpell();return (E[k]||[]).map(function(r){return {q:r[0],a:r[1],w:r[2].slice(0,3),x:r[3]||'',en:1}})}
 function enXHome(gb){if(!isKid())return;var r=enxRow(),box=document.createElement('div');box.className='enxk';
   var h='<div class="enxh"><b>🏆 英文高手關</b><small>比一般遊戲更難！一關過了才開下一關，全對拿 3 顆紫星</small></div><div class="enxg">';
@@ -2388,7 +2389,7 @@ function enXRun(si){var S=ENX[si],pool=enxPool(si),qs=[],seen={};stopGameOverlay
   var i=0,right=0;roundPts=0;document.body.dataset.tier='2';$('#gTitle').textContent='英文高手關・'+S.n;
   function back(){document.body.dataset.tier='0';backGameHome()}
   function show(){if(i>=qs.length)return end();var q=qs[i],opts=[q.a].concat(q.w).sort(function(){return Math.random()-.5});$('#gProg').textContent=(i+1)+' / '+qs.length;
-    gBody.innerHTML='<div class="sxq enq"><div class="sxtop"><span class="tag">★ '+S.n+'</span><span>第 '+(i+1)+' / '+qs.length+' 題・答對 '+right+'</span></div><h3>'+esc(q.q)+'</h3><div class="sxo en">'+opts.map(function(o){return '<button data-o="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><div class="sxf" hidden></div></div>';
+    gBody.innerHTML='<div class="sxq enq"><div class="sxtop"><span class="tag">★ '+S.n+'</span><span>第 '+(i+1)+' / '+qs.length+' 題・答對 '+right+'</span></div><h3>'+esc(q.q)+(q.say?' <button type="button" id="sxSay" aria-label="聽發音">🔊 聽發音</button>':'')+'</h3><div class="sxo en">'+opts.map(function(o){return '<button data-o="'+esc(o)+'">'+esc(o)+'</button>'}).join('')+'</div><div class="sxf" hidden></div></div>';
     gBody.querySelectorAll('[data-o]').forEach(function(b){b.addEventListener('click',function(){if(gBody.querySelector('.sxo.done'))return;var ok=b.dataset.o===q.a;gBody.querySelector('.sxo').classList.add('done');
       gBody.querySelectorAll('[data-o]').forEach(function(x){if(x.dataset.o===q.a)x.classList.add('ok')});if(!ok)b.classList.add('bad');
       if(ok){right++;award(2);sfx('ok')}else{sfx('no')}
@@ -3097,7 +3098,7 @@ function renderGarden(){
   h+='<div class="hab-caption">'+(gdEditing?'拖曳會對齊格點・空出一點距離更好看':'點點動物與裝飾，看看它們的反應')+'</div>';
   /* 上方：關閉、名字、樹園／花園切換、看別人 */
   h+='<div class="gdtop"><button class="obx" id="gdX" aria-label="離開花園">✕</button><button class="gdwho" data-pn="who" aria-haspopup="dialog" aria-expanded="'+(gdPanel==='who')+'">'+kface(kd)+'<b>'+esc(kd.short)+(own?'':'')+'</b><small>'+esc(ISL_N[P.d.bg])+' ▾</small></button>'+
-    '<div class="gdsw"><button data-sub="en" aria-pressed="'+tree+'">🌳</button><button data-sub="math" aria-pressed="'+!tree+'">🌻</button></div></div>';
+    '<div class="gdsw"><button data-sub="en" aria-pressed="'+tree+'" aria-label="英文樹園">🌳 樹園</button><button data-sub="math" aria-pressed="'+!tree+'" aria-label="數學花園">🌻 花園</button></div></div>';
   var tip=own&&P.need?'🌰 有新'+(tree?'樹':'花')+'種子！點島上閃閃的「＋」種下去':P.need?esc(kd.short)+' 還沒種下這一輪的種子':gimg(x.lv[2])+' '+esc(x.lv[1])+'・'+x.cur+' 分・再 '+(x.nx[0]-x.cur)+' 分長成「'+esc(x.nx[1])+'」';
   h+='<div class="gdtip2'+(own&&P.need?' new':'')+'">'+tip+(lk?'　'+ic('like')+' '+lk:'')+'</div>';
   /* 下方工具列 */
@@ -3109,7 +3110,7 @@ function renderGarden(){
   if(gdPanel){h+='<div class="gdsheet'+(gdPanel==='who'?' gdpeople-sheet':'')+'"><div class="gdsh"><b>'+(gdPanel==='shop'?'🛍️ 裝飾小店・你有 '+W+' 💧'+(nd>=GD_MAX?'（已放滿 '+GD_MAX+' 個）':'（'+nd+'/'+GD_MAX+'）'):gdPanel==='isl'?'🏝️ 換一座島':'👀 去誰的'+(tree?'樹園':'花園')+'？')+'</b><button id="gdShX" aria-label="關閉">✕</button></div>';
     if(gdPanel==='shop')h+='<div class="gdtabs">'+Object.keys(GDC).map(function(c){return '<button data-tab="'+c+'" aria-pressed="'+(gdShop===c)+'">'+GDC[c][0]+'<small>'+(c==='m'?'自然獎勵':GDC[c][1]+' 💧')+'</small></button>'}).join('')+'</div><div class="gdshop">'+
       GD.filter(function(x){return x[1]===gdShop}).map(function(x){var D=GDK[x[0]];if(D.c==='m'){var M=gdMagic(D.k,id,sub);return '<button data-deco="'+D.k+'" class="mg'+(M.ok?'':' lock')+'"'+(!M.ok||M.has||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+(M.has?'已經放了':M.ok?'免費':(D.k.indexOf('hw')===0?'🔒 集滿 7 顆萬聖節糖果':'🔒 全破'+(M.s?M.s.zh:'')))+'</small></button>'}
-   return '<button data-deco="'+D.k+'"'+(W<D.p||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+D.p+' 💧</small></button>'}).join('')+(gdShop==='m'?'<p class="gdtip" style="grid-column:1/-1">到「自然探險島」把一站的 3 關都過關，就能免費得到那一站的魔法裝飾！</p>':'')+'</div><p class="gdtip">兌換後會找空位放好。開啟「佈置庭園」可拖曳對齊，拖到島外會收起。</p>';
+   var ownN=P.d.d.filter(function(z){return gdKey(z)===D.k}).length;return '<button data-deco="'+D.k+'"'+(W<D.p||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+D.p+' 💧'+(ownN?'・已放 '+ownN+' 個':'')+'</small></button>'}).join('')+(gdShop==='m'?'<p class="gdtip" style="grid-column:1/-1">到「自然探險島」把一站的 3 關都過關，就能免費得到那一站的魔法裝飾！</p>':'')+'</div><p class="gdtip">兌換後會找空位放好。開啟「佈置庭園」可拖曳對齊，拖到島外會收起。</p>';
     else if(gdPanel==='isl')h+='<div class="gdbg">'+ISL.map(function(u,k){return '<button data-bg="'+k+'" aria-pressed="'+(k===P.d.bg)+'"><img src="'+u.img+'" alt=""><span>'+ISL_N[k]+'</span></button>'}).join('')+'</div>';
     else h+=gardenPeopleHtml(id,sub,G);
     h+='</div>'}
@@ -4137,7 +4138,7 @@ var OB=(function(){
         if(vs){var e=vsPeers(a.tok)[0],p=e&&e.q;if(p){seen=true;gone=0;oc=p.c;opName=String(p.n||'對手').slice(0,12);$('#bgO').textContent=opName;opp=String(p.cl||'').split(',').filter(Boolean).map(Number).filter(function(n){return n>=0&&n<25});
             if(p.wn&&!done){render();return fin(p.wn===1?'l':p.wn===-1?'w':'d')}}else if(seen&&(gone+=dt)>4)return fin('w',true)}
         else{botT-=dt;if(botT<=0){botT=bi*(.7+Math.random()*.6);var fr=[];for(var i=0;i<25;i++)if(!own(i))fr.push(i);if(fr.length)opp.push(fr[rand(fr.length)])}}
-        check();$('#arInfo').textContent='你 '+cnt(1)+' 格・'+opName+' '+cnt(2)+' 格'};
+        check();$('#arInfo').textContent='你 '+cnt(1)+' 格・'+opName+' '+cnt(2)+' 格'+(lock>0?'・暫停 '+Math.ceil(lock)+' 秒':'・點答案格佔地盤')};
     })};
 
   /* ---------- 合作打魔王：兩個人（或跟小機）一起答題把魔王的血打完 ---------- */
@@ -5093,7 +5094,7 @@ var OB=(function(){
       $('#stAgain').addEventListener('click',function(){sfx('tap');launch(g,{uk:C.uk,lv:lv})});
       $('#stBack').addEventListener('click',function(){sfx('tap');stop();if(C.U)mbMenu(C.U,C.ui,C.S);else backGameHome()})}}
   function ri(R,a,b){return a+Math.floor(R()*(b-a+1))}
-  function kpad(onKey){return '<div class="mkp">'+[1,2,3,4,5,6,7,8,9,0].map(function(n){return '<button data-k="'+n+'">'+n+'</button>'}).join('')+'<button data-k="del" class="del">⌫</button><button data-k="ok" class="del" style="background:#36dcab">OK</button></div>'}
+  function kpad(onKey){return '<div class="mkp">'+[1,2,3,4,5,6,7,8,9,0].map(function(n){return '<button data-k="'+n+'">'+n+'</button>'}).join('')+'<button data-k="del" class="del">⌫</button><button data-k="ok" class="del" disabled style="background:#36dcab;opacity:.45">OK</button></div>'}
   /* 一般題目：鍵盤輸入或選擇 */
   function mbQs(C,items,title){var i=-1,res=[],buf='',busy=true;
     function next(){i++;C.hide();if(i>=items.length)return C.done();var q=items[i];buf='';busy=false;C.dots(items.length,i,res);
@@ -5101,7 +5102,7 @@ var OB=(function(){
         (q.opts?'<div class="mbopt" id="mqO">'+q.opts.map(function(x,j){return '<button data-j="'+j+'">'+x+'</button>'}).join('')+'</div>':kpad());
       if(q.opts)$('#mqO').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||busy)return;answer(String(q.opts[+b.dataset.j])===String(q.ans),b)});
       else C.B.querySelector('.mkp').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||busy)return;var k=b.dataset.k;
-        if(k==='del')buf=buf.slice(0,-1);else if(k==='ok'){if(buf)answer(+buf===+q.ans,b);return}else if(buf.length<6)buf+=k;sfx('tap');$('#mqI').textContent=buf;
+        if(k==='del')buf=buf.slice(0,-1);else if(k==='ok'){if(buf)answer(+buf===+q.ans,b);return}else if(buf.length<6)buf+=k;sfx('tap');$('#mqI').textContent=buf;var okb=C.B.querySelector('[data-k="ok"]');if(okb){okb.disabled=!buf;okb.style.opacity=buf?'1':'.45'}
         if(buf.length>=String(q.ans).length&&buf.length>=1&&+buf===+q.ans)answer(true,b)});
       say(q.say||'想一想，再作答！','happy')}
     function answer(ok,b){busy=true;var q=items[i];res[i]=ok?1:0;C.dots(items.length,-1,res);
@@ -5639,7 +5640,7 @@ function wi24Start(g,index){
  if(resume)roundPts=+record.runPoints||0;
  var engine=Core.make(index,context),initial=resume?engine.validate(record.state):engine.fresh(),runId=initial.runId,finished=false,claimMap=resume?JSON.parse(JSON.stringify(record.claims||{})):{};
  var frame=document.createElement('iframe'),session=wi24Token(),owner=who;
- frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=24.0.2&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
+ frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=24.0.3&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
  function validOwner(){return WI24.frame===frame&&frame.isConnected&&who===owner&&curGame==='obby'}
  function post(type,data){if(validOwner())frame.contentWindow.postMessage(Object.assign({channel:'word-island-24',session:session,type:type},data||{}),location.origin)}
  function persist(state){if(!isKid())return;Store.mut(owner,function(k){var o=k.obby||(k.obby={});if(!o.v24||typeof o.v24!=='object')o.v24={version:24,levels:{}};if(!o.v24.levels)o.v24.levels={};var old=o.v24.levels[index]||{};var savedContext={seed:context.seed,runId:state.runId,pool:context.pool,basics:context.basics,avatar:context.avatar};o.v24.levels[index]=Object.assign({},old,{context:savedContext,state:state,claims:claimMap,runPoints:roundPts,updated:Date.now()});});}
@@ -5963,9 +5964,9 @@ if(window.EskFactory)try{window.EskFactory({GAMES:GAMES,GAME_FN:GAME_FN,shell:sh
 /* v12 小機老師離線版：不用 AI，只用 App 內的題庫與規則回答 */
 if(window.TutorFactory)try{(function(){
   TUTOR=window.TutorFactory({WORDS:WORDS,sciMC:function(){return (SCI.g['三']||{}).mc||[]},PGX:function(){return PGX},isKid:isKid,who:function(){return who},poolW:function(){return poolW()},Learn:Learn,nm:function(){return nm()}});
-  SUBJECTS=function(){return ['數學','英文','自然']};
+  SUBJECTS=function(){return ['數學','英文','自然','社會']};
   SUGG={'':['現在學到哪裡？','347 + 256 = ?','apple 是什麼意思？','出一題給我練習'],'數學':['347 + 256 = ?','23 × 4 怎麼算？','3 公尺是幾公分？','出一題數學'],
-    '英文':['apple 是什麼意思？','老虎的英文怎麼說？','hungry 怎麼拼？','出一題英文'],'自然':['為什麼會有風？','磁鐵會吸住什麼？','月亮為什麼會變形狀？','種子發芽需要什麼？']};
+    '英文':['apple 是什麼意思？','老虎的英文怎麼說？','hungry 怎麼拼？','出一題英文'],'自然':['為什麼會有風？','磁鐵會吸住什麼？','月亮為什麼會變形狀？','種子發芽需要什麼？'],'社會':['什麼是鄉鎮市區？','臺灣有哪些地形？','政府是做什麼的？','出一題社會']};
   greet=function(){var gs=PGX&&isKid()&&PGX.gradeStr(who);if(gs)grade=gs;log.innerHTML='';turns=[];
     var hv=document.createElement('div');hv.className='chero';hv.innerHTML=pic('bot3')+'<b>嗨！今天想問什麼？</b>';log.appendChild(hv);
     addMsg('bot','<p>嗨！'+esc(nm())+'，我是小機老師（離線版）。我會算數學、教直式、換算單位、查英文單字，也會從自然題庫找答案，還可以出題考你！</p><p>下面有範例，點一下就能問。找不到答案時我會老實說，不會亂猜。</p>');
@@ -6167,7 +6168,7 @@ if(window.PolishUI){
     var rec={};try{var rw=Store.kid(who).rw;if(rw&&rw.d===today()&&rw.rec)rec=rw.rec}catch(e){}
     var box=document.createElement('div');box.className='rt-next';
     box.innerHTML='<div class="rt-row">'+
-      '<button type="button" class="rt-main'+(rec.main?' rt-done':'')+'" id="rtMain" aria-label="推薦：'+esc(main?main.zh:'')+(rec.main?'，今天 +100 已拿到':'，完成 +100 分')+'">⭐ 推薦<span class="rt-plus">'+(rec.main?'✓ +100':'+100')+'</span></button>'+
+      '<button type="button" class="rt-main'+(rec.main?' rt-done':'')+'" id="rtMain" aria-label="推薦：'+esc(main?main.zh:'')+(rec.main?'，今天 +100 已拿到':'，完成 +100 分')+'">⭐ 推薦 '+(main?esc(main.zh):'')+'<span class="rt-plus">'+(rec.main?'✓ +100':'+100')+'</span></button>'+
       (rev&&rev.g?'<button type="button" class="rt-review'+(rec.review?' rt-done':'')+'" id="rtReview" aria-label="錯題複習'+(rec.review?'，今天 +100 已拿到':'，完成 +100 分')+'">🩹 錯題<span class="rt-plus">'+(rec.review?'✓ +100':'+100')+'</span></button>'
           :'<button type="button" class="rt-review rt-done" disabled>🩹 錯題<span class="rt-plus">✓</span></button>')+
       '</div>';
@@ -6175,6 +6176,85 @@ if(window.PolishUI){
     var mb=box.querySelector('#rtMain');if(mb)mb.addEventListener('click',function(){startQuest(main,false)});
     var rb=box.querySelector('#rtReview');if(rb)rb.addEventListener('click',function(){startQuest(rev.g,true)});
   };
+  /* 今日任務列可點：直接去做那個任務，不用自己找入口 */
+  var day1=renderDay;
+  renderDay=function(){
+    day1.apply(this,arguments);
+    var el=document.querySelector('#dayBox');
+    if(!el||el.hidden||!isKid()||gOpen)return;
+    try{
+      var I=Learn.info(who);
+      el.querySelectorAll('.dyq').forEach(function(row,i){
+        var q=I.q[i];if(!q||row.dataset.rtGo)return;row.dataset.rtGo='1';
+        row.setAttribute('role','button');row.setAttribute('tabindex','0');
+        row.title='點一下直接去做這個任務';row.style.cursor='pointer';
+        var go=function(){
+          try{sfx('win')}catch(e){}
+          if(q.t==='play'&&(q.g==='soc'||q.g==='socadv')){gOpen='soc';showTab('game');return}
+          if(q.t==='play'&&gameById(q.g)&&GAME_FN[q.g]){startQuest(gameById(q.g),false);return}
+          if(q.t==='ok'){gOpen=q.s;showTab('game');return}
+          if(q.t==='star'){gOpen='sci';showTab('game');return}
+          if(q.t==='town'&&window.__town){window.__town.open();return}
+          if(q.t==='vs'){startQuest(gameById('tower'),false);return}
+          gOpen='en';showTab('game');
+        };
+        row.addEventListener('click',go);
+        row.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+      });
+      if(!el.querySelector('.rt-currency')){
+        var note=document.createElement('p');note.className='rt-currency';
+        note.textContent='分數換獎勵・💧 澆花園・⭐ 星星是熟練度・金幣蓋小鎮｜英・數是這一輪分數，自然・社會是累計分數';
+        el.appendChild(note);
+      }
+    }catch(e){}
+  };
+  /* 切換分頁捲回頂部，不停在上一頁中段 */
+  var showTab0=showTab;
+  showTab=function(t){var r=showTab0.apply(this,arguments);try{if(PANELS[t])PANELS[t].scrollTop=0}catch(e){}return r};
+  /* 排行榜每款遊戲摺疊，0 分區塊收起來，找名次不用捲很久 */
+  var rank0=renderRank;
+  renderRank=function(){
+    var r=rank0.apply(this,arguments);
+    try{
+      PANELS.rank.querySelectorAll('.grow').forEach(function(g){
+        if(g.closest('details.rt-rank-fold'))return;
+        var name=(g.querySelector('.gname')||{}).textContent||'遊戲排行';
+        var vals=Array.prototype.map.call(g.querySelectorAll('.bar .v'),function(v){return +v.textContent||0});
+        var top=Math.max.apply(null,vals.concat([0]));
+        var d=document.createElement('details');d.className='rt-rank-fold';
+        var sm=document.createElement('summary');sm.textContent=name+(top?'・最高 '+top+' 分':'・還沒有分數');
+        g.parentNode.insertBefore(d,g);d.appendChild(sm);d.appendChild(g);
+      });
+    }catch(e){}
+    return r;
+  };
+  /* 紀錄頁下一步：直接去推薦或錯題複習 */
+  var rec0=renderRec;
+  renderRec=function(){
+    var r=rec0.apply(this,arguments);
+    try{
+      if(isKid()&&!PANELS.rec.querySelector('#rtNextStep')){
+        var main=mainQuest(),rev=reviewGame();
+        var bar=document.createElement('div');bar.id='rtNextStep';bar.className='rt-nextstep';
+        bar.innerHTML='<b>接下來練什麼？</b>'+
+          '<button type="button" id="rtNsMain">⭐ 推薦 '+(main?esc(main.zh):'')+' +100</button>'+
+          (rev&&rev.g?'<button type="button" id="rtNsRev">🩹 錯題複習 +100</button>':'<span>🩹 錯題都修好了 ✓</span>');
+        PANELS.rec.insertBefore(bar,PANELS.rec.firstChild);
+        var bm=bar.querySelector('#rtNsMain');if(bm)bm.addEventListener('click',function(){startQuest(main,false)});
+        var br=bar.querySelector('#rtNsRev');if(br)br.addEventListener('click',function(){startQuest(rev.g,true)});
+      }
+    }catch(e){}
+    return r;
+  };
+  /* 問老師：空白不能送出（忙碌時停止鈕保持可用） */
+  try{
+    var syncGo=function(){var b=document.querySelector('#goBtn'),m=document.querySelector('#msg');if(!b||!m)return;
+      var stop=b.classList.contains('stop');b.disabled=!stop&&!m.value.trim();b.style.opacity=b.disabled?'.45':'1'};
+    var msgEl=document.querySelector('#msg');if(msgEl)msgEl.addEventListener('input',syncGo);
+    var goEl=document.querySelector('#goBtn');
+    if(goEl&&window.MutationObserver)new MutationObserver(syncGo).observe(goEl,{attributes:true,attributeFilter:['class']});
+    syncGo();
+  }catch(e){}
   var back0=backGameHome;
   backGameHome=function(){window.__rtReviewGame='';window.__rtRecommendGame='';window.__rtRecommendKind='';var r=back0.apply(this,arguments);sync();return r};
 })();

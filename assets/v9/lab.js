@@ -88,7 +88,17 @@
     function visual(v){if(!v)return '';var p=v.split(':'),f=VIS[p[0]];return f?'<div class="lb-vis">'+f(p.slice(1))+'</div>':''}
 
     /* ===================== 畫面 ===================== */
-    function frame(inner,cls){var b=body();if(!b)return;b.innerHTML='<section class="lb '+(cls||'')+'">'+inner+'</section>'}
+    var fixCss=false;
+    function addFixCss(){if(fixCss||document.getElementById('lb-fix-css')){fixCss=true;return}fixCss=true;var st=document.createElement('style');st.id='lb-fix-css';st.textContent=[
+      '.lb .lb-top{position:relative;z-index:30}',
+      '.lb .lb-back{position:relative;z-index:31;pointer-events:auto}',
+      '.lb .lb-st-head,.lb .n2-lab,.lb .lb-play-banner{position:relative;z-index:0}',
+      '.lbm .sxl{z-index:6;width:27%}',
+      '.lbm .sxl b{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.2}',
+      '.lbm .sxs .done{pointer-events:none}',
+      '.n2-lab .lb-range-hint{display:flex;justify-content:space-between;font-size:12px;color:#5a7480;margin-top:2px}'
+    ].join('\n');document.head.appendChild(st)}
+    function frame(inner,cls){addFixCss();var b=body();if(!b)return;b.innerHTML='<section class="lb '+(cls||'')+'">'+inner+'</section>'}
     function stars(n){return '<span class="lb-stars" aria-label="'+n+' 顆星">'+'★'.repeat(n)+'<i>'+'☆'.repeat(3-n)+'</i></span>'}
     function seenCount(s){var d=data(),n=0;for(var i=0;i<3;i++)n+=Math.min((d.seen[P(s.k)+i]||[]).length,SK(s.k).q[i].length);return n}
 
@@ -107,7 +117,7 @@
         '<path d="M'+path+'" fill="none" stroke="#fff6dc" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 40" opacity=".95"/>'+
         spots+'<text x="512" y="1500" text-anchor="middle" font-size="40" font-weight="800" fill="#ffffff" opacity=".85">奇蹟研究所島</text></svg>';
     }
-    function labMapHTML(){
+    function labMapHTML(){addFixCss();
       var ok=unlocked(),tot=0,stp=0;ST.forEach(function(s){var r=row(s.k);tot+=r[0]+r[1]+r[2];if(r[3])stp++});
       var h='<div class="lbm-stat"><span>🎒 '+GN()+'題庫</span><span>🔬 印章 <b>'+stp+'</b> / 10</span><span>★ <b>'+tot+'</b> / 90</span>'+(data().badge?'<span>🏅 小小科學家</span>':'')+'</div>';
       h+='<div class="sxmap lbm'+(ok?'':' locked')+'">'+(MAP_IMG?'<img src="'+MAP_IMG+'" alt="奇蹟研究所島地圖">':mapSVG());
@@ -127,6 +137,7 @@
           return '<button class="lb-level" data-lv="'+i+'"'+(open?'':' disabled')+'><span class="lb-lvn">'+(open?i+1:'🔒')+'</span><span class="lb-lvt"><b>'+esc(l[0])+'</b><small>'+esc(open?l[1]:'先在前一關拿到至少 1 顆星')+'</small><em>新題目還有 '+(s.q[i].length-seen)+' 題'+(seen>=s.q[i].length?'（本關已探索完，進入複習模式）':'')+'</em></span>'+stars(r[i])+'</button>'}).join('')+'</div>'+
         '<p class="lb-note">'+(r[3]?'✅ 這一站的印章已經收集了，可以繼續挑戰三星和剩下的新題目。':'三關都過關就能解鎖專屬花園裝飾、蓋研究所印章，獲得 +100 分和 5 💧。')+'</p>';
       h+='<section class="lb-rewardcard"><img src="assets/v9/art/reward-'+s.k+'.svg" alt="'+REWARD[s.k]+'"><div><small>本站花園獎勵</small><h3>'+REWARD[s.k]+'</h3><p>'+(r[3]?'已解鎖！到花園商店「魔法」免費放置。':'完成三關，讓研究成果住進你的花園。')+'</p></div></section><p class="lb-note">每輪最多 12 題。首次作答全對、平均每題 45 秒內完成才有三星；解說閱讀與暫停不計時。離開可續玩，題目不重新抽。</p>';frame(h,'lb-station');if(window.LabStudio)window.LabStudio.bind(body(),ART[s.k]);
+      if(ART[s.k]==='temperature'){var labEl=body()&&body().querySelector('.n2-lab');if(labEl){labEl.querySelectorAll('p').forEach(function(p){if(/天文/.test(p.textContent))p.textContent='操作模型觀察冷熱水的溫度變化，再開始挑戰。'});labEl.querySelectorAll('input[type="range"]').forEach(function(inp){var hint=document.createElement('span');hint.className='lb-range-hint';hint.innerHTML='<span>'+inp.min+' °C</span><span>'+inp.max+' °C</span>';inp.insertAdjacentElement('afterend',hint);inp.setAttribute('aria-valuetext',inp.value+' °C')})}}
       on($('[data-act="map"]'),'click',function(){C.sfx('tap');open()});if(!unlocked()){open();return}
       body().querySelectorAll('[data-lv]').forEach(function(b){on(b,'click',function(){C.sfx('tap');play(key,+b.dataset.lv)})});
       C.say('「'+s.zh+'」有三關，題目越來越難，加油！','happy');
@@ -140,6 +151,7 @@
       stopAll();if(!unlocked())return open();var rr=row(key);if(lv>0&&!rr[lv-1])return station(key);var s=SK(key),saved=kid()&&kid().lab&&kid().lab.runs&&kid().lab.runs[P(key)+lv],all=s.q[lv],lookup={};all.forEach(function(q){lookup[q.id]=q});var valid=saved&&Array.isArray(saved.queue)&&saved.queue.length&&saved.queue.every(function(it){return lookup[it.id]})&&saved.i>=0&&saved.i<=saved.queue.length;
       var pk=pickQs(key,lv),g={key:key,lv:lv,s:s,queue:valid?saved.queue.map(function(it){return {q:lookup[it.id],retry:!!it.retry}}):pk.qs.map(function(q){return {q:q,retry:false}}),i:valid?saved.i:0,first:valid?saved.first:0,pts:valid?saved.pts:0,wrong:valid?saved.wrong:0,elapsed:valid?Number(saved.elapsed)||0:0,last:Date.now(),tok:++serial,kidId:who(),review:valid?saved.review||[]:[],combo:valid?saved.combo:0,best:valid?saved.best:0,mode:valid?saved.mode:pk.review,feedback:valid?saved.feedback:null,locked:valid&&!!saved.feedback,paused:false};
       active=g;g.tick=setInterval(function(){if(!g||g.dead||g!==active)return;if(who()!==g.kidId){stopAll();return}clock(g);var t=$('#lbTime'),max=g.queue.filter(function(x){return !x.retry}).length*TIME3;if(t)t.textContent=fmt(g.elapsed)+' / '+fmt(max);var b=$('#lbStarTime');if(b)b.textContent=g.elapsed<=max?'三星挑戰中':'已超時，仍可完成研究';if(Math.floor(g.elapsed)%5===0)saveRound(g)},1000);saveRound(g);next(g);
+      if(valid&&(saved.i>0||Number(saved.elapsed)>1||saved.feedback)){pause(g,true);var pp=$('#lbPause');if(pp){var hh=pp.querySelector('h2'),tt=pp.querySelector('p');if(hh)hh.textContent='續玩準備好了嗎？';if(tt)tt.textContent='上次的進度已恢復，計時還沒開始。按「繼續研究」才會開始計時。'}}
     }
     function alive(g){return !!g&&g===active&&!g.dead&&!g.paused&&who()===g.kidId}
     function fmt(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2)}
@@ -260,7 +272,7 @@
       tabs.innerHTML='<button data-isl="a" aria-pressed="'+(tab==='a')+'">🏝️ 第一島<small>自然探險島</small></button><button data-isl="b" aria-pressed="'+(tab==='b')+'">🔬 第二島<small>奇蹟研究所'+(unlocked()?'':' 🔒')+'</small></button>';
       map1.parentNode.insertBefore(tabs,map1);
       var wrap=document.createElement('div');wrap.className='lbm-wrap';map1.parentNode.insertBefore(wrap,map1.nextSibling);
-      function show(){map1.hidden=tab!=='a';wrap.hidden=tab!=='b';if(tab==='b'){wrap.innerHTML=labMapHTML();wrap.querySelectorAll('[data-lab]').forEach(function(b){on(b,'click',function(){if(!unlocked()){C.sfx('no');C.say('先把第一座島 10 站都蓋到印章，研究所島就會開放！','oops');return}if(pgLock(b.dataset.lab)){C.sfx('no');C.say(C.pg.why(b.dataset.lab),'oops');return}C.sfx('win');try{C.confetti(b,16)}catch(e){}C.cleanupGame();C.shell('奇蹟研究所');try{C.Music.play('garden')}catch(e){}station(b.dataset.lab)})})}
+      function show(){map1.hidden=tab!=='a';wrap.hidden=tab!=='b';if(tab==='b'){wrap.innerHTML=labMapHTML();wrap.querySelectorAll('[data-lab]').forEach(function(b){on(b,'click',function(){if(!unlocked()){C.sfx('no');C.say('先把第一座島 10 站都蓋到印章，研究所島就會開放！','oops');return}if(pgLock(b.dataset.lab)){C.sfx('no');C.say(C.pg.why(b.dataset.lab),'oops');return}C.sfx('win');if(!row(b.dataset.lab)[3]){try{C.confetti(b,16)}catch(e){}}C.cleanupGame();C.shell('奇蹟研究所');try{C.Music.play('garden')}catch(e){}station(b.dataset.lab)})})}
         tabs.querySelectorAll('[data-isl]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.isl===tab))})}
       tabs.querySelectorAll('[data-isl]').forEach(function(x){on(x,'click',function(){C.sfx('tap');setTab(x.dataset.isl);show();if(tab==='b')C.say(unlocked()?'歡迎來到奇蹟研究所島！點一個研究站開始挑戰！':'第二座島還沒開放，先完成第一座島喔！','happy')})});
       show();

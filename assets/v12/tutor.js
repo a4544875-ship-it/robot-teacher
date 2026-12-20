@@ -92,6 +92,31 @@ global.TutorFactory=function(C){
     if(r[1]&&r[1].s>r[0].s*.75&&r[1].d.q!==t.q)h+='<details class="tut-more"><summary>還有相關的題目</summary><p><b>'+escH(r[1].d.q)+'</b><br>答案：'+escH(r[1].d.a)+(r[1].d.x?'<br>'+escH(r[1].d.x):'')+'</p></details>';
     return h+'<p class="tut-note">如果這不是你想問的，換個說法再問一次，或去自然探險島玩相關的站！</p>'}
 
+
+  /* ---- 社會（社會島題庫） ---- */
+  var SOCDOCS=null,SOCDF={};
+  function socAnsText(q){var cap=(global.__soc&&__soc._cap)||{};
+    if(q.t==='mc')return q.a;if(q.t==='mi')return cap[q.a]||'';if(q.t==='tf')return q.a?'對（○）':'不對（✕）';
+    if(q.t==='sort')return (q.it||[]).map(function(x){return x[0]+' → '+(q.b||[])[x[1]]}).join('；');
+    if(q.t==='ord')return (q.it||[]).map(function(x){return cap[x]||x}).join(' → ');
+    if(q.t==='pair')return (q.pr||[]).map(function(x){return x[0]+' → '+x[1]}).join('；');return ''}
+  function socDocs(){if(SOCDOCS)return SOCDOCS;var S2=global.__soc;if(!S2||!S2._bank)return null;SOCDOCS=[];
+    var lesson={};try{var mp=S2._map||{};[3,4].forEach(function(g){(mp[g]&&mp[g].units||[]).forEach(function(u){(u.ls||[]).forEach(function(l){lesson[l[0]]=u.n+'・'+l[1]})})})}catch(e){}
+    Object.keys(S2._bank).forEach(function(lk){(S2._bank[lk]||[]).forEach(function(q){
+      if(!q||!q.q||/照片|圖片|哪一張|圖中|看圖/.test(q.q))return;var a=socAnsText(q);if(!a)return;
+      SOCDOCS.push({q:q.q,a:a,x:q.e||'',src:'社會島'+(lesson[lk]?'・'+lesson[lk]:'')})})});
+    SOCDOCS.forEach(function(d){d.g=bigr(d.q+d.a+d.x);d.qg=bigr(d.q);d.n=Object.keys(d.g).length;for(var b in d.g)SOCDF[b]=(SOCDF[b]||0)+1});
+    return SOCDOCS}
+  function socAnswer(text,force){var D=socDocs();if(!D||!D.length)return null;
+    var qg=bigr(text.replace(/(為什麼|怎麼|是什麼|什麼是|請問|小機|老師|告訴我|嗎|呢|啊|吧)/g,'')),keys=Object.keys(qg);if(!keys.length)return null;var N=D.length;
+    var res=D.map(function(d){var sc=0,hit=0;keys.forEach(function(b){if(d.g[b]){var idf=Math.log(1+N/(SOCDF[b]||1)),uw=b[0]==='_'?.45:1;sc+=idf*uw*(d.qg[b]?1.6:1);hit+=b[0]==='_'?.4:1}});
+      var nb=keys.filter(function(k){return k[0]!=='_'}).length;return {d:d,s:sc/Math.sqrt(4+d.n)*Math.min(1,hit/Math.max(1,nb*.5+.8)),hit:hit}});
+    res=res.filter(function(r){return r.hit>=1.2}).sort(function(a,b){return b.s-a.s}).slice(0,3);
+    if(!res.length||res[0].s<(force?0.9:1.35))return null;var t=res[0].d;
+    var h='<p>🏙️ 我在社會島題庫找到最接近的：</p><div class="tut-card"><p><b>'+escH(t.q)+'</b></p><p>答案：<b>'+escH(t.a)+'</b></p>'+(t.x?'<p>'+escH(t.x)+'</p>':'')+'<small>來自：'+escH(t.src)+'</small></div>';
+    if(res[1]&&res[1].s>res[0].s*.75&&res[1].d.q!==t.q)h+='<details class="tut-more"><summary>還有相關的題目</summary><p><b>'+escH(res[1].d.q)+'</b><br>答案：'+escH(res[1].d.a)+(res[1].d.x?'<br>'+escH(res[1].d.x):'')+'</p></details>';
+    return h+'<p class="tut-note">如果這不是你想問的，換個說法再問一次，或去社會島玩相關的單元！</p>'}
+
   /* ---- ③ 英文 ---- */
   function wordCard(w){return '<div class="tut-card tut-w"><span class="e">'+w[1]+'</span><span><b class="en">'+escH(w[0])+'</b><br>'+escH(w[2])+'<br><small>拼法：'+w[0].split('').join(' - ')+'</small></span><button class="tut-say" data-en="'+escH(w[0])+'">🔊</button></div>'}
   function enAnswer(text){var t=half(text).trim(),m=t.match(/^([A-Za-z][A-Za-z ]{0,20}?)\s*(是什麼意思|什麼意思|的意思|是什麼|中文是什麼|中文怎麼說|的中文|中文|怎麼唸|怎麼念|怎麼讀|怎麼拼|怎麼寫|嗎|呢)?\s*[?？]?$/);
@@ -125,7 +150,7 @@ global.TutorFactory=function(C){
     if(p.w){p.w.m=1;p.w.pg=p.pg;try{ok2?C.Learn.ok(p.w):C.Learn.bad(p.w)}catch(e){}}
     return ok2?'<p>✅ 答對了！'+escH(p.ex)+'，答案是 '+escH(String(p.ans))+'。</p><p>要再一題嗎？說「出一題數學」。</p>':'<p>❌ 再算一次看看！（打「不知道」我會告訴你答案）</p>'}
 
-  var HELP='<p>小機老師現在是<b>離線版</b>，不用網路、不會亂編答案。我會的有：</p><ul><li>🔢 算數學：打「347 + 256」「23 × 4」「17 ÷ 5」，我會教你直式和步驟</li><li>📏 單位換算：「3 公尺是幾公分」「2 公斤 300 公克是幾公克」</li><li>🔤 英文單字：「apple 是什麼意思」「老虎的英文」</li><li>🔬 自然問題：「為什麼會有風」「磁鐵會吸什麼」</li><li>📘 「現在學到哪裡」・✏️「出一題數學／英文」</li></ul>';
+  var HELP='<p>小機老師現在是<b>離線版</b>，不用網路、不會亂編答案。我會的有：</p><ul><li>🔢 算數學：打「347 + 256」「23 × 4」「17 ÷ 5」，我會教你直式和步驟</li><li>📏 單位換算：「3 公尺是幾公分」「2 公斤 300 公克是幾公克」</li><li>🔤 英文單字：「apple 是什麼意思」「老虎的英文」</li><li>🔬 自然問題：「為什麼會有風」「磁鐵會吸什麼」</li><li>🏙️ 社會問題：「什麼是鄉鎮市區」「地圖上的指北針指向哪裡」</li><li>📘 「現在學到哪裡」・✏️「出一題數學／英文」</li></ul>';
   function reply(text,o){o=o||{};var t=String(text||'').trim(),sub=o.subject||'';if(!t)return {html:'<p>照片題目小機還看不懂，請把題目打字給我喔！</p>'};
     var h=null;
     if(pending&&!/出一題|出題/.test(t))h=check(t);
@@ -137,17 +162,42 @@ global.TutorFactory=function(C){
     if(!h&&/^(你好|嗨|哈囉|hi|hello|早安|午安|晚安)/i.test(t))h='<p>'+escH(C.nm())+'你好！有什麼問題都可以問我。</p>'+HELP;
     if(!h&&/謝謝|感謝|thank/i.test(t))h='<p>不客氣！繼續加油，有問題再來問我 😊</p>';
     if(!h&&/你會什麼|會做什麼|怎麼用|幫助|help/i.test(t))h=HELP;
+    if(!h&&sub==='社會')h=socAnswer(t,true);
     if(!h)h=sciAnswer(t,sub==='自然');
+    if(!h&&sub!=='社會')h=socAnswer(t,false);
     if(!h&&/^\d+(\.\d+)?$/.test(half(t)))h='<p>這是一個數字喔！要算什麼呢？例如「'+t+' + 25」。</p>';
-    if(!h)h='<p>這個問題小機還不會回答 🙏 我只用 App 裡的題庫回答，不會亂猜。</p>'+(sub==='國語'||sub==='社會'||sub==='生活'?'<p>'+sub+'的問題可以先問老師或爸爸媽媽。</p>':'')+HELP;
+    if(!h)h='<p>這個問題小機還不會回答 🙏 我只用 App 裡的題庫回答，不會亂猜。</p>'+(sub==='國語'||sub==='生活'?'<p>'+sub+'的問題可以先問老師或爸爸媽媽。</p>':'')+HELP;
     return {html:h}}
 
   /* 英文發音按鈕 */
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.tut-say');if(!b)return;try{var u=new SpeechSynthesisUtterance(b.dataset.en);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}});
   var st=document.createElement('style');st.textContent='.tut-col{font:600 20px/1.35 "SFMono-Regular",Menlo,Consolas,monospace;background:#fffaf0;border-radius:12px;padding:10px 14px;display:inline-block;margin:4px 0;color:#24324f}'+
     '.tut-card{background:rgba(255,255,255,.7);border-radius:14px;padding:10px 12px;margin:6px 0;box-shadow:inset 0 0 0 1.5px rgba(80,110,170,.15)}.tut-card small{opacity:.7}.tut-w{display:flex;gap:12px;align-items:center}.tut-w .e{font-size:40px;font-family:var(--font-emoji,sans-serif)}.tut-w>span:nth-child(2){flex:1;min-width:0}.tut-w b.en{font-size:22px}'+
+    '#sugg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#sugg::before{content:"💡 點一個範例問題：";font-weight:900;font-size:14px;width:100%}#sugg .chip{font-size:15px;font-weight:800;padding:10px 14px;border:2px solid #7fb6ff;background:#eaf4ff;box-shadow:0 3px 0 #b9d6ff}#goBtn:disabled{opacity:.35;filter:grayscale(.6)}'+
     '.tut-say{border:0;border-radius:50%;width:42px;height:42px;font-size:20px;background:#e6f2ff}.tut-note{font-size:13px;opacity:.75}.tut-more summary{cursor:pointer;font-weight:700;margin:4px 0}';
   document.head.appendChild(st);
-  return {reply:reply,_sci:sciSearch,_docs:function(){return docs().length},_math:mathAnswer,_unit:unitAnswer,_en:enAnswer};
+
+  /* ---- 問老師畫面小調整：空白不能送出、範例更醒目、補社會島篩選 ---- */
+  (function(){try{
+    var msg=document.getElementById('msg'),go=document.getElementById('goBtn'),sugg=document.getElementById('sugg'),prev=document.getElementById('preview'),photo=document.getElementById('photo');
+    if(msg&&go){var sync=function(){var hasPhoto=(prev&&!prev.hidden&&prev.querySelector('img'))||(photo&&photo.files&&photo.files.length);
+        go.disabled=!go.classList.contains('stop')&&!msg.value.trim()&&!hasPhoto;
+        go.setAttribute('aria-disabled',go.disabled?'true':'false')};
+      msg.addEventListener('input',sync);go.addEventListener('click',function(){setTimeout(sync,0)});
+      if(sugg)sugg.addEventListener('click',function(){setTimeout(sync,0)});
+      if(photo)photo.addEventListener('change',function(){setTimeout(sync,0)});
+      if(prev&&window.MutationObserver)new MutationObserver(sync).observe(prev,{attributes:true,childList:true,subtree:true});
+      if(window.MutationObserver)new MutationObserver(sync).observe(go,{attributes:true,attributeFilter:['class']});
+      sync()}
+    /* 主程式把科目篩選覆寫成數學/英文/自然，這裡補回社會島與社會範例（不覆蓋既有設定） */
+    setTimeout(function(){try{
+      if(typeof global.SUBJECTS==='function'&&!global.SUBJECTS.__socAdded){var prevS=global.SUBJECTS;
+        var wrapped=function(g){var a=(prevS(g)||[]).slice();if(a.indexOf('社會')<0)a.push('社會');return a};
+        wrapped.__socAdded=1;global.SUBJECTS=wrapped}
+      if(global.SUGG&&typeof global.SUGG==='object'&&!global.SUGG['社會'])
+        global.SUGG['社會']=['什麼是鄉鎮市區？','地圖上的指北針指向哪裡？','台灣有哪些地形？','政府是做什麼的？'];
+    }catch(e){}},0);
+  }catch(e){}})();
+  return {reply:reply,_soc:socAnswer,_sci:sciSearch,_docs:function(){return docs().length},_math:mathAnswer,_unit:unitAnswer,_en:enAnswer};
 };
 })(window);

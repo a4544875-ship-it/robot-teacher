@@ -118,3 +118,81 @@
  .v4-math .v4-boss-skills>span{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.polish-book-hero>img,.polish-map-pin .ring,.magic-next{animation:none!important}.journal-pane,.map-guide-row{scroll-behavior:auto}}
+
+/* ===== 2026-12-20 共用層修正：固定列不遮字／可讀性／桌機寬度 ===== */
+/* 對比加深：灰字不再太淡 */
+:root{--p-muted:#425d7c}
+/* 內容上下留白：底部導覽與固定列不再切到最後一張卡（如首頁獎勵點） */
+.scroll{padding-top:12px!important;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;scroll-padding-top:84px;scroll-padding-bottom:104px}
+body.rt-playing .scroll{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))!important}
+.journal-pane{padding-bottom:36px;scroll-margin-top:84px}
+.journal-pane .fm-rw{scroll-margin-top:84px}
+.journal-pane .fm-head{scroll-margin-top:84px}
+#gHome{padding-bottom:8px}
+/* 固定／黏性列改不透明底，捲動時不透出底下文字 */
+.polish-tabs{background:#f4f9ff!important}
+.journal-tabs,.book-tabs{box-shadow:0 6px 14px #1d4a7a26}
+.book .gdh{background:#f4faff!important;backdrop-filter:none}
+.subsw.rks{background:#eef5ff!important;padding:6px!important;border-radius:16px;box-shadow:0 5px 13px #1d4a7a24}
+nav.tabs{background:var(--bg,#e9f3ff);box-shadow:0 -6px 16px #1d4a7a1f;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+#gPlay .gbar{background:var(--bg,#e9f3ff)!important;padding:10px 0!important}
+.chapter-tabs{position:sticky;top:0;z-index:6}
+.tn .tn-top{background:#fbfdff!important}
+/* 小字放大到至少 12px、顏色加深（科目副標／任務獎勵說明／排行榜明細） */
+.magic-subject-title small{font-size:13px!important;color:#33506f!important;line-height:1.55!important}
+.gcard .sub{font-size:12px!important;opacity:.92!important}
+.gcard .new{font-size:12px!important}
+.gcard .best{font-size:12px!important}
+.dyt{font-size:13px!important;color:#3c5878!important;line-height:1.65}
+#dayBox .dyhome small{font-size:12.5px!important;opacity:.92!important;color:#33506f}
+.dyhome i{font-size:12px!important}
+.gupd{font-size:12px!important;color:#4c6784}
+.journal-hero small,.journal-stats small,.journal-growth small,.journal-pane .dpnote{font-size:12px!important;color:#425d7c}
+.journal-hero p{font-size:13px;color:#425d7c}
+.book .gdh small,.book .bkw button em,.book-equations small{font-size:12px!important}
+.book .bkw button small{color:#3f5c7d}
+.fm-note{font-size:13px!important;color:#3c5878!important;line-height:1.65!important}
+.fm-bal small{font-size:12px!important}
+#rankPanel .rank-subtitle small{font-size:12px!important;color:#425d7c!important}
+#rankPanel .honor-identity small,#rankPanel .honor-score small,#rankPanel .honor-growth small{font-size:12px!important;color:#425d7c!important;line-height:1.6}
+#rankPanel .honor-growth b{font-size:13px}
+#rankPanel .honor-foot{font-size:12.5px;color:#3c5878}
+#rankPanel .rank-week summary small,#rankPanel .rank-week p{font-size:12.5px!important;color:#425d7c!important;line-height:1.65}
+#rankPanel .rank-week-row{font-size:13px}
+#rankPanel .grow .bar{font-size:14px}
+#rankPanel .gap{font-size:13px;color:#3c5878}
+#rankPanel .obrk{font-size:13px;line-height:1.7}
+#rankPanel details.rule li{font-size:13px;line-height:1.75}
+.gdbar button small,.tn .tn-bar button{font-size:12px!important}
+.journal-chart small{font-size:12px;color:#425d7c}
+.journal-chart b{font-size:12px;color:#425d7c}
+/* 排行榜摺疊（experience.js 包覆原節點） */
+.polish-rank-fold{border:1px solid #d3e0ef;border-radius:16px;background:#fff;margin:0 0 10px;padding:2px 12px 8px;box-shadow:0 3px 8px #224c7310}
+.polish-rank-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:10px 2px;font-weight:900;font-size:15px;color:#214d78}
+.polish-rank-fold>summary::-webkit-details-marker{display:none}
+.polish-rank-fold>summary .polish-fold-meta{margin-left:auto;font-size:12.5px;font-weight:700;color:#425d7c;white-space:nowrap}
+.polish-rank-fold>summary .polish-fold-arrow{font-style:normal;color:#527799;transition:rotate .2s}
+.polish-rank-fold[open]>summary .polish-fold-arrow{rotate:180deg}
+.polish-rank-fold .grow{box-shadow:none!important;border:0!important;margin:0!important;padding:2px 0 6px!important;background:transparent!important}
+.polish-rank-zero{margin-top:6px;border-top:1px dashed #cfdeee;padding-top:4px}
+.polish-rank-zero>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:800;color:#52708f;list-style:none}
+.polish-rank-zero>summary::-webkit-details-marker{display:none}
+.polish-rank-zerotoggle{display:block;margin:10px auto 4px;min-height:46px;padding:10px 18px;border:1px solid #c9d9ec;border-radius:13px;background:#fff;color:#2b5a8c;font:800 13.5px var(--font-zh,sans-serif);cursor:pointer}
+.honor-card.polish-zero-hidden{display:none!important}
+/* 貨幣用途一句話說明（experience.js 注入） */
+.polish-currency-note{margin:10px 2px;padding:11px 14px;border:1px solid #dcc796;border-radius:15px;background:#fffaf0;color:#4a3d1c;font-size:13px;line-height:1.75;text-align:left}
+.polish-currency-note b{color:#7a5c14}
+/* 圖示按鈕觸控範圍 */
+.top .icon-btn,.top .who-btn{min-width:40px;min-height:40px}
+/* 桌機：內容不再只占中央窄欄 */
+@media(min-width:1024px){
+ body{max-width:1080px!important}
+ .book>.in{width:min(1080px,100%);max-width:1080px}
+}
+@media(min-width:1500px){
+ body{max-width:1220px!important}
+}
+@media(max-width:350px){
+ .journal-tabs button,.book-tabs button{font-size:12px}
+ #dayBox .dyhome small{font-size:12px!important}
+}

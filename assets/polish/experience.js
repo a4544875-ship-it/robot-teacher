@@ -16,7 +16,7 @@
   hero.append(image('assets/polish/learning-book.webp'));var intro=el('div');intro.append(el('small','','我的冒險日誌'),el('h2','',state.name+'，每一步都算數。'),el('p','','看看今天的新收穫，再挑一個小目標。'));hero.append(intro);journal.append(hero);
   var stats=el('div','journal-stats');[['今天獲得',state.today+' 分'],['近七天獲得',state.week+' 分'],['已學會單字',state.words+' 個']].forEach(function(a){var d=el('div');d.append(el('small','',a[0]),el('strong','',a[1]));stats.append(d)});journal.append(stats);
   var tabs=el('div','polish-tabs journal-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','日誌分類');
-  [['learning','成長日誌'],['games','遊戲紀錄'],['questions','問過的問題'],['rewards','獎勵兌換']].forEach(function(a){var b=el('button','',a[1]);b.type='button';b.id='recordTab-'+a[0];b.dataset.recordTab=a[0];b.setAttribute('role','tab');b.setAttribute('aria-controls','recordPane-'+a[0]);b.onclick=function(){selectRecord(root,a[0])};tabs.append(b)});journal.append(tabs);tabsKeyboard(tabs);
+  [['learning','成長日誌'],['games','遊戲紀錄'],['questions','問過的問題'],['rewards','獎勵兌換']].forEach(function(a){var b=el('button','',a[1]);b.type='button';b.id='recordTab-'+a[0];b.dataset.recordTab=a[0];b.setAttribute('role','tab');b.setAttribute('aria-controls','recordPane-'+a[0]);b.onclick=function(){selectRecord(root,a[0]);scrollPanelTop(document.getElementById('recPanel'))};tabs.append(b)});journal.append(tabs);tabsKeyboard(tabs);
   var panes={};['learning','games','questions','rewards'].forEach(function(k){var p=el('section','journal-pane');p.id='recordPane-'+k;p.dataset.recordPane=k;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','recordTab-'+k);panes[k]=p;journal.append(p)});
   var action=el('button','journal-collection');action.append(image('assets/polish/learning-book.webp'),el('span','','打開學習收藏冊'),el('i','','›'));action.onclick=function(){C.openBook()};panes.learning.append(action);
   if(dp){var title=dp.querySelector('h3 small');if(title)title.textContent='英文・數學・自然・社會';var daily=dp.querySelector('.dptoday');if(daily)daily.remove();var chart=el('div','journal-chart'),max=Math.max.apply(null,(state.history||[]).map(function(d){return d.value}).concat([1]));chart.setAttribute('aria-label','近七天獲得的分數');(state.history||[]).forEach(function(d){var col=el('div'),value=el('small','',d.recorded?String(d.value):'—'),track=el('span','journal-chart-track'),bar=el('i');bar.style.height=Math.max(3,d.value/max*100)+'%';track.append(bar);col.append(value,track,el('b','',d.label));col.setAttribute('aria-label',d.label+(d.recorded?'，'+d.value+' 分':'，尚無紀錄'));chart.append(col)});dp.insertBefore(chart,dp.querySelector('.dpnote'));var scroller=dp.querySelector('.dpscroll');if(scroller){var details=el('details','journal-history'),summary=el('summary','','查看近 14 天明細');details.append(summary,scroller);dp.append(details)}panes.learning.append(dp)}
@@ -43,6 +43,100 @@
   children.forEach(function(n){if(n.matches('h3')){var i=children.filter(function(x){return x.matches('h3')}).indexOf(n);panels[i].append(n)}else if(n.matches('[data-i]'))panels[Math.floor(+n.dataset.i/5)].append(n)});
   nodes.prepend(tabs);panels.forEach(function(p,i){p.hidden=i!==selected;nodes.append(p)});Array.from(tabs.children).forEach(function(t,i){t.setAttribute('aria-selected',i===selected?'true':'false')});tabsKeyboard(tabs);
  }
+
+ /* --- 切頁捲回頂部：只在主分頁／紀錄子分頁／進樂園時，遊戲進行中不干擾 --- */
+ function scrollPanelTop(panel){
+  if(!panel)return;
+  if(panel.id==='gamePanel'&&document.body.classList.contains('rt-playing'))return;
+  requestAnimationFrame(function(){panel.scrollTop=0;if(panel.scrollTo)panel.scrollTo(0,0)});
+ }
+ function watchPanelTops(){
+  ['gamePanel','rankPanel','recPanel'].forEach(function(id){
+   var panel=document.getElementById(id);if(!panel||panel.dataset.polishTopWatch)return;
+   panel.dataset.polishTopWatch='true';
+   new MutationObserver(function(){if(!panel.hidden)scrollPanelTop(panel)})
+     .observe(panel,{attributes:true,attributeFilter:['hidden']});
+  });
+ }
+ /* --- 排行榜摺疊：只包覆／隱藏原節點，不動原事件 --- */
+ function foldRank(){
+  var rank=document.getElementById('rankPanel');if(!rank)return;
+  rank.querySelectorAll('.grow:not([data-polish-fold])').forEach(function(grow){
+   grow.dataset.polishFold='true';
+   var nameEl=grow.querySelector('.gname'),name=nameEl?nameEl.textContent.trim():'排行榜';
+   var bars=Array.from(grow.querySelectorAll(':scope > .bar'));
+   var values=bars.map(function(b){var v=b.querySelector('.v');return v?parseFloat(String(v.textContent).replace(/[^0-9.\-]/g,''))||0:0});
+   var top=values.length?Math.max.apply(null,values):0;
+   var details=el('details','polish-rank-fold'),summary=el('summary');
+   summary.append(el('span','',name),
+     el('span','polish-fold-meta',top>0?'最高 '+top+' 分・點開看明細':'還沒有分數・點開看'),
+     el('i','polish-fold-arrow','⌄'));
+   summary.setAttribute('aria-label',name+'，點開看每位玩家的分數');
+   grow.parentNode.insertBefore(details,grow);
+   details.append(summary,grow);
+   if(nameEl)nameEl.hidden=true;
+   /* 0 分玩家再收進一層，明細不占版面 */
+   var zeroBars=bars.filter(function(b,i){return !(values[i]>0)});
+   if(zeroBars.length&&zeroBars.length<bars.length){
+    var zero=el('details','polish-rank-zero'),zs=el('summary','','還沒得分的玩家（'+zeroBars.length+' 位）・點開看');
+    zero.append(zs);zeroBars.forEach(function(b){zero.append(b)});grow.append(zero);
+   }
+  });
+  /* 闖關島最快紀錄整塊摺疊 */
+  rank.querySelectorAll('.obrk:not([data-polish-fold])').forEach(function(box){
+   box.dataset.polishFold='true';
+   var head=box.previousElementSibling,title=head&&/^H2$/.test(head.tagName)?head.textContent.trim():'最快紀錄';
+   var details=el('details','polish-rank-fold'),summary=el('summary');
+   summary.append(el('span','',title),el('span','polish-fold-meta','點開看明細'),el('i','polish-fold-arrow','⌄'));
+   box.parentNode.insertBefore(details,box);details.append(summary,box);
+   if(head&&/^H2$/.test(head.tagName))head.hidden=true;
+  });
+  /* 頒獎台 0 分玩家預設收合，一顆按鈕展開／收起（原卡片與參觀按鈕保留） */
+  rank.querySelectorAll('.honor-podium:not([data-polish-zero])').forEach(function(podium){
+   podium.dataset.polishZero='true';
+   var zeros=Array.from(podium.querySelectorAll('.honor-card')).filter(function(c){return !(+c.dataset.rankTotal>0)});
+   if(!zeros.length||zeros.length===podium.querySelectorAll('.honor-card').length)return;
+   zeros.forEach(function(c){c.classList.add('polish-zero-hidden')});
+   var toggle=el('button','polish-rank-zerotoggle','顯示還沒得分的玩家（'+zeros.length+' 位）');
+   toggle.type='button';toggle.setAttribute('aria-expanded','false');
+   toggle.onclick=function(){
+    var show=toggle.getAttribute('aria-expanded')!=='true';
+    zeros.forEach(function(c){c.classList.toggle('polish-zero-hidden',!show)});
+    toggle.setAttribute('aria-expanded',show?'true':'false');
+    toggle.textContent=show?'收起還沒得分的玩家':'顯示還沒得分的玩家（'+zeros.length+' 位）';
+   };
+   podium.parentNode.insertBefore(toggle,podium.nextSibling);
+  });
+ }
+ /* --- 貨幣用途一句話：錨點找不到就跳過 --- */
+ var CURRENCY_HTML='<b>分數</b>讓樹和花長大、進排行榜；<b>🎁 點數</b>換獎勵；<b>💧 水滴</b>在花園澆水、買裝飾；<b>★ 星星</b>是過關成績；<b>🪙 家鄉幣</b>買小鎮居民和小物。';
+ function currencyNote(anchor,position){
+  if(!anchor||!anchor.parentNode)return;
+  var scope=anchor.parentNode;
+  if(scope.querySelector(':scope > .polish-currency-note'))return;
+  var note=el('p','polish-currency-note');note.innerHTML=CURRENCY_HTML;
+  if(position==='before')scope.insertBefore(note,anchor);
+  else scope.insertBefore(note,anchor.nextSibling);
+ }
+ function currencyNotes(){
+  currencyNote(document.getElementById('fmChip'),'after');           /* 首頁獎勵兌換入口 */
+  currencyNote(document.querySelector('#rankPanel .gdbtn'),'after'); /* 排行榜花園入口 */
+  var fmHead=document.querySelector('#fmRw .fm-head');
+  if(fmHead)currencyNote(fmHead,'after');                              /* 獎勵兌換標題下 */
+  var dyb=document.querySelector('#dayBox .dyb');
+  if(dyb)currencyNote(dyb,'after');                                    /* 首頁花園入口列下 */
+ }
+ /* --- 圖示按鈕補 aria-label／title（已有標籤的不動） --- */
+ function iconLabels(){
+  var labels={'✕':'關閉','×':'關閉','+':'放大','＋':'放大','-':'縮小','−':'縮小','👤':'換帳號','←':'返回'};
+  document.querySelectorAll('.top button,.book .obx,.gdn .obx,.tn .tn-zoom button,.rt-exit,#gdShX').forEach(function(b){
+   var text=b.textContent.trim();
+   if(!b.getAttribute('aria-label')&&labels[text])b.setAttribute('aria-label',labels[text]);
+   if(!b.title&&b.getAttribute('aria-label'))b.title=b.getAttribute('aria-label');
+  });
+  var pill=document.getElementById('starPill');
+  if(pill&&!pill.title)pill.title='各科分數：英文／數學是這一輪分數，自然／社會是累計分數';
+ }
  function decorate(){
   var book=document.querySelector('.book');if(book&&!book.dataset.polishObserved&&watcher){book.dataset.polishObserved='true';watcher.observe(book,{childList:true,subtree:true})}
   document.querySelectorAll('#games .sxmap,#games .soc-map').forEach(mapGuide);
@@ -52,9 +146,15 @@
   document.querySelectorAll('.gcard .ico').forEach(function(n){if(n.querySelector('img,picture')||n.dataset.polishArt)return;var card=n.closest('[data-game-id]'),id=card&&card.dataset.gameId,art={esk:'assets/polish/learning-book.webp',v2post:'assets/mobile-magic/island-en.webp'}[id];if(art){n.textContent='';n.append(image(art));n.dataset.polishArt='true'}});
   document.querySelectorAll('.book .bkw button>span').forEach(function(s){if(s.dataset.polishArt||s.querySelector('img'))return;var key=s.textContent.trim(),asset=C&&C.wordArt(key);if(asset){s.textContent='';s.append(image(asset));s.dataset.polishArt='true'}});
   document.querySelectorAll('.book .book-tabs:not([data-keys])').forEach(function(t){t.dataset.keys='true';tabsKeyboard(t)});
+  foldRank();currencyNotes();iconLabels();watchPanelTops();
   document.querySelectorAll('.lb-rewardcard img[src$=".svg"]').forEach(function(i){var match=i.src.match(/reward-([^/]+)\.svg/);if(match&&C&&C.rewardArt(match[1]))i.src=C.rewardArt(match[1])});
  }
  function queue(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;decorate()})}
- function init(options){C=options;watcher=new MutationObserver(queue);['gamePanel','gate'].forEach(function(id){var n=document.getElementById(id);if(n)watcher.observe(n,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})});watcher.observe(document.body,{childList:true});document.addEventListener('click',function(e){if(e.target.closest('#fmChip')){recordKid=C.id();recordTab='rewards'}else if(e.target.closest('#tab_rec')){recordTab='learning'}},true);decorate()}
+ function init(options){C=options;watcher=new MutationObserver(queue);['gamePanel','rankPanel','recPanel','gate'].forEach(function(id){var n=document.getElementById(id);if(n)watcher.observe(n,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})});watcher.observe(document.body,{childList:true});document.addEventListener('click',function(e){if(e.target.closest('#fmChip')){recordKid=C.id();recordTab='rewards'}else if(e.target.closest('#tab_rec')){recordTab='learning'}
+   /* 主分頁與進樂園（科目門／回大門／成長卡）切換後捲回頂部；rAF 等原 handler 先切好 panel */
+   var tab=e.target.closest('nav.tabs .tab[data-tab]');
+   if(tab){var panel=document.getElementById(tab.dataset.tab+'Panel');scrollPanelTop(panel)}
+   else if(e.target.closest('[data-go],#gLobby,.gatebtn,.journal-growth button')){scrollPanelTop(document.getElementById('gamePanel'))}
+  },true);watchPanelTops();decorate()}
  global.PolishUI={init:init,records:records};
 })(window);
