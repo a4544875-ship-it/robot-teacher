@@ -43,3 +43,11 @@ const mathV4=fs.readFileSync(path.join(__dirname,'../assets/math-v4.js'),'utf8')
 assert.ok(mathV4.includes('started=false'),'snake must wait for first input');
 assert.ok(mathV4.includes('小蛇才會開始走'),'snake start hint missing');
 console.log('PASS: v130 quest shortcuts, rank folding, next step, snake waits for input.');
+
+// v133 focus mode + continue-last pinned
+assert.ok(polishCss.includes('body.rt-playing .top .hud{display:none!important}'),'focus mode must hide scores while playing');
+assert.ok(polishCss.includes('.polish-continue-badge'),'continue badge style missing');
+const polishJs=fs.readFileSync(path.join(__dirname,'../assets/polish/experience.js'),'utf8');
+assert.ok(polishJs.includes('rt-last-game'),'last game not remembered');
+assert.ok(polishJs.includes('▶ 繼續上次'),'continue-last badge missing');
+console.log('PASS: v133 focus mode and continue-last pinned.');

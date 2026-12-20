@@ -196,3 +196,15 @@ nav.tabs{background:var(--bg,#e9f3ff);box-shadow:0 -6px 16px #1d4a7a1f;padding-b
  .journal-tabs button,.book-tabs button{font-size:12px}
  #dayBox .dyhome small{font-size:12px!important}
 }
+
+/* v133 專注模式：答題時頂部收成一條，只留老師一句話，題目區變大 */
+body.rt-playing .top{padding:4px 10px!important;gap:8px!important}
+body.rt-playing .top .hud{display:none!important}
+body.rt-playing .top .mascot{width:36px!important;height:36px!important;flex:none}
+body.rt-playing .top .speech{padding:5px 12px!important;border-radius:14px 14px 14px 6px}
+body.rt-playing .top .speech .who{display:none!important}
+body.rt-playing .top .speech #speechText{-webkit-line-clamp:1!important;font-size:14px!important}
+body.rt-playing #gPlay .gbar{padding:4px 0!important}
+/* v133 繼續上次置頂 */
+.gcard.polish-continue{outline:3px solid #d9b45c;outline-offset:-3px}
+.gcard .polish-continue-badge{position:absolute;left:10px;bottom:10px;z-index:2;background:linear-gradient(#f2c94c,#e0a92e);color:#5c4303;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:900;box-shadow:0 3px 8px #b8860b40}

@@ -137,6 +137,21 @@
   var pill=document.getElementById('starPill');
   if(pill&&!pill.title)pill.title='各科分數：英文／數學是這一輪分數，自然／社會是累計分數';
  }
+
+ /* --- 繼續上次置頂：記住最後玩的遊戲，進科目清單先看到它 --- */
+ function pinContinue(){
+  var games=document.getElementById('games');
+  if(!games||games.hidden||!games.children.length)return;
+  var last='';try{last=localStorage.getItem('rt-last-game')||''}catch(e){}
+  if(!last)return;
+  var card=games.querySelector(':scope > .gcard[data-game-id="'+last+'"]');
+  if(!card||(games.firstElementChild===card&&card.querySelector('.polish-continue-badge')))return;
+  card.classList.add('polish-continue');
+  if(!card.querySelector('.polish-continue-badge')){
+   card.append(el('span','polish-continue-badge','▶ 繼續上次'));
+  }
+  games.prepend(card);
+ }
  function decorate(){
   var book=document.querySelector('.book');if(book&&!book.dataset.polishObserved&&watcher){book.dataset.polishObserved='true';watcher.observe(book,{childList:true,subtree:true})}
   document.querySelectorAll('#games .sxmap,#games .soc-map').forEach(mapGuide);
@@ -146,11 +161,11 @@
   document.querySelectorAll('.gcard .ico').forEach(function(n){if(n.querySelector('img,picture')||n.dataset.polishArt)return;var card=n.closest('[data-game-id]'),id=card&&card.dataset.gameId,art={esk:'assets/polish/learning-book.webp',v2post:'assets/mobile-magic/island-en.webp'}[id];if(art){n.textContent='';n.append(image(art));n.dataset.polishArt='true'}});
   document.querySelectorAll('.book .bkw button>span').forEach(function(s){if(s.dataset.polishArt||s.querySelector('img'))return;var key=s.textContent.trim(),asset=C&&C.wordArt(key);if(asset){s.textContent='';s.append(image(asset));s.dataset.polishArt='true'}});
   document.querySelectorAll('.book .book-tabs:not([data-keys])').forEach(function(t){t.dataset.keys='true';tabsKeyboard(t)});
-  foldRank();currencyNotes();iconLabels();watchPanelTops();
+  foldRank();currencyNotes();iconLabels();watchPanelTops();pinContinue();
   document.querySelectorAll('.lb-rewardcard img[src$=".svg"]').forEach(function(i){var match=i.src.match(/reward-([^/]+)\.svg/);if(match&&C&&C.rewardArt(match[1]))i.src=C.rewardArt(match[1])});
  }
  function queue(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;decorate()})}
- function init(options){C=options;watcher=new MutationObserver(queue);['gamePanel','rankPanel','recPanel','gate'].forEach(function(id){var n=document.getElementById(id);if(n)watcher.observe(n,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})});watcher.observe(document.body,{childList:true});document.addEventListener('click',function(e){if(e.target.closest('#fmChip')){recordKid=C.id();recordTab='rewards'}else if(e.target.closest('#tab_rec')){recordTab='learning'}
+ function init(options){C=options;watcher=new MutationObserver(queue);['gamePanel','rankPanel','recPanel','gate'].forEach(function(id){var n=document.getElementById(id);if(n)watcher.observe(n,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})});watcher.observe(document.body,{childList:true});document.addEventListener('click',function(e){var gc=e.target.closest('.gcard[data-game-id]');if(gc){try{localStorage.setItem('rt-last-game',gc.dataset.gameId)}catch(err){}}if(e.target.closest('#fmChip')){recordKid=C.id();recordTab='rewards'}else if(e.target.closest('#tab_rec')){recordTab='learning'}
    /* 主分頁與進樂園（科目門／回大門／成長卡）切換後捲回頂部；rAF 等原 handler 先切好 panel */
    var tab=e.target.closest('nav.tabs .tab[data-tab]');
    if(tab){var panel=document.getElementById(tab.dataset.tab+'Panel');scrollPanelTop(panel)}
