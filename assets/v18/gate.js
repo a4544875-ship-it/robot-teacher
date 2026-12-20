@@ -53,9 +53,9 @@ function listHTML(){var h='';
   var ks=KIDS.slice(),top=null,best=-1;ks.forEach(function(k){var p=+(Store.kid(k.id)||{}).pts||0;if(p>best){best=p;top=k.id}});
   ks.forEach(function(k,i){var d=Store.kid(k.id)||{},e=growOf(k.id,'en'),m=growOf(k.id,'math'),sp=subPts(d,'sci'),L=scLevel(sp),c=cfgOf(k.id);
     function socTile(id){var R=null;try{R=window.__soc&&__soc.report(id)}catch(e){}var pts=R?R.pts:0,pc=R&&R.total?R.badges/R.total*100:0;return tile('so','社會',pts,pc,0)}
-    function tile(cls,label,pts,pc,x){return '<span class="g18t '+cls+'"><span class="i">'+ICO[cls]+'</span><b>'+label+'</b><small>'+num(pts)+' 分'+(x?' <em>×'+x+'</em>':'')+'</small><span class="bar"><i style="--w:'+Math.max(5,Math.min(100,pc)).toFixed(0)+'%"></i></span></span>'}
+    function tile(cls,label,pts,pc,x){return '<span class="g18t '+cls+'"><span class="i">'+ICO[cls]+'</span><b>'+label+'</b><small>這一輪 '+num(pts)+' 分'+(x?' <em title="每滿 10000 分收成一次，總分含已收成的">已收成×'+x+'</em>':'')+'</small><span class="bar"><i style="--w:'+(pts>0?Math.max(5,Math.min(100,pc)):0).toFixed(0)+'%"></i></span></span>'}
     h+='<button class="g18card" data-id="'+k.id+'" style="--i:'+i+'"><span class="g18shine"></span>'+(c?big(c,{crown:k.id===top&&best>0}):'<span class="g18big emo"><span class="g18ring"></span><span class="g18emo">'+esc(k.emo)+'</span></span>')+
-      '<span class="g18info"><span class="g18nm"><b>'+esc(k.name)+'</b><span class="g18tot"><i>★</i>'+num(d.pts)+'</span></span><span class="g18tiles">'+
+      '<span class="g18info"><span class="g18nm"><b>'+esc(k.name)+'</b><span class="g18tot" title="四科累計總分（含英文、數學已收成的分數）"><i>★</i>總分 '+num(d.pts)+'</span></span><span class="g18tiles">'+
       tile('en','英文',e.cur,(e.cur-e.lv[0])/(e.nx[0]-e.lv[0])*100,e.n)+tile('math','數學',m.cur,(m.cur-m.lv[0])/(m.nx[0]-m.lv[0])*100,m.n)+tile('sci','自然',sp,L.to?(sp-L.from)/(L.to-L.from)*100:100,0)+socTile(k.id)+'</span></span></button>'});
   return h}
 function bindCards(){gate.querySelectorAll('.g18card').forEach(function(b){b.addEventListener('click',function(){if(b.classList.contains('tap'))return;sfx('tap');b.classList.add('tap');setTimeout(function(){pinScreen(b.dataset.id)},180)})})}
@@ -157,7 +157,7 @@ var CSS=`
 .g18sub{margin:6px 0 0;color:#fff;font-weight:700;font-size:14.5px;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.45)}
 .g18panel{position:relative;border-radius:26px;padding:14px;background:linear-gradient(180deg,#2a4296,#1b2b6e);box-shadow:0 0 0 3px #f0bf45,0 0 0 6px #22378a,0 0 0 8px rgba(240,191,69,.6),0 18px 40px rgba(5,10,40,.55);animation:g18in .55s ease-out .1s both}
 .g18list{display:flex;flex-direction:column;gap:12px}
-.g18card{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;padding:12px 12px 12px 10px;border-radius:20px;cursor:pointer;color:#1a2250;
+.g18card{position:relative;display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;padding:9px 10px 9px 8px;border-radius:20px;cursor:pointer;color:#1a2250;
  background:linear-gradient(180deg,#ffffff,#e9eefc);box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #c9d4f5,0 6px 0 #9fb0e6,0 10px 18px rgba(8,16,60,.35);overflow:visible;
  animation:g18card .6s cubic-bezier(.3,1.4,.5,1) calc(.15s + var(--i)*.12s) both;transition:transform .15s}
 .again .g18card{animation:none}
