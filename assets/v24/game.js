@@ -17,6 +17,8 @@
   let time=0,last=performance.now(),toastUntil=0,hintUntil=0,successTime=-100,departTime=-1,resultShown=false;
   let path=[],pending=null,nearest=null,modalFocus=null,frameId=0,voiceTimer=null,resizeTimer=null,viewW=1,viewH=1,lastNearby='',hudBlocks=[],labelBounds={x:8,y:54,w:1,h:1},lastMissionKey='';
   const keys=new Set(),axis={x:0,y:0},player={x:0,z:12,y:0,vy:0,yaw:Math.PI};
+  const frameBudget=window.AdventureFrameBudget?new window.AdventureFrameBudget(Math.min(devicePixelRatio||1,1.7)):null;
+  let qualityManual=false,gestureUntil=-1,wasGrounded=true,landing=0,delivery=null;
   const objects=[],particles=[],trees=[],animalModels={},cargoModels={},plankModels={},bridgePieces=[],followers=[],smoke=[],waterfalls=[],butterflies=[];
   const theme=[
     {sky:0xc5e1df,grass:0x72a56e,grass2:0x4f895f,stone:0xe4d7b7,sand:0xe5d7ae,rock:0xb7b69a,leaf:0x49826b,water:0x95c8c2},
@@ -69,7 +71,9 @@
   function vine(x,y,z){const h=1+R()*1.5;tube([[x,y,z],[x+.15,y-h*.4,z+.12],[x-.1,y-h,z+.18]],.038,0x618768);for(let j=0;j<4;j++)sphere(.13,0x77a67b,x+(j%2?.13:-.08),y-h*j/4,z+.18,staticRoot,1,.45,1);}
   function pathRibbon(points,width=1.25){const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(p[0],.035,p[1]))),pos=[],idx=[];for(let i=0;i<=80;i++){const t=i/80,p=curve.getPoint(t),d=curve.getTangent(t),nx=-d.z,nz=d.x,w=width*(1+.07*Math.sin(t*26));pos.push(p.x+nx*w,.035,p.z+nz*w,p.x-nx*w,.035,p.z-nz*w);if(i<80){const n=i*2;idx.push(n,n+1,n+2,n+1,n+3,n+2);}}
     for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t;}
-    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=mesh(g,material(palette.sand));m.castShadow=false;
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const uv=[];for(let i=0;i<pos.length;i+=3)uv.push(pos[i]/2,pos[i+2]/2);g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    if(!pathRibbon.mat){pathRibbon.mat=material(palette.sand).clone();new T.TextureLoader().load('../v39/island-path.webp',tx=>{tx.encoding=T.sRGBEncoding;tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());pathRibbon.mat.map=tx;pathRibbon.mat.needsUpdate=true;},undefined,()=>{});}
+    const m=mesh(g,pathRibbon.mat);m.castShadow=false;
     for(let i=0;i<15;i++){const p=curve.getPoint(i/15),d=curve.getTangent(i/15),side=i%2?1:-1;sphere(.13,palette.stone,p.x-d.z*width*side,.06,p.z+d.x*width*side,staticRoot,1.7,.3,1);}
   }
   function flowers(x,z,scale=1){const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(scale);staticRoot.add(g);const col=[0xa6bada,0xb4c5df,0xe3d5a9][Math.floor(R()*3)];for(let i=0;i<4;i++){const a=i*2.4,dx=Math.cos(a)*.27,dz=Math.sin(a)*.23;sphere(.19,0x588a65,dx,.1,dz,g,1,.4,1);const bloom=mesh(geo('flower-cluster',()=>new T.IcosahedronGeometry(.16,1)),material(col),dx,.27+R()*.09,dz,g);bloom.scale.y=.75;sphere(.045,0xf4e6b4,dx,.40,dz,g,1,.4,1);}}
@@ -130,6 +134,12 @@
     island(0,10,6.6,6);island(0,-7,7.3,7);island(0,-25,7.8,7);decorate(0,10,6.6,6);decorate(0,-7,7.3,7);decorate(0,-25,7.8,7);groundDetail(0,10,6.6,6);groundDetail(0,-7,7.3,7);groundDetail(0,-25,7.8,7);
     pathRibbon([[0,15],[.6,12],[0,8],[0,4]],1.12);pathRibbon([[0,0],[-.8,-4],[.5,-8],[0,-14]],1.1);pathRibbon([[0,-18],[-.4,-21],[.3,-23],[2,-24]],1.2);
     archway(-2.8,13.8);bridge(2,true);bridge(-16.2,false);lamp(-1.9,4.9);lamp(1.8,-.6);lamp(-1.9,-13.3);lamp(1.9,-19);
+    for(let i=0;i<3;i++){const side=i%2?1:-1,x=side*(5.8+i*.15),z=11-i*17;
+      if(LEVEL.world===1){cylinder(.25,.45,1.7,palette.stone,x,.8,z);ring(.42,.06,palette.gold,x,1.7,z).rotation.x=Math.PI/2;}
+      else if(LEVEL.world===2){const ice=mesh(new T.OctahedronGeometry(.55,0),material(0xb6dfea,.3,.15),x,.55,z);ice.scale.y=1.8;}
+      else if(LEVEL.world===3){const star=mesh(new T.OctahedronGeometry(.48,0),material(0x91c8ec,.3,.25),x,.8,z);star.scale.y=1.5;ring(.7,.045,palette.gold,x,.8,z);}
+      else flowers(x,z,1.35);
+    }
     building();if(LEVEL.landmark==='station')makeTrain();stationDetails();makeLandmark();waterfall(5.9,9.4);waterfall(-6.6,-8.5);waterfall(6.8,-26.9);guideBot=robot();
     const woodMap=surfaceTexture('wood');for(const color of [palette.wood,palette.stone,0x947650]){const m=material(color);m.map=woodMap;m.needsUpdate=true;}
     const water=mesh(new T.PlaneGeometry(400,400),new T.MeshStandardMaterial({color:theme.water,roughness:.35,transparent:true,opacity:.65}),0,-4.5,-15,staticRoot);water.rotation.x=-Math.PI/2;water.castShadow=false;
@@ -185,7 +195,15 @@
     if(state.completed&&initial){departTime=-1;train.position.x=9;}
     syncCarry();syncPuzzle();syncMilestones();save();measureHUD();
   }
-  function doAction(o){if(paused||!o||!o.shown)return;if(o.event.type==='walk'){pending=null;syncWorld();return;}const before=state;const result=C.act(state,o.event);state=result.state;pendingAttempt=result.attempt||null;if(result.ok){playSound(result.effect==='depart'?'win':'ok');successTime=time;syncWorld();if(result.effect==='bridge'){bridgePieces[0].pieces.forEach((m,i)=>{if(i>=8)m.position.y=-1.3-i*.025;});showToast(result.message,4.8);}else if(result.effect==='invite'&&state.animals.length===C.ANIMALS.length){bridgePieces[1].pieces.forEach((m,i)=>m.position.y=-1.4-i*.035);showToast(result.message,4.8);}else showToast(result.message);if(result.effect==='depart'){departTime=time;path=[];pending=null;send('finish',{state});/* Completion follows game time and pauses with the game. */}if(before.phase!==state.phase){hintUntil=0;voiceTimer=setTimeout(()=>{if(!paused&&!muted)speak(C.mission(state).en);},1400);}}
+  function doAction(o){if(paused||!o||!o.shown)return;if(o.event.type==='walk'){pending=null;syncWorld();return;}const before=state;const result=C.act(state,o.event);state=result.state;
+    if(result.ok&&o.x!==undefined&&['pickup','repair','load','classify','invite'].includes(o.event.type)){
+      gestureUntil=time+.48;
+      if(before.carry&&!state.carry){
+        if(delivery){scene.remove(delivery.model);disposeObject(delivery.model);}
+        const model=before.carry.kind==='plank'?supply(before.carry.word):cargo(before.carry.word);
+        model.scale.setScalar(.65);scene.add(model);delivery={model,start:time,x:player.x,z:player.z,tx:o.x,tz:o.z};
+      }
+    }pendingAttempt=result.attempt||null;if(result.ok){playSound(result.effect==='depart'?'win':'ok');successTime=time;syncWorld();if(result.effect==='bridge'){bridgePieces[0].pieces.forEach((m,i)=>{if(i>=8)m.position.y=-1.3-i*.025;});showToast(result.message,4.8);}else if(result.effect==='invite'&&state.animals.length===C.ANIMALS.length){bridgePieces[1].pieces.forEach((m,i)=>m.position.y=-1.4-i*.035);showToast(result.message,4.8);}else showToast(result.message);if(result.effect==='depart'){departTime=time;path=[];pending=null;send('finish',{state});/* Completion follows game time and pauses with the game. */}if(before.phase!==state.phase){hintUntil=0;voiceTimer=setTimeout(()=>{if(!paused&&!muted)speak(C.mission(state).en);},1400);}}
     else{playSound('wrong');showToast(result.message);save();}pending=null;
   }
   function goTo(o){if(paused)return;const destination={x:o.x,z:o.z};if(Math.hypot(player.x-o.x,player.z-o.z)<1.45){doAction(o);return;}const r=C.route(player,destination,state);if(!r.length){showToast(state.boards<C.COLORS.length?'木橋還沒修好，先完成眼前的任務。':'這裡還走不到，先接齊小乘客。');return;}path=r;pending=o;trailMarker.position.set(o.x,.07,o.z);trailMarker.visible=true;}
@@ -193,16 +211,16 @@
   function hint(){if(state.carry){const goal=state.phase===0?objects.find(o=>o.id==='repair'):state.phase===1?objects.find(o=>o.id==='basket-'+C.category(state.carry.word)):LEVEL.final==='position'?objects.find(o=>o.id==='platform-'+C.plan.sides[state.cargo.length]):objects.find(o=>o.id==='station');goTo(goal);return;}if(state.spell){speak(state.spell.word);showToast('再聽一次，找出下一個字母。');return;}if(state.phase===1&&state.animals.length===C.ANIMALS.length){goTo(objects.find(o=>o.id==='station'));showToast('小乘客跟上囉，沿著步道一起去車站！',4);return;}if(state.phase===1&&player.z>0){goTo(objects.find(o=>o.id==='forest'));showToast('沿著修好的木橋，前往乘客森林。',4);return;}const result=C.act(state,{type:'hint'});state=result.state;hintUntil=time+12;save();const target=currentGoal();if(target){showToast('跟著金色光點，找找「'+(state.carry?'送達位置':target.kind==='animal'?target.id:target.kind==='plank'?target.event.word+' '+C.plan.roles.name:target.kind==='cargo'?target.event.word:'月台')+'」。提示不扣分。',4);trailMarker.position.set(target.x,.08,target.z);trailMarker.visible=true;}}
   function currentGoal(){if(state.completed)return objects.find(o=>o.kind==='crystal'&&o.shown);if(state.carry)return state.phase===0?objects.find(o=>o.id==='repair'):state.phase===1?objects.find(o=>o.id==='basket-'+C.category(state.carry.word)):LEVEL.final==='position'?objects.find(o=>o.id==='platform-'+C.plan.sides[state.cargo.length]):objects.find(o=>o.id==='station');if(state.phase===0)return objects.find(o=>o.kind==='plank'&&o.event.word===C.target(state));if(state.phase===1&&state.animals.length<C.ANIMALS.length)return objects.find(o=>o.id===C.target(state));if(state.phase===2)return objects.find(o=>o.kind==='cargo'&&o.event.word===C.target(state));return objects.find(o=>o.id==='station');}
   function measureHUD(){
-    const controls=['.move-area','.context-info','.actions'].map(sel=>$(sel).getBoundingClientRect()).filter(r=>r.width&&r.height);
+    const controls=['.move-area','.actions'].map(sel=>$(sel).getBoundingClientRect()).filter(r=>r.width&&r.height);
     hudBlocks=['.topbar','.mission','.landmark'].map(sel=>$(sel).getBoundingClientRect()).concat(controls).filter(r=>r.width&&r.height).map(r=>({x:r.x,y:r.y,w:r.width,h:r.height}));
     if($('#toast').classList.contains('show')){const r=$('#toast').getBoundingClientRect();hudBlocks.push({x:r.x,y:r.y-14,w:r.width,h:r.height+28});}
     const edge=$('.topbar').getBoundingClientRect(),bottom=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom'))||0,top=Math.max(54,edge.bottom+6);
     labelBounds={x:Math.max(8,edge.x-4),y:top,w:Math.max(1,edge.width+8),h:Math.max(1,viewH-top-8-bottom)};
     const r=$('.mission').getBoundingClientRect();
-    const aspect=viewW/viewH,width=(aspect<.8?13.5:aspect<1.2?18:Math.min(34,19*aspect))*(closeView?.82:1);
+    const aspect=viewW/viewH,width=(aspect<.8?13.5:aspect<1.2?18:Math.min(28,19*aspect))*(closeView?.82:1);
     // Leave room for the left-hand task card on short landscape screens.
-    const shift=started&&aspect>1.2&&viewH<=600?Math.min(viewW*.19,r.right/2)/viewW*width:0;
-    const controlsTop=Math.min(...controls.map(b=>b.y)),down=started&&aspect<1.1&&r.bottom>viewH*.32?Math.max(0,(r.bottom+controlsTop)/2-viewH*.55):0,vertical=down/viewH*(width/aspect);
+    const shift=started&&aspect>1.2?Math.min(viewW*.19,r.right/2)/viewW*width:0;
+    const taskBottom=$('.mission-footer').getBoundingClientRect().bottom,controlsTop=Math.min(...controls.map(b=>b.y)),down=started&&aspect<1.1&&taskBottom>viewH*.32?Math.max(0,(taskBottom+controlsTop)/2-viewH*.55):0,vertical=down/viewH*(width/aspect);
     camera.left=-width/2-shift;camera.right=width/2-shift;camera.top=width/aspect/2+vertical;camera.bottom=-width/aspect/2+vertical;camera.updateProjectionMatrix();
   }
   function size(){const w=$('#app').clientWidth,h=$('#app').clientHeight;viewW=w;viewH=h;renderer.setSize(w,h,false);for(const o of objects)o.markerW=0;measureHUD();}
@@ -262,8 +280,12 @@
     if(moving){if(C.walkable(nx,nz,state)){player.x=nx;player.z=nz;}else if(C.walkable(nx,player.z,state))player.x=nx;else if(C.walkable(player.x,nz,state))player.z=nz;else path=[];const wanted=Math.atan2(dx,dz);let da=wanted-player.yaw;while(da>Math.PI)da-=Math.PI*2;while(da< -Math.PI)da+=Math.PI*2;player.yaw+=da*Math.min(1,dt*13);}
     player.vy-=13*dt;player.y=Math.max(0,player.y+player.vy*dt);if(player.y===0)player.vy=0;
     avatar.ph+=moving?dt*10:dt*2;avatar.g.position.set(player.x,player.y+(soft?0:moving?Math.abs(Math.sin(avatar.ph))*.045:Math.sin(time*2)*.012),player.z);avatar.g.rotation.y=player.yaw;
-    const sw=moving?Math.sin(avatar.ph)*.48:0;avatar.la.rotation.x=state.carry?-.9:sw;avatar.ra.rotation.x=state.carry?-.9:-sw;avatar.ll.rotation.x=-sw;avatar.rl.rotation.x=sw;if(player.y>.05){avatar.la.rotation.x=-.7;avatar.ra.rotation.x=-.7;avatar.ll.rotation.x=.3;avatar.rl.rotation.x=-.35;}if(avatar.cape)avatar.cape.rotation.x=.18+(moving?.12:0)+(soft?0:Math.sin(time*5)*.025);
-    player.shadow.position.set(player.x,.04,player.z);player.shadow.material.opacity=1-player.y*.45;
+    const sw=moving&&!soft?Math.sin(avatar.ph)*.48:0;avatar.la.rotation.x=state.carry?-.9:sw;avatar.ra.rotation.x=state.carry?-.9:-sw;avatar.ll.rotation.x=-sw;avatar.rl.rotation.x=sw;if(player.y>.05){avatar.la.rotation.x=-.7;avatar.ra.rotation.x=-.7;avatar.ll.rotation.x=.3;avatar.rl.rotation.x=-.35;}if(avatar.cape)avatar.cape.rotation.x=.18+(moving?.12:0)+(soft?0:Math.sin(time*5)*.025);
+    const grounded=player.y===0;if(grounded&&!wasGrounded)landing=.20;wasGrounded=grounded;landing=Math.max(0,landing-dt);
+    const squash=soft?0:Math.sin(landing/.20*Math.PI)*.07;avatar.g.scale.set(1.16*(1+squash*.4),1.16*(1-squash),1.16*(1+squash*.4));
+    if(avatar.head&&!soft){avatar.head.rotation.x=Math.sin(time*1.6)*.015;avatar.head.rotation.z=moving?Math.sin(avatar.ph)*.018:0;}
+    if(time<gestureUntil&&!soft){const reach=Math.sin((.48-(gestureUntil-time))/.48*Math.PI);avatar.la.rotation.x-=reach*.55;avatar.ra.rotation.x-=reach*.55;}
+    player.shadow.position.set(player.x,.04,player.z);player.shadow.material.opacity=Math.max(.1,1-player.y*.45);
     if(pending&&Math.hypot(player.x-pending.x,player.z-pending.z)<1.12){const o=pending;path=[];pending=null;doAction(o);}
     if(!path.length&&!pending&&time>hintUntil)trailMarker.visible=false;
     nearest=objects.filter(o=>o.shown&&Math.hypot(o.x-player.x,o.z-player.z)<1.65).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0]||null;
@@ -272,25 +294,30 @@
     for(const [i,word]of followers.entries()){if(state.phase>=2||LEVEL.middle!=='escort')continue;const g=animalModels[word],distance=1.1+i*.85,tx=player.x-Math.sin(player.yaw)*distance+(i?-.35:.35),tz=player.z-Math.cos(player.yaw)*distance;const d=Math.hypot(tx-g.position.x,tz-g.position.z);if(d>.20){g.rotation.y=Math.atan2(tx-g.position.x,tz-g.position.z);g.position.x+=(tx-g.position.x)*Math.min(1,dt*3);g.position.z+=(tz-g.position.z)*Math.min(1,dt*3);}g.position.y=soft?0:Math.abs(Math.sin(time*8+i))*.035;}
   }
   function updateMarkers(){
-    const w=viewW,h=viewH,goal=currentGoal(),highlight=hintUntil>time?goal:null,placed=[],Layout=window.WordIsland24Layout;
-    const ordered=objects.slice().sort((a,b)=>(b===goal)-(a===goal)||(a.kind==='crystal')-(b.kind==='crystal')||Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z));
-    for(const o of ordered){
+    const w=viewW,h=viewH,goal=currentGoal(),highlight=hintUntil>time?goal:null,Layout=window.WordIsland24Layout;
+    // Stable object order and exact projected anchors; neither player distance nor
+    // another label can push a name away from its own object.
+    for(const o of objects){
       if(o.kind==='route'){o.shown=objectVisible(o);o.model.visible=o.shown;}
       if(!o.shown){o.marker.hidden=true;continue;}
-      project.set(o.x,o.y,o.z).project(camera);const x=(project.x*.5+.5)*w,y=(-project.y*.5+.5)*h,distance=Math.hypot(o.x-player.x,o.z-player.z);
-      const visible=project.z>-1&&project.z<1&&x>0&&x<w&&y>35&&y<h&&distance<13;o.marker.hidden=!visible;if(!visible)continue;
+      project.set(o.x,o.y,o.z).project(camera);
+      const x=(project.x*.5+.5)*w,y=(-project.y*.5+.5)*h;
+      const visible=project.z>-1&&project.z<1&&x>0&&x<w&&y>0&&y<h;
+      o.marker.hidden=!visible;if(!visible)continue;
       if(!o.markerW){o.markerW=o.marker.offsetWidth;o.markerH=o.marker.offsetHeight;}
-      const r=Layout.place(x,y,o.markerW,o.markerH,labelBounds,hudBlocks.concat(placed));
+      const r=Layout.anchor(x,y,o.markerW,o.markerH,labelBounds,hudBlocks);
       if(!r){o.marker.hidden=true;continue;}
-      placed.push(r);const cx=r.x+r.w/2,cy=r.y+r.h,dx=x-cx,dy=y-cy,length=Math.hypot(dx,dy);
-      o.marker.style.left=Math.round(cx)+'px';o.marker.style.top=Math.round(cy)+'px';
-      const leader=o.marker.querySelector('.marker-leader');leader.hidden=length<8;leader.style.width=length+'px';leader.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
-      o.marker.classList.toggle('target',highlight===o||o.kind==='destination'||o.kind==='station'||o.kind==='route');o.marker.classList.toggle('muted',distance>9);
+      o.marker.style.left=x+'px';o.marker.style.top=y+'px';
+      o.marker.querySelector('.marker-leader').hidden=true;
+      o.marker.classList.toggle('target',highlight===o||o.kind==='destination'||o.kind==='station'||o.kind==='route');
+      o.marker.classList.remove('muted');
     }
     const layoutSize=w+'x'+h;if($('#app').dataset.layoutSize!==layoutSize)$('#app').dataset.layoutSize=layoutSize;
   }
 
-  function updateWorld(dt){for(const b of bridgePieces)for(const p of b.pieces)if(p.visible&&p.position.y<.03)p.position.y=Math.min(.03,p.position.y+dt*2.7);
+  function updateWorld(dt){
+    if(delivery){const t=Math.min(1,(time-delivery.start)/.50),e=t*t*(3-2*t);delivery.model.position.set(delivery.x+(delivery.tx-delivery.x)*e,.8*(1-t)+(soft?0:Math.sin(t*Math.PI)*.6),delivery.z+(delivery.tz-delivery.z)*e);if(t>=1){scene.remove(delivery.model);disposeObject(delivery.model);delivery=null;}}
+    for(const b of bridgePieces)for(const p of b.pieces)if(p.visible&&p.position.y<.03)p.position.y=Math.min(.03,p.position.y+dt*2.7);
     if(!soft){for(const o of objects)if(o.kind==='crystal'&&o.shown){o.model.rotation.y=time*.5+o.event.id;o.model.position.y=Math.sin(time*2+o.event.id)*.10;}guideBot.position.y=Math.sin(time*1.8)*.05;particles[0].rotation.y=Math.sin(time*.08)*.025;waterfalls.forEach((m,i)=>m.material.opacity=.38+Math.sin(time*3+i)*.10);butterflies.forEach((b,i)=>{const [x,z]=b.userData.origin;b.position.set(x+Math.sin(time*.8+i)*.5,1.1+Math.sin(time*1.4+i)*.2,z+Math.cos(time*.7+i)*.4);b.userData.wings.forEach((w,k)=>w.rotation.z=Math.sin(time*13)*(k?1:-1)*.7);});}
     smoke.forEach((m,i)=>{const a=(time*.42+i/5)%1;m.visible=state.phase>=2&&!soft;m.position.set(train.position.x+2.05+a*.4,2.4+a*1.8,-26.3);m.scale.setScalar(.18+a*.35);m.material.opacity=(1-a)*.26;});
     if(departTime>=0){const t=time-departTime;if(LEVEL.landmark!=='station'){if(beacon){beacon.userData.core.material.emissiveIntensity=Math.min(2,t*.5);beacon.userData.core.rotation.y+=dt*.8;}returnToBeacon(dt);}else if(!soft){train.position.x=.4+Math.max(0,t-.6)**2*.75;trainWheels.forEach(w=>w.rotation.z+=dt*Math.max(0,t-.6)*1.7);}else train.position.x=7;}
@@ -302,7 +329,7 @@
     if(time>toastUntil&&$('#toast').classList.contains('show')){$('#toast').classList.remove('show');measureHUD();}updateMemory();updateMarkers();
   }
   let diagnosticStart=performance.now(),diagnosticFrames=0,diagnosticSent=false;
-  function tick(now){frameId=requestAnimationFrame(tick);const elapsed=Math.min(.18,(now-last)/1000);last=now;if(!paused){time+=elapsed;const steps=Math.max(1,Math.ceil(elapsed/.025));for(let n=0;n<steps;n++)updatePlayer(elapsed/steps);updateWorld(elapsed);}else if(!started)updateWorld(0);renderer.render(scene,camera);diagnosticFrames++;if(!diagnosticSent&&now-diagnosticStart>6000){console.info('Forest preview render diagnostic',JSON.stringify({fps:Math.round(diagnosticFrames*1000/(now-diagnosticStart)),draws:renderer.info.render.calls,triangles:renderer.info.render.triangles}));diagnosticSent=true;}}
+  function tick(now){frameId=requestAnimationFrame(tick);const elapsed=Math.min(.18,(now-last)/1000);last=now;if(frameBudget&&!qualityManual){const ratio=frameBudget.sample(now,started&&!paused&&!document.hidden);if(ratio!==null)renderer.setPixelRatio(ratio);}if(!paused){time+=elapsed;const steps=Math.max(1,Math.ceil(elapsed/.025));for(let n=0;n<steps;n++)updatePlayer(elapsed/steps);updateWorld(elapsed);}else if(!started)updateWorld(0);renderer.render(scene,camera);diagnosticFrames++;if(!diagnosticSent&&now-diagnosticStart>6000){console.info('Forest preview render diagnostic',JSON.stringify({fps:Math.round(diagnosticFrames*1000/(now-diagnosticStart)),draws:renderer.info.render.calls,triangles:renderer.info.render.triangles}));diagnosticSent=true;}}
   function openModal(sel){clearInput();modalFocus=document.activeElement;paused=true;document.querySelectorAll('.modal-layer').forEach(el=>{el.hidden=el!==$(sel);});$(sel).hidden=false;$('#markers').style.visibility='hidden';setTimeout(()=>$(sel).querySelector('button:not(:disabled)')?.focus(),30);if('speechSynthesis'in window)speechSynthesis.cancel();}
   function closeModal(sel){$(sel).hidden=true;paused=false;last=performance.now();$('#markers').style.visibility='';if(modalFocus&&modalFocus.isConnected)modalFocus.focus();}
   function openMenu(){if(!started)return;$('#chapter-stops').innerHTML=[C.plan.roles.section,LEVEL.middle==='escort'?'接回小旅人':LEVEL.middle==='sort'?'分類工作站':'順序機關',LEVEL.final==='spell'?'裝貨與拼字':LEVEL.final==='position'?'方位送貨':'最後補給'].map((name,i)=>'<li class="'+(state.phase>i?'done':'')+'"><span>'+String(i+1).padStart(2,'0')+'　'+name+'</span><b>'+(state.phase>i?'已完成':state.phase===i?'正在探索':'等待前一段完成')+'</b></li>').join('');$('#reset-confirm').hidden=true;openModal('#menu');}
@@ -314,15 +341,20 @@
   $('#pause').onclick=openMenu;$('#resume').onclick=resume;$('#checkpoint').onclick=()=>{placeAtCheckpoint();resume();showToast('回到休息點，已完成的任務都有保留。');};$('#hint').onclick=hint;$('#listen').onclick=()=>speak(state.spell?state.spell.word:C.mission(state).en);$('#collection').onclick=()=>showToast('森林水晶 '+state.crystals.length+' / 3。三座島各藏著一顆，可以自由尋找。',4);
   $('#sound').onclick=()=>{muted=!muted;$('#sound').textContent=muted?'開啟音效':'音效已開啟';$('#sound').setAttribute('aria-pressed',String(!muted));if(!muted)playSound('ok');};$('#motion').onclick=()=>{soft=!soft;document.body.classList.toggle('soft-motion',soft);$('#motion').setAttribute('aria-pressed',String(soft));$('#motion').textContent=soft?'柔和特效已開啟':'柔和特效';};$('#zoom').onclick=()=>{closeView=!closeView;$('#zoom').textContent='視野：'+(closeView?'近一點':'標準');size();};
   $('#restart').onclick=()=>{$('#reset-confirm').hidden=false;$('#confirm-reset').focus();};$('#cancel-reset').onclick=()=>{$('#reset-confirm').hidden=true;};$('#confirm-reset').onclick=()=>{const style=state.avatar;state=C.fresh();state.avatar=style;state.runId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);baseElapsed=0;time=0;followers.length=0;train.position.x=.4;departTime=-1;resultShown=false;path=[];pending=null;for(const o of objects)if(o.kind==='animal')o.model.position.set(o.x,0,o.z);syncWorld(true);placeAtCheckpoint();closeModal('#menu');showToast('新的旅程開始！先找到 blue plank。');};
-  $('#quality').onclick=()=>{lowQuality=!lowQuality;renderer.setPixelRatio(lowQuality?1:Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=!lowQuality;renderer.shadowMap.needsUpdate=true;scene.traverse(o=>{if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.needsUpdate=true;}});$('#quality').textContent='畫質：'+(lowQuality?'省電':'精緻');$('#quality').setAttribute('aria-pressed',String(lowQuality));size();};
+  $('#quality').onclick=()=>{qualityManual=true;lowQuality=!lowQuality;renderer.setPixelRatio(lowQuality?1:Math.min(devicePixelRatio||1,1.7));renderer.shadowMap.enabled=!lowQuality;renderer.shadowMap.needsUpdate=true;scene.traverse(o=>{if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.needsUpdate=true;}});$('#quality').textContent='畫質：'+(lowQuality?'省電':'精緻');$('#quality').setAttribute('aria-pressed',String(lowQuality));size();};
   $('#next-level').onclick=()=>navigate('next');$('#return-map').onclick=()=>navigate('map');$('#menu-map').onclick=()=>navigate('map');$('#welcome-map').onclick=()=>navigate('map');
   $('#explore').onclick=()=>{closeModal('#result');showToast('車站恢復運作了！沿路找找森林水晶。');};$('#result-menu').onclick=()=>{$('#result').hidden=true;openMenu();};$('#tutorial-go').onclick=()=>{closeModal('#tutorial');showToast('先找 blue plank；也可以點「找個線索」。',4);};
   document.querySelectorAll('[data-avatar]').forEach(b=>{b.onclick=()=>{state.avatar=b.dataset.avatar;setAvatar(state.avatar);save();syncAvatarChoices();};});function syncAvatarChoices(){document.querySelectorAll('[data-avatar]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avatar===state.avatar)));}
   $('#start').onclick=()=>{started=true;$('#welcome').hidden=true;for(const sel of ['.topbar','.mission','.bottom-ui','#landmark'])$(sel).hidden=false;paused=false;last=performance.now();size();placeAtCheckpoint();if(state.completed){if(boot.pendingComplete)send('finish',{state});showToast('本關已完成！前往下一關，或繼續收集額外水晶。',4);openResult();}else if(state.phase===0&&state.boards===0&&!state.carry&&LEVEL.id===0)openModal('#tutorial');else showToast('歡迎回來，從上次的任務繼續！',4);};
   // Keep keyboard focus inside an open dialog, including on small screens.
   document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const layer=[...document.querySelectorAll('.modal-layer')].find(el=>!el.hidden);if(!layer)return;const a=[...layer.querySelectorAll('button:not(:disabled)')].filter(el=>el.offsetParent!==null);if(!a.length)return;if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus();}else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus();}});
+  // Put all transient text and the hint action inside the task panel.
+  // The centre and movement controls remain free of floating messages.
+  const missionFooter=document.createElement('div');missionFooter.className='mission-footer';
+  $('.mission').appendChild(missionFooter);missionFooter.appendChild($('#level-status'));missionFooter.appendChild($('.context-info'));
+  $('.mission').appendChild($('#toast'));
   const hudObserver=window.ResizeObserver?new ResizeObserver(measureHUD):null;if(hudObserver)hudObserver.observe($('.mission'));
-  window.addEventListener('resize',()=>{cancelAnimationFrame(resizeTimer);resizeTimer=requestAnimationFrame(()=>{size();updateMarkers();});});window.addEventListener('pagehide',()=>{save();cancelAnimationFrame(frameId);clearTimeout(voiceTimer);cancelAnimationFrame(resizeTimer);if(hudObserver)hudObserver.disconnect();if('speechSynthesis'in window)speechSynthesis.cancel();renderer.dispose();});
+  window.addEventListener('resize',()=>{cancelAnimationFrame(resizeTimer);resizeTimer=requestAnimationFrame(()=>{size();updateMarkers();});});window.addEventListener('pagehide',()=>{save();cancelAnimationFrame(frameId);clearTimeout(voiceTimer);cancelAnimationFrame(resizeTimer);if(hudObserver)hudObserver.disconnect();if(pathRibbon.mat){if(pathRibbon.mat.map)pathRibbon.mat.map.dispose();pathRibbon.mat.dispose();}if('speechSynthesis'in window)speechSynthesis.cancel();renderer.dispose();});
   configureChapter();
   document.body.classList.toggle('soft-motion',soft);$('#motion').setAttribute('aria-pressed',String(soft));
   try{buildWorld();size();syncAvatarChoices();$('#start').disabled=false;$('#start').textContent=state.completed?'查看本關成果':state.boards||state.carry?'繼續這一關':'進入第 '+(LEVEL.id+1)+' 關';tick(performance.now());}catch(e){console.error(e);$('#start').textContent='場景準備未完成';$('#load-error').hidden=false;$('#load-error').textContent='請重新開啟；若仍失敗，請記下裝置與瀏覽器，交給我們修正。';}

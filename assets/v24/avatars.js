@@ -28,7 +28,8 @@ function wiAvatarModel(id,col,name){
  function mat(c,metal){var m=new T.MeshStandardMaterial({color:c,roughness:metal?.40:.66,metalness:metal?.35:0});m.color.convertSRGBToLinear();m.userData.wiLinear=true;return m}
  var skin=mat(0xffd9bd),hair=mat(p.hair),coat=mat(p.coat),scarf=mat(p.scarf),navy=mat(0x283953),ivory=mat(0xfff4db),gold=mat(0xd9b56b,true),steel=mat(0xb2bdcf,true),ink=mat(0x202938),iris=mat(p.eye),glass=mat(0x55b4df,true),pink=mat(0xeaa08e);
  function mesh(geo,m,x,y,z,par){var q=new T.Mesh(geo,m);q.position.set(x,y,z);(par||g).add(q);q.castShadow=true;q.receiveShadow=true;return q}
- function orb(r,m,x,y,z,sx,sy,sz,par){var q=mesh(new T.SphereGeometry(1,24,18),m,x,y,z,par);q.scale.set(r*(sx||1),r*(sy||1),r*(sz||1));return q}
+ var avatarSphere=new T.SphereGeometry(1,20,14);
+ function orb(r,m,x,y,z,sx,sy,sz,par){var q=mesh(avatarSphere,m,x,y,z,par);q.scale.set(r*(sx||1),r*(sy||1),r*(sz||1));return q}
  function ring(r,t,m,x,y,z,par){return mesh(new T.TorusGeometry(r,t,7,28),m,x,y,z,par)}
  function star(r,m,x,y,z,par){var s=new T.Shape();for(var i=0;i<10;i++){var a=Math.PI/2+i*Math.PI/5,k=i%2?r*.46:r;if(i===0)s.moveTo(Math.cos(a)*k,Math.sin(a)*k);else s.lineTo(Math.cos(a)*k,Math.sin(a)*k)}s.closePath();return mesh(new T.ExtrudeGeometry(s,{depth:.022,bevelEnabled:false}),m,x,y,z,par)}
  orb(.37,skin,0,0,0,1,1,.94,head);[-1,1].forEach(function(s){orb(.075,skin,s*.355,-.01,-.01,.65,1,.75,head);orb(.039,pink,s*.135,-.08,.313,1,.45,.22,head);orb(.071,ivory,s*.122,.045,.321,1,1.23,.45,head);orb(.044,iris,s*.122,.04,.350,1,1.20,.4,head);orb(.025,ink,s*.121,.041,.365,1,1.23,.4,head);orb(.016,ivory,s*.122-.014,.064,.378,1,1,.3,head);orb(.075,hair,s*.13,.153,.307,1,.15,.23,head)});orb(.030,skin,0,-.032,.354,1,.8,.75,head);orb(.060,ink,0,-.142,.315,1,.40,.22,head);orb(.045,ivory,0,-.128,.328,1,.16,.18,head);
@@ -38,7 +39,7 @@ function wiAvatarModel(id,col,name){
  orb(.26,coat,0,.73,0,1,1.08,.78);orb(.23,navy,0,.44,0,1.05,.42,.83);var collar=ring(.17,.065,scarf,0,.98,0);collar.rotation.x=Math.PI/2;var belt=ring(.21,.027,gold,0,.53,0);belt.rotation.x=Math.PI/2;orb(.085,gold,0,.78,.22,.8,.8,.3);star(.06,glass,0,.78,.244);
  var cape=mesh(new T.PlaneGeometry(.57,.55,3,3),scarf,0,.74,-.25);cape.material.side=T.DoubleSide;cape.rotation.x=.18;
  function limb(x,y,len,r,m,leg){var pivot=new T.Group();pivot.position.set(x,y,0);g.add(pivot);mesh(new T.CylinderGeometry(r,r*.87,len,12),m,0,-len/2,0,pivot);orb(r,m,0,-len,0,1,1,1,pivot);if(leg){orb(r*1.35,navy,0,-len-.005,.045,1.1,.65,1.45,pivot);orb(r*.70,gold,0,-len+.045,.12,1,.2,.3,pivot)}else{orb(r*1.1,ivory,0,-len+.055,0,1,.45,1,pivot);orb(r*1.1,skin,0,-len,0,1,1,1,pivot)}return pivot}
- var model={g:g,la:limb(-.30,.94,.34,.087,coat,false),ra:limb(.30,.94,.34,.087,coat,false),ll:limb(-.12,.43,.32,.095,navy,true),rl:limb(.12,.43,.32,.095,navy,true),ph:0,skinId:id,skinLabel:p.label,cape:cape};
+ var model={g:g,la:limb(-.30,.94,.34,.087,coat,false),ra:limb(.30,.94,.34,.087,coat,false),ll:limb(-.12,.43,.32,.095,navy,true),rl:limb(.12,.43,.32,.095,navy,true),head:head,ph:0,skinId:id,skinLabel:p.label,cape:cape};
  var gear=p.gear;
  if(gear==='goggles'){mesh(new T.CylinderGeometry(.375,.375,.055,24),navy,0,.265,-.01,head);[-.14,.14].forEach(function(x){ring(.101,.020,gold,x,.29,.278,head);orb(.085,glass,x,.29,.282,1,.78,.22,head)});}
  if(gear==='headphones'||gear==='visor'||gear==='space'){var band=mesh(new T.TorusGeometry(.395,.035,6,26,Math.PI),gear==='space'?ivory:steel,0,.035,-.04,head);[-1,1].forEach(function(s){orb(.13,gear==='space'?ivory:steel,s*.37,0,-.01,.48,1,1,head);orb(.095,glass,s*.418,0,-.01,.20,.85,.9,head)})}

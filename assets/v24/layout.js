@@ -16,5 +16,12 @@
   }
   return best;
  }
- const api={place,overlaps};if(typeof module==='object'&&module.exports)module.exports=api;else root.WordIsland24Layout=api;
+ // An object label keeps its exact world projection. Occluded labels are hidden,
+ // never pushed to another object's position or to a screen edge.
+ function anchor(x,y,w,h,bounds,blocks){
+  const r={x:x-w/2,y:y-h,w,h};
+  if(w<=0||h<=0||r.x<bounds.x||r.y<bounds.y||r.x+w>bounds.x+bounds.w||r.y+h>bounds.y+bounds.h)return null;
+  return blocks.some(b=>overlaps(r,b,2))?null:r;
+ }
+ const api={place,anchor,overlaps};if(typeof module==='object'&&module.exports)module.exports=api;else root.WordIsland24Layout=api;
 })(typeof window==='object'?window:globalThis);

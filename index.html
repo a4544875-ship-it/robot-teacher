@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 // 可安裝的網頁 App：註冊離線快取。只在 https 網站上啟用，直接開檔案時不會動作。
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadController&&!sessionStorage.getItem('rt-sw-reloaded-126')){sessionStorage.setItem('rt-sw-reloaded-126','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=126',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadController&&!sessionStorage.getItem('rt-sw-reloaded-134')){sessionStorage.setItem('rt-sw-reloaded-134','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=134',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -90,7 +90,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <script src="assets/v15/social.js?v=27.4.0"></script>
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
-<script src="assets/v15/adv.js?v=39.0.0"></script>
+<script src="assets/v41/frame-budget.js?v=41.0.0"></script>
+<script src="assets/v15/adv.js?v=41.2.0"></script>
 <script src="assets/v15/town.js?v=40.0.0"></script>
 <script src="assets/v16/expert-sci.js?v=16.3.0"></script>
 <script src="assets/v16/expert-soc.js?v=16.3.0"></script>
@@ -1525,7 +1526,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <style>/* v125: cover fade must reach card bottom (no blue bar), inline so stale CSS cache cannot undo it */#gBody .v3-cover::before,#gBody .v4-cover::before,#gBody .v4-menu-cover::before{max-height:none!important}</style>
 <style>.dyq[role=button]:active{transform:scale(.99)}.rt-currency{font-size:12px;line-height:1.6;color:#5b6b82;margin:8px 2px 0}.rt-rank-fold{margin:8px 0;border:1px solid #d8e4f1;border-radius:14px;background:#ffffffd9;padding:4px 12px}.rt-rank-fold summary{cursor:pointer;font-weight:800;padding:10px 2px;min-height:44px;display:flex;align-items:center}.rt-nextstep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:12px;border:1px solid #d7bf84;border-radius:16px;background:linear-gradient(120deg,#fffaf0,#edf6ff)}.rt-nextstep button{min-height:46px;border:1px solid #c7a45e;border-radius:12px;padding:8px 14px;background:#fff;font-weight:800;cursor:pointer}/* v130 全部優化 *//* v129 其他優化：彩帶不擋字、橫幅圖示不遮字、頂部列手機更精簡、地圖標籤不截斷 */#fx{z-index:40!important}.cf{width:8px;height:11px;opacity:.9}.hero .big{flex:none}.hero>span:last-child{min-width:0}.hero b{white-space:normal}.sp .sl{font-style:normal;font-size:11px;font-weight:900;opacity:.85;margin-right:2px}.gbar{position:relative;z-index:5}@media(max-width:640px){.top{gap:6px;padding:4px 8px 2px}.mascot{width:40px;height:40px}.speech{font-size:13.5px;line-height:1.35;padding:6px 10px}.hero{padding:10px 12px}.hero .big{font-size:34px}.hero .big .ic{width:46px;height:46px}}</style>
 <link rel="stylesheet" href="assets/word-island-v4.css?v=4.1.0">
-<link rel="stylesheet" href="assets/v15/adv-premium.css?v=1.1.0"><link rel="stylesheet" href="assets/v38/lion-polish.css?v=38.0.0">
+<link rel="stylesheet" href="assets/v15/adv-premium.css?v=1.1.0"><link rel="stylesheet" href="assets/v38/lion-polish.css?v=38.0.0"><link rel="stylesheet" href="assets/v41/play.css?v=41.2.0">
 <script src="assets/polish/experience.js?v=1.2.0"></script>
 
 
@@ -3195,7 +3196,7 @@ var Learn=(function(){
       u1=MA_G.indexOf(g1)>=0?'math':SC_G.indexOf(g1)>=0?'sci':SO_G.indexOf(g1)>=0?'soc':'en',subs=soc?['en','math','sci','soc']:['en','math','sci'],s2=subs[(h>>>3)%subs.length];
     if(s2===u1)s2=subs[((h>>>3)+1)%subs.length];
     var oth=all.filter(function(g){return g!==g1&&(u1==='en'?EN_G:u1==='math'?MA_G:u1==='sci'?SC_G:SO_G).indexOf(g)<0}),g3=oth[(h>>>5)%oth.length],q3=(h>>>7)%4;
-    function pl(g){return {t:'play',g:g,n:1,txt:SO_N[g]?'玩一局 '+SO_N[g]:'玩一局 '+gname(g)}}
+    function pl(g){if(g==='meteor')g='shoot';return {t:'play',g:g,n:1,txt:SO_N[g]?'玩一局 '+SO_N[g]:'玩一局 '+gname(g)}}
     var okT={en:'答對 10 題英文',math:'答對 10 題數學',sci:'在自然探險島做對 10 次',soc:'在社會遊戲樂園答對 10 題'};
     return [pl(g1),{t:'ok',s:s2,n:10,txt:okT[s2]},q3===0?{t:'vs',n:1,txt:'跟人連線或跟小機對決一場'}:q3===1&&u1!=='sci'?{t:'star',n:2,txt:'在自然探險島拿到 2 顆星'}:q3===2?{t:'town',n:1,txt:'到家鄉小鎮蓋或升級一棟建築'}:pl(g3)]}
   function questsV1(id,d){var h=hash(id+d),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}),all=EN_G1.concat(MA_G,SC_G),g1=all[h%all.length],u1=MA_G.indexOf(g1)>=0?'math':SC_G.indexOf(g1)>=0?'sci':'en',s2=['en','math','sci'][(h>>3)%3],
@@ -5626,9 +5627,11 @@ function wi24Map(g){
  stop();shell(g.zh);$('#gTitle').textContent='單字闖關島・魔法冒險';
  var Core=window.WordIsland24Core;if(!Core){gBody.innerHTML='<p class="empty">冒險地圖還在準備，請重新整理後再試。</p>';return}
  var native=ob(who),open=Math.max(0,Math.min(20,+native.stage||0)),records=wi24Data().levels||{},finished=Core.LEVELS.filter(function(l){return records[l.id]&&records[l.id].completed}).length;
+ /* 只標一關「繼續上次」：取最近更新、未完成的那關；舊存檔已解鎖的不鎖回去。 */
+ var resumeId=-1,resumeAt=-1;Core.LEVELS.forEach(function(l){var r=records[l.id];if(r&&r.state&&!r.completed&&!r.state.completed&&l.id<=open){var at=+r.updated||0;if(at>=resumeAt){resumeAt=at;resumeId=l.id}}});
  var h='<section class="wi24-map"><header class="wi24-map-head"><span>WORD ISLAND · THE FOUR WORLDS</span><h2>每一座島，都等著你點亮</h2><p>修復機關、完成委託，走進下一段冒險。</p><div><b>主線完成 '+finished+' / 20</b><button id="wi24Race" type="button">⚔ 雙人經典競速</button></div></header>';
- Core.WORLDS.forEach(function(world,worldIndex){h+='<section class="wi24-world"><div class="wi24-world-art" style="background-image:linear-gradient(transparent,#153b4bcc),url(assets/v24/assets/'+world.cover+')"><span>WORLD '+(worldIndex+1)+'</span><h3>'+esc(world.name)+'</h3><p>'+esc(world.goal)+'</p></div><div class="wi24-levels">';Core.LEVELS.filter(function(l){return l.world===worldIndex}).forEach(function(l){var record=records[l.id]||{},done=!!record.completed,unlocked=l.id<=open,stars=done?+record.stars||1:0,oldStars=+(native.stars||{})[l.id]||0;h+='<button class="wi24-node'+(done?' complete':'')+(l.boss?' trial':'')+'" data-wi24-level="'+l.id+'"'+(unlocked?'':' disabled')+'><span class="wi24-number">'+(unlocked?String(l.id+1).padStart(2,'0'):'🔒')+'</span><span><b>'+esc(l.name)+'</b><small>'+(done?'新冒險已完成 · '+'★'.repeat(stars):!unlocked?'完成前一關後開放':record.state&&!record.state.completed?'繼續上次的任務':l.id<open?'已解鎖 · 探索新的任務':l.boss?'綜合守護試煉':'準備出發')+(oldStars&&!done?' · 舊版 '+oldStars+'★ 已保留':'')+'</small></span><i>'+(unlocked?'›':'')+'</i></button>';});h+='</div></section>';});
- h+='<p class="wi24-map-note">英文任務先行，中文提示隨時可看。水晶是額外收藏；完成主線就能開啟下一關。</p></section>';gBody.innerHTML=h;
+ Core.WORLDS.forEach(function(world,worldIndex){h+='<section class="wi24-world"><div class="wi24-world-art" style="background-image:linear-gradient(transparent,#153b4bcc),url(assets/v24/assets/'+world.cover+')"><span>WORLD '+(worldIndex+1)+'</span><h3>'+esc(world.name)+'</h3><p>'+esc(world.goal)+'</p></div><div class="wi24-levels">';Core.LEVELS.filter(function(l){return l.world===worldIndex}).forEach(function(l){var record=records[l.id]||{},done=!!record.completed,unlocked=l.id<=open,stars=done?+record.stars||1:0,oldStars=+(native.stars||{})[l.id]||0;h+='<button class="wi24-node'+(done?' complete':'')+(l.boss?' trial':'')+'" data-wi24-level="'+l.id+'"'+(unlocked?'':' disabled')+'><span class="wi24-number">'+(unlocked?String(l.id+1).padStart(2,'0'):'🔒')+'</span><span><b>'+esc(l.name)+'</b><small>'+(done?'新冒險已完成 · '+'★'.repeat(stars):!unlocked?'完成前一關後開放':l.id===resumeId?'繼續上次的任務':record.state&&!record.state.completed?'進行中 · 可繼續挑戰':l.id<open?'已解鎖 · 探索新的任務':l.boss?'綜合守護試煉':'準備出發')+(oldStars&&!done?' · 舊版 '+oldStars+'★ 已保留':'')+'</small></span><i>'+(unlocked?'›':'')+'</i></button>';});h+='</div></section>';});
+ h+='<p class="wi24-map-note">英文任務先行，中文提示隨時可看。水晶是額外收藏；'+(open>=19&&finished<20?'已解鎖的關卡都可以自由挑戰，完成主線會記錄星星與進度。':'完成主線就能開啟下一關。')+'</p></section>';gBody.innerHTML=h;
  gBody.querySelectorAll('[data-wi24-level]').forEach(function(button){button.addEventListener('click',function(){wi24Start(g,+button.dataset.wi24Level)})});
  $('#wi24Race').addEventListener('click',function(){olobby(g)});say('選一座島，完成一段冒險！','happy');
 }
@@ -5640,7 +5643,7 @@ function wi24Start(g,index){
  if(resume)roundPts=+record.runPoints||0;
  var engine=Core.make(index,context),initial=resume?engine.validate(record.state):engine.fresh(),runId=initial.runId,finished=false,claimMap=resume?JSON.parse(JSON.stringify(record.claims||{})):{};
  var frame=document.createElement('iframe'),session=wi24Token(),owner=who;
- frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=24.0.5&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
+ frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=41.1.0&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
  function validOwner(){return WI24.frame===frame&&frame.isConnected&&who===owner&&curGame==='obby'}
  function post(type,data){if(validOwner())frame.contentWindow.postMessage(Object.assign({channel:'word-island-24',session:session,type:type},data||{}),location.origin)}
  function persist(state){if(!isKid())return;Store.mut(owner,function(k){var o=k.obby||(k.obby={});if(!o.v24||typeof o.v24!=='object')o.v24={version:24,levels:{}};if(!o.v24.levels)o.v24.levels={};var old=o.v24.levels[index]||{};var savedContext={seed:context.seed,runId:state.runId,pool:context.pool,basics:context.basics,avatar:context.avatar};o.v24.levels[index]=Object.assign({},old,{context:savedContext,state:state,claims:claimMap,runPoints:roundPts,updated:Date.now()});});}
