@@ -15,17 +15,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;var m
 var hb=Date.now();setInterval(function(){var n=Date.now(),gap=n-hb-1000;hb=n;if(gap>2500&&document.visibilityState==='visible')add({k:'stall',m:'畫面卡住約 '+(gap/1000).toFixed(1)+' 秒',s:''})},1000);
 document.addEventListener('visibilitychange',function(){hb=Date.now()});
 window.__rtErrs={all:function(){return buf.slice()},clear:function(){buf=[];last={};save()}};})();</script>
-<script>/* 語音修正：手機瀏覽器第一次發音要「手指點過」才會解鎖；cancel 後立刻 speak 會被吃掉；自動挑英文/中文聲音 */
-(function(){var ss=window.speechSynthesis;if(!ss||ss.__rtFix)return;ss.__rtFix=1;var orig=ss.speak.bind(ss),oc=ss.cancel.bind(ss),voices=[],cancelAt=0,unlocked=false;
-function load(){try{voices=ss.getVoices()||[]}catch(e){}}load();try{ss.addEventListener('voiceschanged',load)}catch(e){try{ss.onvoiceschanged=load}catch(_){}}
-function pick(lang){if(!voices.length)load();var l=String(lang||'').toLowerCase(),p=l.split('-')[0],norm=function(x){return String(x.lang||'').toLowerCase().replace('_','-')};
-  return voices.filter(function(x){return norm(x)===l&&x.localService})[0]||voices.filter(function(x){return norm(x)===l})[0]||voices.filter(function(x){return norm(x).indexOf(p)===0})[0]||null}
-ss.cancel=function(){cancelAt=Date.now();try{oc()}catch(e){}};
-ss.speak=function(u){try{if(u&&!u.voice&&u.lang){var v=pick(u.lang);if(v)u.voice=v}}catch(e){}
-  var go=function(){try{if(ss.paused)ss.resume()}catch(e){}try{orig(u)}catch(e){}};if(Date.now()-cancelAt<90)setTimeout(go,120);else go()};
-function unlock(){if(unlocked)return;unlocked=true;try{var u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';orig(u)}catch(e){}}
-['pointerdown','touchend','keydown','click'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)try{ss.resume()}catch(e){}});})();</script>
+<script src="assets/rt-audio-fix.js?v=2.0.0"></script>
 <link rel="stylesheet" href="assets/expansion-v4.css?v=4.1.0">
 
 
@@ -5811,7 +5801,7 @@ function wi24Start(g,index){
  if(resume)roundPts=+record.runPoints||0;
  var engine=Core.make(index,context),initial=resume?engine.validate(record.state):engine.fresh(),runId=initial.runId,finished=false,claimMap=resume?JSON.parse(JSON.stringify(record.claims||{})):{};
  var frame=document.createElement('iframe'),session=wi24Token(),owner=who;
- frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=47.2.0&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
+ frame.className='wi24-frame';frame.title='單字闖關島：'+Core.LEVELS[index].name;frame.allow='autoplay';frame.src='assets/v24/index.html?v=47.2.1&stage='+index+'&embedded='+encodeURIComponent(session);WI24.frame=frame;WI24.session=session;
  function validOwner(){return WI24.frame===frame&&frame.isConnected&&who===owner&&curGame==='obby'}
  function post(type,data){if(validOwner())frame.contentWindow.postMessage(Object.assign({channel:'word-island-24',session:session,type:type},data||{}),location.origin)}
  function persist(state){if(!isKid())return;Store.mut(owner,function(k){var o=k.obby||(k.obby={});if(!o.v24||typeof o.v24!=='object')o.v24={version:24,levels:{}};if(!o.v24.levels)o.v24.levels={};var old=o.v24.levels[index]||{};var savedContext={seed:context.seed,runId:state.runId,pool:context.pool,basics:context.basics,avatar:context.avatar};o.v24.levels[index]=Object.assign({},old,{context:savedContext,state:state,claims:claimMap,runPoints:roundPts,updated:Date.now()});});}
