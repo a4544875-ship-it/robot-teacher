@@ -105,6 +105,31 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <link rel="stylesheet" href="assets/v25/carnival.css?v=25.0.0">
 <link rel="stylesheet" href="assets/v26/science.css?v=26.0.0">
 <link rel="stylesheet" href="assets/v36/circuit.css?v=36.0.0">
+<style id="rtMobileFix">/* v147 手機版修正：上方分數列不被 Dave 按鈕擋住、推薦按鈕不亂換行 */
+.rt-next .rt-lab{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:0 1 auto;text-align:left;line-height:1.15}
+.rt-next .rt-lab small{font-size:12px;font-weight:800;opacity:.8;letter-spacing:.02em}
+.rt-next .rt-lab b{font-size:16px;font-weight:900;letter-spacing:.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+/* 各科樂園標題：圖示格固定寬度，自然樂園的圖示才不會蓋到標題字 */
+#heroBox #heroIco{flex:none;min-width:84px}
+body #gHome.polish-map-home>#heroBox.hero{padding-left:96px!important}
+@media (max-width:560px){
+  header.top .hud{flex-wrap:nowrap!important;gap:6px!important;min-width:0}
+  header.top .hud{justify-content:space-between!important;width:100%}
+  header.top #starPill{flex:1 1 auto!important;min-width:0!important;max-width:none!important;padding:3px 6px!important;gap:2px!important;overflow:hidden}
+  header.top #starNum{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;min-width:0;overflow-x:auto;scrollbar-width:none}
+  header.top #starNum::-webkit-scrollbar{display:none}
+  header.top #starNum .sp{gap:2px!important;flex:none;font-size:14px!important}
+  header.top #starNum .sp .gi{display:none!important}
+  header.top .hrow{flex:none}
+  header.top .who-btn{font-size:0!important;gap:0!important;padding:0 5px!important}
+  header.top .who-btn .kav{font-size:13px}
+  .rt-next button{font-size:15px;gap:5px;padding:7px 6px}
+  .rt-next .rt-plus{font-size:13px;padding:2px 6px}
+  .rt-next .rt-lab b{font-size:15px}
+}
+@media (max-width:420px){.rt-next button{position:relative}.rt-next .rt-plus{position:absolute;top:-9px;right:-3px;font-size:12px;padding:1px 7px;z-index:1}.rt-next .rt-lab b{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis;max-width:100%}}
+@media (max-width:380px){header.top #starNum .sp{font-size:13px!important;letter-spacing:-.02em}header.top #starNum{gap:4px!important}.rt-next .rt-lab b{font-size:14px}}
+</style>
 </head>
 <body>
 <title>機器人老師</title>
@@ -1599,7 +1624,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
       <button class="round photo" id="photoBtn" aria-label="上傳題目照片" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <input type="file" id="photo" hidden>
       <button class="round mic" id="micBtn" aria-label="用說的" hidden>🎤</button>
-      <textarea id="msg" rows="1" placeholder="輸入問題，例如 23 × 4、apple 是什麼意思" aria-label="輸入問題"></textarea>
+      <textarea id="msg" rows="1" placeholder="輸入問題，例如 23 × 4" aria-label="輸入問題"></textarea>
       <button class="round go" id="goBtn" aria-label="送出"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 20.5l17-8.5-17-8.5v6.5l11 2-11 2z"/></svg></button>
     </div>
     <div class="note">💡 小機老師（離線版）只用 App 裡的題庫回答，不用網路；找不到的問題要問爸爸媽媽或老師喔！</div>
@@ -5800,7 +5825,7 @@ function needExpert(kind,cb){if(window.EXPERT&&EXPERT[kind])return cb();if(EXL[k
   enXRun=function(si){needExpert('en',function(){en0(si)})};})();
 /* ========== 魔法城堡保衛戰（v43）：塔防。答對題目換魔法石、蓋魔法塔擋搗蛋怪。程式在 assets/v43/td.js，第一次玩才載入 ========== */
 (function(){
-  var TDV='1.4.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然'],['td_so','soc','社會']],ld=0,wait=[];
+  var TDV='1.5.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然'],['td_so','soc','社會']],ld=0,wait=[];
   PIC.td='assets/v43/cover-td.webp';MATH_IDS.td_m=1;SCI_IDS.td_s=1;
   TDG.forEach(function(x){GAMES.push({id:x[0],sub:x[1]==='en'?undefined:x[1],hide:x[1]==='soc'?1:undefined,cls:'gtd feat',img:'td',tag:'NEW',zh:'魔法城堡保衛戰',en:'Castle Defense',
     d:'答對'+x[2]+'題目換魔法石，蓋魔法塔擋住搗蛋怪，保護城堡！'});GAME_FN[x[0]]=function(g){tdOpen(g,x[1])}});
@@ -6563,7 +6588,7 @@ if(window.PolishUI){
     var rec={};try{var rw=Store.kid(who).rw;if(rw&&rw.d===today()&&rw.rec)rec=rw.rec}catch(e){}
     var box=document.createElement('div');box.className='rt-next';
     box.innerHTML='<div class="rt-row">'+
-      '<button type="button" class="rt-main'+(rec.main?' rt-done':'')+'" id="rtMain" aria-label="推薦：'+esc(main?main.zh:'')+(rec.main?'，今天 +100 已拿到':'，完成 +100 分')+'">⭐ 推薦 '+(main?esc(main.zh):'')+'<span class="rt-plus">'+(rec.main?'✓ +100':'+100')+'</span></button>'+
+      '<button type="button" class="rt-main'+(rec.main?' rt-done':'')+'" id="rtMain" aria-label="推薦：'+esc(main?main.zh:'')+(rec.main?'，今天 +100 已拿到':'，完成 +100 分')+'">⭐ <span class="rt-lab"><small>今日推薦</small><b>'+(main?esc(main.zh):'')+'</b></span><span class="rt-plus">'+(rec.main?'✓ +100':'+100')+'</span></button>'+
       (rev&&rev.g?'<button type="button" class="rt-review'+(rec.review?' rt-done':'')+'" id="rtReview" aria-label="錯題複習'+(rec.review?'，今天 +100 已拿到':'，完成 +100 分')+'">🩹 錯題<span class="rt-plus">'+(rec.review?'✓ +100':'+100')+'</span></button>'
           :'<button type="button" class="rt-review rt-done" disabled>🩹 錯題<span class="rt-plus">✓</span></button>')+
       '</div>';
