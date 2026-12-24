@@ -22,8 +22,11 @@ for (const r of new Set(refs)) {
   if (!list.includes(r)) problems.push('首頁會載入、但沒放進離線快取：' + r);
 }
 const cacheN = (sw.CACHE.match(/v(\d+)$/) || [])[1];
-const regN = (html.match(/sw\.js\?v=(\d+)/) || [])[1];
-if (cacheN && regN && cacheN !== regN) problems.push(`版號不一致：sw.js 是 ${sw.CACHE}，index.html 註冊的是 sw.js?v=${regN}`);
+/* 註冊網址固定用 sw.js（不帶版號，否則每次更新會裝兩次、頁面重新整理兩次）；
+   index.html 的 rt-sw-reloaded-N（新版就緒時重新整理一次的記號）要跟 CACHE 版號一樣 */
+if (/sw\.js\?v=/.test(html)) problems.push('index.html 註冊 service worker 請用固定的 sw.js，不要加 ?v=');
+const relN = (html.match(/rt-sw-reloaded-(\d+)/) || [])[1];
+if (cacheN && relN && cacheN !== relN) problems.push(`版號不一致：sw.js 是 ${sw.CACHE}，index.html 的 rt-sw-reloaded 是 ${relN}`);
 const dup = list.filter((u, i) => list.indexOf(u) !== i);
 if (dup.length) problems.push('清單裡有重複：' + [...new Set(dup)].join(', '));
 

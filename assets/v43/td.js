@@ -134,8 +134,9 @@ function build(root,api){
   newQ();hudUp();prepUI();fit();s.onRs=function(){fit();closeMenu()};window.addEventListener('resize',s.onRs);
   s.onDoc=function(e){if(S&&S.menu&&!S.menu.el.contains(e.target)&&e.target!==S.cv)closeMenu()};document.addEventListener('pointerdown',s.onDoc,true);
   api.say('答對題目拿魔法石，蓋魔法塔保護城堡！','happy');
-  if(window.TDA){TDA.start(function(){return api.muted?api.muted():false});mus(true)}
-  stage.addEventListener('pointerdown',function(){if(window.TDA)TDA.resume()});
+  if(window.TDA){TDA.start(function(){return api.muted?api.muted():false},api.audio);mus(true)}
+  /* 點畫面任何地方（題目、按鈕、戰場）都順便喚醒聲音，iPhone 需要手指點了才能出聲 */
+  wrap.addEventListener('pointerdown',function(){if(window.TDA)TDA.resume()},true);
   s.last=performance.now();s.raf=requestAnimationFrame(loop);
 }
 

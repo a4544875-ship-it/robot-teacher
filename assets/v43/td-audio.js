@@ -146,8 +146,13 @@ var _=0,PATS=[
   pat('Dm','G',[26,_,29,_,33,_,_,_,31,_,29,_,28,_,26,_],[26,_,_,_,23,_,_,_,26,_,_,_,31,_,_,_],1)];
 var SEQ=[0,1,2,3,4,5,6,3];
 
-var MV=.85,X=null,master=null,mus=null,musG=null,buf={},song=null,mutedFn=function(){return false},want=false,bossOn=false,last={},rendering=false;
-function ctx(){if(X)return X;try{X=new (window.AudioContext||window.webkitAudioContext)();master=X.createGain();master.gain.value=2.2;master.connect(X.destination);musG=X.createGain();musG.gain.value=MV;musG.connect(X.destination)}catch(e){X=null}return X}
+var MV=.85,getX=null,X=null,master=null,mus=null,musG=null,buf={},song=null,mutedFn=function(){return false},want=false,bossOn=false,last={},rendering=false;
+/* 盡量跟 app 共用同一個 AudioContext：iPhone 上兩個 AudioContext 會互搶，開戰時 app 播按鍵音就把城堡音樂停掉 */
+function ctx(){var c=null;try{c=getX&&getX()}catch(e){}
+  if(c&&c!==X){if(mus){try{mus.stop()}catch(e){}mus=null}X=c;master=null;buf={};song=song&&song.length?song:null}
+  if(!X)try{X=new (window.AudioContext||window.webkitAudioContext)()}catch(e){X=null}
+  if(X&&!master){master=X.createGain();master.gain.value=2.2;master.connect(X.destination);musG=X.createGain();musG.gain.value=MV;musG.connect(X.destination)}
+  return X}
 function toBuf(chs){var b=X.createBuffer(chs.length,chs[0].length||1,zzfxR);chs.forEach(function(d,i){b.getChannelData(i).set(d)});return b}
 function play(n,vol){if(mutedFn()||!ctx())return;var now=X.currentTime;if(last[n]&&now-last[n]<.07)return;last[n]=now;
   var p=FX[n];if(!p)return;if(!buf[n])buf[n]=toBuf([zzfxG.apply(null,p)]);var s=X.createBufferSource(),g=X.createGain();g.gain.value=vol==null?1:vol;s.buffer=buf[n];s.connect(g);g.connect(master);s.start()}
@@ -168,8 +173,8 @@ function sync(){if(!X)return;var on=want&&!mutedFn()&&song;
   else if(!on&&mus){try{mus.stop()}catch(e){}mus.disconnect();mus=null}
   if(mus)mus.playbackRate.value=bossOn?1.12:1}
 window.TDA={
-  start:function(fn){if(fn)mutedFn=fn;if(ctx()&&X.state==='suspended')X.resume();render()},
-  resume:function(){if(X&&X.state==='suspended')X.resume()},
+  start:function(fn,gx){if(fn)mutedFn=fn;if(gx)getX=gx;if(ctx()&&X.state!=='running')try{X.resume()}catch(e){}render()},
+  resume:function(){if(ctx()&&X.state!=='running')try{X.resume()}catch(e){}sync()},
   play:play,jingle:jingle,
   music:function(on){want=!!on;if(on)render();sync()},
   boss:function(on){bossOn=!!on;sync()},

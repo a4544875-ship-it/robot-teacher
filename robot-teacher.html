@@ -5731,7 +5731,7 @@ if(window.English25){
 GAME_FN.obby=function(g){OB.map(g)};STN.forEach(function(s){GAME_FN[s.id]=function(g){stMenu(g)}});['kart','shoot','meteor','tug','tower','boss','diner','mbingo','msnake','mbond','mcmp','scisprint','scisort','sciorder','scimatch'].forEach(function(id){GAME_FN[id]=function(g){OB.menu(g)}});
 /* ========== 魔法城堡保衛戰（v43）：塔防。答對題目換魔法石、蓋魔法塔擋搗蛋怪。程式在 assets/v43/td.js，第一次玩才載入 ========== */
 (function(){
-  var TDV='1.1.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然']],ld=0,wait=[];
+  var TDV='1.2.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然']],ld=0,wait=[];
   PIC.td='assets/v43/cover-td.webp';MATH_IDS.td_m=1;SCI_IDS.td_s=1;
   TDG.forEach(function(x){GAMES.push({id:x[0],sub:x[1]==='en'?undefined:x[1],cls:'gtd feat',img:'td',tag:'NEW',zh:'魔法城堡保衛戰',en:'Castle Defense',
     d:'答對'+x[2]+'題目換魔法石，蓋魔法塔擋住搗蛋怪，保護城堡！'});GAME_FN[x[0]]=function(g){tdOpen(g,x[1])}});
@@ -5750,7 +5750,7 @@ GAME_FN.obby=function(g){OB.map(g)};STN.forEach(function(s){GAME_FN[s.id]=functi
     rvAnswer:function(it,ok){if(PGX&&PGX.rvAnswer)PGX.rvAnswer(who,it.sub,it.key,ok)},
     award:function(n){award(n)},sfx:sfx,say:say,confetti:confetti,
     speak:function(w){try{if(muted||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},
-    alive:function(){return curGame===g.id&&!gPlay.hidden},muted:function(){return muted},toggleMute:function(){sndBtn.click()},
+    alive:function(){return curGame===g.id&&!gPlay.hidden},muted:function(){return muted},toggleMute:function(){sndBtn.click()},audio:function(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return actx},
     finish:function(o){o.replay=function(){startGame(g)};finish(o)}}}
 })();
 /* 九九乘法表：看表複習，點一下會用中文唸出來 */
@@ -6438,6 +6438,14 @@ if(window.PolishUI){
       }
     }catch(e){}
   };
+  /* 今日任務＋推薦區：雲端每同步一次（登入後常常連續好幾次）就會整塊重畫，圖片重新載入看起來一直閃。
+     內容完全一樣時，就把原本的畫面放回去，不重畫 */
+  var dayKeep=renderDay;
+  renderDay=function(){
+    var el=document.querySelector('#dayBox'),old=el?Array.prototype.slice.call(el.childNodes):null,oldH=el?el.innerHTML:'',oldHid=el?el.hidden:true;
+    var r=dayKeep.apply(this,arguments);
+    try{if(el&&old&&old.length&&!oldHid&&!el.hidden&&el.innerHTML===oldH){el.textContent='';old.forEach(function(n){el.appendChild(n)})}}catch(e){}
+    return r};
   /* 切換分頁捲回頂部，不停在上一頁中段 */
   var showTab0=showTab;
   showTab=function(t){var r=showTab0.apply(this,arguments);try{if(PANELS[t])PANELS[t].scrollTop=0}catch(e){}return r};
