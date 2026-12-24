@@ -83,13 +83,18 @@ var CSS='.td{display:grid;gap:10px;justify-items:center;-webkit-user-select:none
 '@keyframes tdban{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}'+
 '@keyframes tdbump{50%{transform:scale(1.25)}}@keyframes tdbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}'+
 '@media (max-height:760px) and (max-width:600px){.tdqh{display:none}}'+
-'@container (max-width:320px){.tdhud{gap:3px;padding:5px}.tdpill{font-size:12px;padding:2px 6px;gap:2px}.tdpill img{width:14px;height:14px}.tdhud button{font-size:12px;padding:3px 7px;min-height:30px}.tdgo{font-size:15px;padding:8px 14px;min-height:44px}.tdgo small{display:none}.tdtip{font-size:13px;top:94px}.tdbb{width:80%}}'+
+'@container (max-width:320px){.tdhud{gap:3px;padding:5px}.tdpill{font-size:12px;padding:2px 5px;gap:2px}.tdpill img{width:14px;height:14px}.tdhud button{font-size:12px;padding:3px 4px;min-height:30px;min-width:28px}.tdhud .wi{display:none}.tdgo{font-size:15px;padding:8px 14px;min-height:44px}.tdgo small{display:none}.tdtip{font-size:13px;top:94px}.tdbb{width:80%}}'+
+'@container (max-width:256px){.tdhud{gap:2px;padding:4px}.tdpill{font-size:11px;padding:2px 4px}.tdpill img{width:12px;height:12px}.tdhud button{min-width:26px;padding:2px 3px;font-size:11px}}'+
 '@media (max-height:700px) and (max-width:600px){.tdqa{font-size:16px;min-height:40px}.tdqa .tdbig{font-size:23px}.tdqo button{font-size:15px;min-height:42px}.tdemo{font-size:32px}.tdqimg{width:44px;height:44px}}'+
 '@media (max-width:600px){.tdqo.four{grid-template-columns:repeat(4,1fr)}.tdqo.four button{padding:4px 2px}.tdhud{gap:4px;padding:6px;flex-wrap:nowrap}.tdpill{font-size:13px;padding:3px 7px;gap:3px}.tdpill img{width:16px;height:16px}.tdhud button{font-size:13px;padding:4px 8px;min-height:32px}.tdbb{top:44px}.tdgo{top:44px}.tdtip{top:98px;font-size:14px}.tdq{padding:8px 10px 10px;gap:6px}.tdqa{min-height:46px;font-size:17px}.tdqa .tdbig{font-size:26px}.tdqo{gap:6px}.tdqo button{min-height:46px;font-size:17px}}'+
 '@media (min-width:860px) and (min-aspect-ratio:5/4){.td{grid-template-columns:auto minmax(320px,440px);align-items:start;justify-content:center}.tdq{position:sticky;top:8px}}'+
 '@media (prefers-reduced-motion:reduce){.tdban{animation:none}.tdfly{transition:none}}';
 
 var S=null;
+/* 聲音：有 td-audio.js（ZzFX）就用它，沒有就退回 app 原本的簡單音效 */
+function snd(n,fb,v){if(window.TDA)TDA.play(n,v);else if(fb&&S)S.api.sfx(fb)}
+function jin(n,fb){if(window.TDA)TDA.jingle(n);else if(fb&&S)S.api.sfx(fb)}
+function mus(on){if(window.TDA)TDA.music(on)}
 function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e}
 function gemI(){return '<img src="'+ART.gem+'" alt="">'}
 
@@ -106,8 +111,8 @@ function build(root,api){
   var stage=el('div','tdstage');wrap.appendChild(stage);
   var cv=el('canvas');cv.width=W;cv.height=H;cv.setAttribute('role','img');cv.setAttribute('aria-label','魔法城堡戰場：點發光的圓台可以蓋魔法塔');stage.appendChild(cv);
   s.cv=cv;s.cx=cv.getContext('2d');s.stage=stage;
-  var hud=el('div','tdhud','<span class="tdpill" id="tdHp">❤️ 10</span><span class="tdpill gem" id="tdGem">'+gemI()+' 8</span><span class="tdpill" id="tdWave" title="第幾波">🌊 1 / '+NW+'</span><span class="sp"></span>'+
-    '<button id="tdFast" aria-pressed="false" aria-label="加速">⏩</button><button id="tdPause" aria-label="暫停">⏸️</button>');
+  var hud=el('div','tdhud','<span class="tdpill" id="tdHp">❤️ 10</span><span class="tdpill gem" id="tdGem">'+gemI()+' 8</span><span class="tdpill" id="tdWave" title="第幾波"><span class="wi">🌊 </span>1/'+NW+'</span><span class="sp"></span>'+
+    (api.toggleMute?'<button id="tdSnd" aria-label="聲音開關">'+(api.muted&&api.muted()?'🔇':'🔊')+'</button>':'')+'<button id="tdFast" aria-pressed="false" aria-label="加速">⏩</button><button id="tdPause" aria-label="暫停">⏸️</button>');
   stage.appendChild(hud);
   s.tip=el('div','tdtip');stage.appendChild(s.tip);
   s.fb=el('div','tdqf');s.fb.id='tdFb';s.fb.setAttribute('aria-live','polite');stage.appendChild(s.fb);
@@ -119,6 +124,7 @@ function build(root,api){
   cv.addEventListener('pointerdown',onTap);
   s.go.addEventListener('click',function(){api.sfx('tap');if(s.state==='prep'){var early=s.prep>3;startWave(early)}});
   hud.querySelector('#tdFast').addEventListener('click',function(){s.fast=!s.fast;this.setAttribute('aria-pressed',s.fast?'true':'false');api.sfx('tap')});
+  var sb=hud.querySelector('#tdSnd');if(sb)sb.addEventListener('click',function(){api.toggleMute();sb.textContent=api.muted()?'🔇':'🔊';if(window.TDA)TDA.tick()});
   hud.querySelector('#tdPause').addEventListener('click',function(){api.sfx('tap');pause(true)});
   q.querySelector('#tdOpts').addEventListener('click',onAns);
   q.querySelector('#tdAsk').addEventListener('click',function(e){if(e.target.closest('.say')&&s.q&&s.q.speak)api.speak(s.q.speak)});
@@ -128,6 +134,8 @@ function build(root,api){
   newQ();hudUp();prepUI();fit();s.onRs=function(){fit();closeMenu()};window.addEventListener('resize',s.onRs);
   s.onDoc=function(e){if(S&&S.menu&&!S.menu.el.contains(e.target)&&e.target!==S.cv)closeMenu()};document.addEventListener('pointerdown',s.onDoc,true);
   api.say('答對題目拿魔法石，蓋魔法塔保護城堡！','happy');
+  if(window.TDA){TDA.start(function(){return api.muted?api.muted():false});mus(true)}
+  stage.addEventListener('pointerdown',function(){if(window.TDA)TDA.resume()});
   s.last=performance.now();s.raf=requestAnimationFrame(loop);
 }
 
@@ -175,19 +183,21 @@ function addGems(n,from){var s=S;s.gems+=n;hudUp(true);
   if(from&&!s.api.reduced){var r=from.getBoundingClientRect(),t=s.stage.querySelector('#tdGem').getBoundingClientRect(),f=el('img','tdfly');f.src=ART.gem;f.alt='';
     f.style.left=(r.left+r.width/2-14)+'px';f.style.top=(r.top+r.height/2-14)+'px';document.body.appendChild(f);
     requestAnimationFrame(function(){f.style.transform='translate('+(t.left-r.left-r.width/2+14)+'px,'+(t.top-r.top-r.height/2+14)+'px) scale(.7)';f.style.opacity='.4'});
-    setTimeout(function(){f.remove()},620)}
+    setTimeout(function(){f.remove();snd('gem')},560)}
   if(s.menu)openMenu(s.menu.i)}
 function hudUp(bump){var s=S,st=s.stage;st.querySelector('#tdHp').textContent='❤️ '+s.hp;
   var g=st.querySelector('#tdGem');g.innerHTML=gemI()+' '+s.gems;if(bump){g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump')}
-  st.querySelector('#tdWave').textContent=(s.wave>=NW-1&&s.state!=='prep'?'👑 魔王波':'🌊 '+Math.min(NW,s.wave+1)+' / '+NW)}
+  st.querySelector('#tdWave').innerHTML=(s.wave>=NW-1&&s.state!=='prep'?'👑<span class="wi"> 魔王</span>':'<span class="wi">🌊 </span>'+Math.min(NW,s.wave+1)+'/'+NW)}
 
 /* ---------- 波次 ---------- */
 function prepUI(){var s=S;if(s.state!=='prep'){s.go.hidden=true;s.tip.hidden=true;return}
+  /* 第 2 波以後不用按開始：休息幾秒自動來襲，這段時間可以蓋塔、升級 */
+  if(s.wave>0){s.go.hidden=true;s.tip.hidden=false;s.tip.innerHTML='⏳ 下一波 '+Math.max(1,Math.ceil(s.prep))+' 秒後來襲！快蓋塔、升級';return}
   s.go.hidden=false;s.go.innerHTML='⚔️ 開始第 '+(s.wave+1)+' 波<small>'+Math.ceil(s.prep)+' 秒'+(s.prep>3?'・提早 +1 '+gemI().replace('<img','<img style="width:14px;height:14px;vertical-align:-2px"'):'')+'</small>';
   var built=Object.keys(s.tw).length;
   s.tip.hidden=built>0;s.tip.innerHTML=s.gems>=4?'👆 點發光的圓台蓋魔法塔！':'答對下面的題目，收集魔法石 '+gemI().replace('<img','<img style="width:16px;height:16px;vertical-align:-3px"')}
 function startWave(early){var s=S;if(s.state!=='prep')return;
-  if(early)addGems(1);
+  if(early&&s.wave===0)addGems(1);
   var rvAt=s.wave===3||s.wave===NW-1;if(rvAt&&!s.rvDone[s.wave]){s.rvDone[s.wave]=1;var items=s.api.review(3);if(items.length){review(items,function(){startWave(false)});return}}
   closeMenu();s.state='wave';var list=[];WAVES[s.wave].forEach(function(x){for(var i=0;i<x[1];i++)list.push(x[0])});
   var boss=list.indexOf('boss');if(boss>=0)list.splice(boss,1);
@@ -196,12 +206,12 @@ function startWave(early){var s=S;if(s.state!=='prep')return;
   if(boss>=0)s.spawn.splice(Math.floor(s.spawn.length/2),0,'boss');
   s.spawnT=.3;prepUI();hudUp();
   banner(s.wave===NW-1?'👑 魔王波！':'第 '+(s.wave+1)+' 波來了！',s.wave===NW-1?'混亂大魔王要來搶城堡的魔法寶石了':'');
-  s.api.sfx('pop')}
+  snd('horn','pop')}
 function waveClear(){var s=S;s.wave++;
   if(s.wave>=NW)return end(true);
-  s.state='prep';s.prep=18;addGems(3);banner('擋住了！','魔法石 +3，準備下一波');s.api.sfx('win');prepUI();hudUp()}
+  s.state='prep';s.prep=7;addGems(3);banner('擋住了！','魔法石 +3，下一波馬上來');jin('clear','win');prepUI();hudUp()}
 function spawnOne(t){var s=S,w=s.wave,hb=(8+6*w+(w>=4?5*(w-3):0))*[1,1.25,1.5][s.api.tier|0]*(s.hp<=4?.8:1);/* 後面幾波比較硬；進階、高手等級怪物比較耐打 *//* 心剩 4 顆以下，怪物血量打八折，讓卡住的孩子還有機會 */
-  if(t==='boss'){var bh=420*[1,1.25,1.5][s.api.tier|0],b={t:'boss',boss:1,hp:bh,mx:bh,sp:28,s:0,sz:150,slow:0,poi:0,poiT:0,dmg:5,ph:Math.random()*6,sum:6};s.en.push(b);s.boss=b;banner('👑 混亂大魔王出現了！','集中火力打倒它！');return}
+  if(t==='boss'){var bh=420*[1,1.25,1.5][s.api.tier|0],b={t:'boss',boss:1,hp:bh,mx:bh,sp:28,s:0,sz:150,slow:0,poi:0,poiT:0,dmg:5,ph:Math.random()*6,sum:6};s.en.push(b);s.boss=b;banner('👑 混亂大魔王出現了！','集中火力打倒它！');snd('boss');if(window.TDA)TDA.boss(true);return}
   var e=ET[t];s.en.push({t:t,hp:hb*e.hp,mx:hb*e.hp,sp:62*e.sp,s:-10,sz:e.sz,slow:0,poi:0,poiT:0,dmg:e.dmg||1,ph:Math.random()*6})}
 
 /* ---------- 蓋塔選單 ---------- */
@@ -216,7 +226,7 @@ function openMenu(i){var s=S;closeMenu();var p=PADS[i],t=s.tw[i],m=el('div','tdm
   else{var w=TW[t.k],uc=upCost(t);m.setAttribute('aria-label',w.n);
     m.innerHTML='<h4>'+w.n+' '+'★'.repeat(t.lv)+'<button aria-label="關閉">×</button></h4><p class="tdinfo">'+w.s+'。打倒了 '+t.kills+' 隻搗蛋怪。</p>'+
       (t.lv<3?'<button type="button" class="tdup"'+(s.gems>=uc?'':' disabled')+'>⬆️ 升級到 '+'★'.repeat(t.lv+1)+' <span class="tdc">'+gemI()+' '+uc+'</span></button>'+(s.gems>=uc?'':'<p class="tdinfo" style="text-align:center;margin-top:4px">還差 '+(uc-s.gems)+' 顆魔法石，多答幾題吧！</p>'):'<p class="tdinfo">已經是最強的三星魔法塔了！</p>');
-    var ub=m.querySelector('.tdup');if(ub)ub.addEventListener('click',function(){if(ub.disabled)return;s.gems-=uc;t.lv++;hudUp(true);ring(p[0],p[1]-30,'#ffe066',70);s.api.sfx('win');openMenu(i)})}
+    var ub=m.querySelector('.tdup');if(ub)ub.addEventListener('click',function(){if(ub.disabled)return;s.gems-=uc;t.lv++;hudUp(true);ring(p[0],p[1]-30,'#ffe066',70);snd('up','win');openMenu(i)})}
   m.querySelector('h4 button').addEventListener('click',function(){S.api.sfx('tap');closeMenu()});
   s.stage.appendChild(m);var sr=s.stage.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,px=p[0]/W*sr.width,py=p[1]/H*sr.height;
   var left=Math.max(6,Math.min(sr.width-mw-6,px-mw/2)),top=py-mh-30;if(top<44)top=Math.min(sr.height-mh-6,py+30);
@@ -224,7 +234,7 @@ function openMenu(i){var s=S;closeMenu();var p=PADS[i],t=s.tw[i],m=el('div','tdm
   var f=m.querySelector('.tdmg button:not([disabled]),.tdup:not([disabled])');if(f&&!('ontouchstart' in window))f.focus({preventScroll:true})}
 function upCost(t){var c=TW[t.k].c;return t.lv===1?Math.ceil(c*1.2):Math.ceil(c*1.6)}
 function build1(i,k){var s=S,w=TW[k];if(s.gems<w.c)return;s.gems-=w.c;s.tw[i]={k:k,lv:1,cd:.2,kills:0,pop:0};closeMenu();hudUp(true);prepUI();
-  var p=PADS[i];ring(p[0],p[1]-20,w.col,80);s.api.sfx('win');toastTxt(p[0],p[1]-110,w.n+'！','#fff')}
+  var p=PADS[i];ring(p[0],p[1]-20,w.col,80);snd('build','win');toastTxt(p[0],p[1]-110,w.n+'！','#fff')}
 
 /* ---------- 封印咒語（複習之前答錯的題目） ---------- */
 function review(items,done){var s=S,i=-1,got=0,m=el('div','tdmod');m.setAttribute('role','dialog');m.setAttribute('aria-label','封印咒語');s.stage.appendChild(m);s.modal=true;
@@ -237,17 +247,18 @@ function review(items,done){var s=S,i=-1,got=0,m=el('div','tdmod');m.setAttribut
         m.querySelector('#tdRf').textContent=tries===0?'封印成功！+4 魔法石':'答對了！這題過幾天會再出現。';setTimeout(next,1000)}
       else{tries++;b.classList.add('no');b.disabled=true;s.api.sfx('no');m.querySelector('#tdRf').textContent='再想一想！';if(tries===1)s.api.rvAnswer(it,false)}})}
   function fin(){m.innerHTML='<div class="box"><h3>'+(got?'✨ 封印完成！':'💪 下次一定可以')+'</h3><p>'+(got?'答對 '+got+' 題，得到 '+(got*4)+' 顆魔法石。':'這些題目過幾天會再出現。')+'</p><button class="act" type="button">出發！</button></div>';
-    m.querySelector('.act').addEventListener('click',function(){s.api.sfx('tap');m.remove();s.modal=false;done()})}
+    var gone=false;function go(){if(gone||!S)return;gone=true;m.remove();s.modal=false;done()}
+    m.querySelector('.act').addEventListener('click',function(){s.api.sfx('tap');go()});setTimeout(go,1600)}
   next()}
 function shuffleA(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 
 /* ---------- 暫停／結束 ---------- */
-function pause(on){var s=S;if(!s||s.over)return;s.paused=on;var old=s.stage.querySelector('.tdmod.pz');if(old)old.remove();if(!on)return;
+function pause(on){var s=S;if(!s||s.over)return;s.paused=on;var old=s.stage.querySelector('.tdmod.pz');if(old)old.remove();mus(!on);if(!on)return;
   var m=el('div','tdmod pz','<div class="box"><h3>⏸️ 暫停中</h3><p>城堡在等你回來！</p><button class="act" type="button" data-a="go">繼續玩</button><button class="act alt" type="button" data-a="end">結束這一局</button></div>');
   m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;s.api.sfx('tap');if(b.dataset.a==='go'){s.last=performance.now();pause(false)}else{m.remove();end(false,true)}});
   s.stage.appendChild(m)}
 function end(win,quit){var s=S;if(s.over)return;s.over=true;closeMenu();
-  if(win){s.api.award(5);s.api.sfx('win');banner('🏆 城堡守住了！','')}else if(!quit)banner('城堡被攻破了…','');
+  mus(false);if(win){s.api.award(5);jin('win','win');banner('🏆 城堡守住了！','')}else if(!quit){jin('lose');banner('城堡被攻破了…','')}
   var o={score:s.right,total:s.asked,icon:win?'🏆':quit?'🏰':'💥',
     title:win?'城堡守住了！':quit?'先休息一下':'城堡被攻破了！',
     text:(win?'你打倒了混亂大魔王，':'你撐到了第 '+Math.min(NW,s.wave+1)+' 波，')+'答對 '+s.right+' 題、打倒 '+s.kills+' 隻搗蛋怪。'+(win?'剩下 '+s.hp+' 顆心！':'多答題、多蓋塔，下次一定守得住！'),
@@ -268,10 +279,11 @@ function loop(now){var s=S;if(!s||!s.run)return;
   if(!s.paused&&!s.modal&&vis&&!s.over){step(dt*(s.fast?2:1));stepUI(dt)}
   else if(s.over)stepFx(dt);
   if(vis)draw();
+  if(window.TDA&&(s.tk=(s.tk||0)+1)%20===0)TDA.tick();
   s.raf=requestAnimationFrame(loop)}
 function stepUI(dt){var s=S;if(s.lock>0){s.lock-=dt;if(s.lock<=0&&s.pendingQ){s.pendingQ=false;newQ()}}}
 function step(dt){var s=S;s.t+=dt;
-  if(s.state==='prep'){var p0=Math.ceil(s.prep);s.prep-=dt;if(Math.ceil(s.prep)!==p0)prepUI();if(s.prep<=0)startWave(false)}
+  if(s.state==='prep'){var p0=Math.ceil(s.prep);s.prep-=dt;if(Math.ceil(s.prep)!==p0){prepUI();if(s.wave>0&&s.prep>0&&s.prep<=3)snd('tick')}if(s.prep<=0)startWave(false)}
   else{if(s.spawn.length){s.spawnT-=dt;if(s.spawnT<=0){var t=s.spawn.shift();spawnOne(t);s.spawnT=t==='ghost'||t==='flame'||t==='bat'?.6:.95}}
     else if(!s.en.length)waveClear()}
   /* 搗蛋怪移動 */
@@ -280,14 +292,14 @@ function step(dt){var s=S;s.t+=dt;
     if(e.hp<=0)continue;
     e.s+=e.sp*(e.slow>0?(e.slowF||.5):1)*dt;
     if(e.boss){e.sum-=dt;if(e.sum<=0){e.sum=9;for(var j=0;j<2;j++){var hb=8+5*s.wave;s.en.push({t:'slime',hp:hb,mx:hb,sp:62,s:Math.max(0,e.s-30-j*30),sz:60,slow:0,poi:0,poiT:0,dmg:1,ph:Math.random()*6})}
-      var bp=posAt(e.s);toastTxt(bp.x,bp.y-100,'召喚小怪！','#ffd2ff');ring(bp.x,bp.y-40,'#c07bff',90)}}
-    if(e.s>=LEN){s.en.splice(i,1);s.hp=Math.max(0,s.hp-e.dmg);hudUp();ring(360,200,'#ff6a6a',90);toastTxt(360,170,'-'+e.dmg+' ❤️','#ffdede');s.api.sfx('no');if(e.boss)s.boss=null;
+      var bp=posAt(e.s);toastTxt(bp.x,bp.y-100,'召喚小怪！','#ffd2ff');snd('summon');ring(bp.x,bp.y-40,'#c07bff',90)}}
+    if(e.s>=LEN){s.en.splice(i,1);s.hp=Math.max(0,s.hp-e.dmg);hudUp();ring(360,200,'#ff6a6a',90);toastTxt(360,170,'-'+e.dmg+' ❤️','#ffdede');snd('hurt');if(e.boss)s.boss=null;
       if(s.hp<=0){end(false);return}}}
   /* 魔法塔攻擊 */
   Object.keys(s.tw).forEach(function(pi){var t=s.tw[pi],w=TW[t.k],p=PADS[pi],m=Math.pow(1.5,t.lv-1),R=w.r+20*(t.lv-1),ox=p[0],oy=p[1]-46;
     t.cd-=dt;if(t.pop>0)t.pop-=dt;if(t.cd>0)return;
     var tg=null,bs=-1,inr=[];s.en.forEach(function(e){if(e.hp<=0||e.s<0)return;var q=posAt(e.s);if(Math.hypot(q.x-p[0],q.y-p[1])<=R){inr.push(e);if(e.s>bs){bs=e.s;tg=e}}});
-    if(!tg)return;t.cd=w.cd*Math.pow(.9,t.lv-1);t.pop=.15;var tp=posAt(tg.s);
+    if(!tg)return;t.cd=w.cd*Math.pow(.9,t.lv-1);t.pop=.15;var tp=posAt(tg.s);snd('t'+t.k,null,.8);
     if(t.k===1)s.pr.push({k:1,x:ox,y:oy,tg:tg,v:900,d:w.d*m,col:w.col,src:t});
     else if(t.k===2)s.pr.push({k:2,x:ox,y:oy,sx:ox,sy:oy,tx:tp.x,ty:tp.y-20,tg:tg,f:0,T:.55,d:w.d*m,spl:62,col:w.col,src:t});
     else if(t.k===3)s.pr.push({k:3,x:ox,y:oy,sx:ox,sy:oy,tx:tp.x,ty:tp.y-20,tg:tg,f:0,T:.6,d:w.d*m,spl:72,poi:w.poi*m,col:w.col,src:t});
@@ -300,12 +312,12 @@ function step(dt){var s=S;s.t+=dt;
       if(d<=st+8){hit(b.tg,b.d,b.src);if(b.k===5){b.tg.slow=1.8;b.tg.slowF=b.slow;}s.pr.splice(k,1)}else{b.x+=dx/d*st;b.y+=dy/d*st}}
     else{b.f+=dt/b.T;if(b.tg.hp>0&&s.en.indexOf(b.tg)>=0){var q2=posAt(b.tg.s);b.tx+=(q2.x-b.tx)*.15;b.ty+=(q2.y-20-b.ty)*.15}
       var f=Math.min(1,b.f);b.x=b.sx+(b.tx-b.sx)*f;b.y=b.sy+(b.ty-b.sy)*f-Math.sin(f*Math.PI)*90;
-      if(b.f>=1){s.pr.splice(k,1);ring(b.tx,b.ty,b.col,b.spl);s.en.forEach(function(e){if(e.hp<=0)return;var q3=posAt(e.s),dd=Math.hypot(q3.x-b.tx,q3.y-20-b.ty);
+      if(b.f>=1){s.pr.splice(k,1);ring(b.tx,b.ty,b.col,b.spl);snd(b.k===2?'boom':'splash',null,.8);s.en.forEach(function(e){if(e.hp<=0)return;var q3=posAt(e.s),dd=Math.hypot(q3.x-b.tx,q3.y-20-b.ty);
         if(dd<=b.spl){hit(e,e===b.tg?b.d:b.d*.6,b.src);if(b.k===3){e.poi=Math.max(e.poi,b.poi);e.poiT=3}}})}}}
   /* 清掉打倒的 */
   for(var z=s.en.length-1;z>=0;z--){var e2=s.en[z];if(e2.hp<=0){var q4=posAt(e2.s);s.en.splice(z,1);s.kills++;poof(q4.x,q4.y-25,e2.boss?'#c07bff':'#fff4a8');
-    if(e2.boss){s.boss=null;addGems(6);toastTxt(q4.x,q4.y-120,'打倒大魔王！+6','#fff36b');s.api.sfx('win')}
-    else if(s.t-s.popT>.12){s.popT=s.t;s.api.sfx('pop')}}}
+    if(e2.boss){s.boss=null;addGems(6);toastTxt(q4.x,q4.y-120,'打倒大魔王！+6','#fff36b');snd('boom');jin('clear','win');if(window.TDA)TDA.boss(false)}
+    else if(s.t-s.popT>.08){s.popT=s.t;snd('kill','pop',.8)}}}
   stepFx(dt)}
 function stepFx(dt){var s=S;
   for(var i=s.fx.length-1;i>=0;i--){var f=s.fx[i];f.t+=dt;if(f.k==='dot'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt}if(f.t>=f.d)s.fx.splice(i,1)}
@@ -357,6 +369,6 @@ function drawEnemy(x,e,q){var im=e.boss?IM.boss:IM[e.t];var bob=Math.sin(e.ph)*(
   if(e.poiT>0){x.save();x.fillStyle='rgba(110,224,122,.55)';x.beginPath();x.arc(q.x+12,q.y-h-4+Math.sin(e.ph)*3,6,0,Math.PI*2);x.fill();x.restore()}
   if(!e.boss&&e.hp<e.mx){var bw=w*.8;x.fillStyle='rgba(40,20,60,.75)';x.fillRect(q.x-bw/2-2,q.y-h-18,bw+4,10);x.fillStyle=e.hp/e.mx>.4?'#6ee07a':'#ff7a6a';x.fillRect(q.x-bw/2,q.y-h-16,bw*Math.max(0,e.hp/e.mx),6)}}
 
-function stop(){document.body.classList.remove('tdplay');var s=S;if(!s)return;s.run=false;cancelAnimationFrame(s.raf);document.removeEventListener('visibilitychange',s.onVis);window.removeEventListener('resize',s.onRs);document.removeEventListener('pointerdown',s.onDoc,true);closeMenu();S=null}
+function stop(){document.body.classList.remove('tdplay');if(window.TDA)TDA.stop();var s=S;if(!s)return;if(s.api.onStop)try{s.api.onStop()}catch(e){}s.run=false;cancelAnimationFrame(s.raf);document.removeEventListener('visibilitychange',s.onVis);window.removeEventListener('resize',s.onRs);document.removeEventListener('pointerdown',s.onDoc,true);closeMenu();S=null}
 window.TD={start:start,stop:stop,_s:function(){return S},_cfg:{TW:TW,WAVES:WAVES,PADS:PADS}};
 })();

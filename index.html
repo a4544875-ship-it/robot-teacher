@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 // 可安裝的網頁 App：註冊離線快取。只在 https 網站上啟用，直接開檔案時不會動作。
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadController&&!sessionStorage.getItem('rt-sw-reloaded-143')){sessionStorage.setItem('rt-sw-reloaded-143','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=143',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadController&&!sessionStorage.getItem('rt-sw-reloaded-144')){sessionStorage.setItem('rt-sw-reloaded-144','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=144',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
 </script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <script>
@@ -5778,24 +5778,26 @@ if(window.English25){
 GAME_FN.obby=function(g){OB.map(g)};STN.forEach(function(s){GAME_FN[s.id]=function(g){stMenu(g)}});['kart','shoot','meteor','tug','tower','boss','diner','mbingo','msnake','mbond','mcmp','scisprint','scisort','sciorder','scimatch'].forEach(function(id){GAME_FN[id]=function(g){OB.menu(g)}});
 /* ========== 魔法城堡保衛戰（v43）：塔防。答對題目換魔法石、蓋魔法塔擋搗蛋怪。程式在 assets/v43/td.js，第一次玩才載入 ========== */
 (function(){
-  var TDV='1.0.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然']],ld=0,wait=[];
+  var TDV='1.1.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然']],ld=0,wait=[];
   PIC.td='assets/v43/cover-td.webp';MATH_IDS.td_m=1;SCI_IDS.td_s=1;
   TDG.forEach(function(x){GAMES.push({id:x[0],sub:x[1]==='en'?undefined:x[1],cls:'gtd feat',img:'td',tag:'NEW',zh:'魔法城堡保衛戰',en:'Castle Defense',
-    d:'答對'+x[2]+'題目換魔法石，蓋魔法塔擋住搗蛋怪，保護城堡！'});MUSIC_G[x[0]]='boss';GAME_FN[x[0]]=function(g){tdOpen(g,x[1])}});
-  function load(cb){if(window.TD)return cb();wait.push(cb);if(ld)return;ld=1;var sc=document.createElement('script');sc.src='assets/v43/td.js?v='+TDV;
+    d:'答對'+x[2]+'題目換魔法石，蓋魔法塔擋住搗蛋怪，保護城堡！'});GAME_FN[x[0]]=function(g){tdOpen(g,x[1])}});
+  /* td-audio.js（ZzFX 音效＋ZzFXM 背景音樂）和 td.js 一起載入；音效檔載不到也照樣能玩 */
+  function load(cb){if(window.TD)return cb();wait.push(cb);if(ld)return;ld=1;var au=document.createElement('script');au.src='assets/v43/td-audio.js?v='+TDV;document.head.appendChild(au);
+    var sc=document.createElement('script');sc.src='assets/v43/td.js?v='+TDV;
     sc.onload=function(){var w=wait;wait=[];w.forEach(function(f){f()})};
     sc.onerror=function(){ld=0;wait=[];gBody.innerHTML='<p class="empty">城堡載入失敗，請檢查網路後再試一次。</p>'};document.head.appendChild(sc)}
   function tdOpen(g,sub){shell(g.zh);curGame=g.id;var T=tierOf(curGame);document.body.dataset.tier=T;
     $('#gTitle').textContent=g.zh+'・'+egrade+'年級'+(tierSub(curGame)&&isKid()?'・★'+TNAME[T]:'');
     gBody.innerHTML='<div class="tdload">🏰 城堡準備中…</div>';
-    load(function(){if(curGame!==g.id||gPlay.hidden)return;TD.start(gBody,api(g,sub))})}
+    load(function(){if(curGame!==g.id||gPlay.hidden)return;var mp=Music.want();Music.stop();var a=api(g,sub);a.onStop=function(){if(!Music.want())Music.play(mp||'lobby')};TD.start(gBody,a)})}
   function api(g,sub){var s=sub==='math'?'m':sub==='sci'?'s':'e';return {sub:s,grade:egrade,kid:isKid(),reduced:REDUCED,tier:tierOf(g.id),
     q:function(seen){return OB.tdQ(s,seen)},
     review:function(n){if(!isKid()||!PGX||!PGX.dueReview)return [];var a=PGX.dueReview(who,9),mine=a.filter(function(x){return x.sub===s});return mine.concat(a.filter(function(x){return x.sub!==s})).slice(0,n)},
     rvAnswer:function(it,ok){if(PGX&&PGX.rvAnswer)PGX.rvAnswer(who,it.sub,it.key,ok)},
     award:function(n){award(n)},sfx:sfx,say:say,confetti:confetti,
     speak:function(w){try{if(muted||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},
-    alive:function(){return curGame===g.id&&!gPlay.hidden},
+    alive:function(){return curGame===g.id&&!gPlay.hidden},muted:function(){return muted},toggleMute:function(){sndBtn.click()},
     finish:function(o){o.replay=function(){startGame(g)};finish(o)}}}
 })();
 /* 九九乘法表：看表複習，點一下會用中文唸出來 */
