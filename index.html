@@ -1539,7 +1539,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 .rt-next button.rt-done .rt-plus{background:linear-gradient(180deg,#2fbf8f,#149a6c)}
 @media (prefers-reduced-motion:reduce){.rt-exit,.rt-next button{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="assets/island-v2.css?v=2.2.0">
+<link rel="stylesheet" href="assets/island-v2.css?v=2.3.0">
 <link rel="stylesheet" href="assets/english-premium-v3.css?v=3.0.0"><link rel="stylesheet" href="assets/v35/diner.css?v=35.0.0">
 <link rel="stylesheet" href="assets/mobile-magic/theme.css?v=4.4.0">
 <link rel="stylesheet" href="assets/habitat/scene.css?v=1.2.0">
@@ -2954,10 +2954,10 @@ function renderGameHome(){
   if(casualList.childElementCount)gb.appendChild(casual);
   var mbo=document.querySelector('.mbk');if(mbo)mbo.remove();if(gsub==='math'&&!lobby)mbHome(gb);
   if(gsub==='sci'&&!lobby)sciHome();
-  /* 自然樂園是地圖，不列一般遊戲卡；魔法城堡保衛戰另外放在地圖下面 */
-  if(gsub==='sci'&&!lobby){var tg=GAMES.filter(function(x){return x.id==='td_s'})[0];if(tg){var tb=document.createElement('button'),tbest=isKid()?(Store.kid(who).byGame[tg.id]||{}).best:0;tb.className='gcard '+tg.cls+' sxtd';tb.dataset.gameId=tg.id;
-    tb.innerHTML='<span class="new">'+tg.tag+'</span>'+(tbest?'<span class="best" title="單局最高分，不是累計分數">單局最高 '+tbest+' 分</span>':'')+'<span class="ico">'+pic(tg.img)+'</span><span class="ft"><b>'+tg.zh+'</b><span class="sub">'+tg.en+'</span><small>'+tg.d+'</small></span>';
-    tb.addEventListener('click',function(){sfx('tap');startGame(tg)});gb.insertBefore(tb,gb.querySelector('.sxbook'))}}
+  /* 自然樂園是地圖，不列一般遊戲卡；魔法城堡保衛戰、魔法廚房實驗室另外放在地圖下面 */
+  if(gsub==='sci'&&!lobby)['v2kitchen','td_s'].forEach(function(gid){var tg=GAMES.filter(function(x){return x.id===gid})[0];if(tg){var tb=document.createElement('button'),tbest=isKid()?(Store.kid(who).byGame[tg.id]||{}).best:0;tb.className='gcard '+tg.cls+' sxtd';tb.dataset.gameId=tg.id;
+    tb.innerHTML='<span class="new">'+tg.tag+'</span>'+(tbest?'<span class="best" title="單局最高分，不是累計分數">單局最高 '+tbest+' 分</span>':'')+'<span class="ico">'+(tg.img?pic(tg.img):tg.ico)+'</span><span class="ft"><b>'+tg.zh+'</b><span class="sub">'+tg.en+'</span><small>'+tg.d+'</small></span>';
+    tb.addEventListener('click',function(){sfx('tap');startGame(tg)});gb.insertBefore(tb,gb.querySelector('.sxbook'))}});
   var exo=document.querySelector('.enxk');if(exo)exo.remove();if(gOpen==='en'&&!lobby)enXHome(gb);
   if(!curGame)Music.play(({en:'en',math:'math',sci:'sci',soc:'soc'})[gOpen]||'lobby');
 }
@@ -5843,6 +5843,7 @@ var V2=(function(){
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
     v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
     v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
+    v2kitchen:{id:'v2kitchen',zh:'魔法廚房實驗室',en:'Kitchen Lab',ico:'🧪',bg:'kitchen',sub:'sci',d:'三上「廚房裡的科學」：什麼會溶解、怎樣溶得快，再用紫高麗菜汁分辨酸和鹼。'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
     v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
@@ -5861,7 +5862,7 @@ var V2=(function(){
   function give(n){if(!isKid())return;roundPts+=n*10;Store.award(who,n*10,curGame);plusFx(n*10)}
   function talk(t,lang){if(muted||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=lang||'zh-TW';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
   function stop(){serial++;if(active){active.done=true;active=null}try{window.speechSynthesis.cancel()}catch(e){}}
-  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'||m.id==='v2cash'?'fox':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
+  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'||m.id==='v2cash'?'fox':m.id==='v2kitchen'?'frog':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
   function world(s,body){
     s.root=gBody;gBody.innerHTML='<section class="v2world'+(s.meta.id==='swind'?' a23-science':'')+'" style="background-image:url('+PATH+s.meta.bg+'.webp)"><div class="v2hud"><span>'+s.meta.ico+' '+esc(s.meta.zh)+' · '+egrade+'年級</span><button id="v2Leave" aria-label="離開新版遊戲">← '+(s.meta.station?'回小島':'回選單')+'</button></div><div class="v2glass">'+body+'</div></section>';
     bind(el('#v2Leave'),'click',function(){var m=s.meta;stop();if(m.station)station(m);else backGameHome()});
@@ -6029,6 +6030,27 @@ var V2=(function(){
     if(k===2){var wr2=mix([chg+5,chg-5,chg+10,chg-10,price,chg+1].filter(function(x){return x>0&&x!==chg})).slice(0,3);
       return choices('客人買'+it[1]+'（'+price+' 元），付了 '+paid+' 元。要找多少元？',chg+' 元',wr2.map(function(x){return x+' 元'}),paid+' − '+price+' = '+chg+'，要找 '+chg+' 元。','<div class="v2pile"><span class="v2menu">'+it[0]+'<small>'+price+' 元</small></span><span class="v2arrow">⬅</span>'+coinH(paid)+'</div>')}
     return {kind:'money',mode:'change',target:chg,set:set.filter(function(v){return v<paid}),paid:paid,price:price,title:'客人買'+it[1]+'（'+price+' 元），付了 '+paid+' 元。把要找的錢放進托盤！',hint:'先算算要找多少，再把錢放進托盤。',why:paid+' − '+price+' = '+chg+'，找 '+(payWith(chg,set)||[]).join(' + ')+' = '+chg+' 元。'}}
+  /* ---- 魔法廚房實驗室（三上「廚房裡的科學」：溶解、加快溶解、飽和、紫高麗菜汁分辨酸鹼）。
+     器材有圖（window.__labImg）就用圖，沒有就用表情符號 ---- */
+  var LABI=window.__labImg||{},LCOL={red:['#ff5c8a','粉紅色'],green:['#3cc79a','綠色'],purple:['#8a4fd6','紫色'],blue:['#4a7bff','藍色']};
+  function labIco(k,emo){return LABI[k]?'<img class="v2labimg" src="'+LABI[k]+'" alt="">':'<span class="v2labemo">'+emo+'</span>'}
+  function labRow(){return '<div class="v2labrow">'+Array.prototype.join.call(arguments,'')+'</div>'}
+  function beaker(col,inner){return '<div class="v2beaker"><div class="liq" style="background:'+col+'">'+(inner||'')+'</div></div>'}
+  var KQ=[
+    function(){var it=pick([['糖','sugar','🍬',1,'糖會溶解在水裡，看不見了，水會變甜。'],['鹽','salt','🧂',1,'鹽會溶解在水裡，看不見了，水會變鹹。'],['沙子','','🏖️',0,'沙子不會溶解，攪完會沉到杯底。'],['麵粉','','🌾',0,'麵粉不會溶解，水會變混濁，放一陣子會沉下去。'],['小石頭','','🪨',0,'石頭不會溶解，一直留在杯底。'],['食用油','','🫗',0,'油不會溶在水裡，會浮在水面上。']]);
+      return choices('把「'+it[0]+'」放進水裡攪一攪，它會溶解嗎？',it[3]?'會溶解':'不會溶解',[it[3]?'不會溶解':'會溶解'],it[4],labRow(labIco(it[1],it[2]))+beaker('rgba(120,190,255,.55)'))},
+    function(){var c=pick([['用熱水','用冰水'],['一直攪拌','放著不動'],['把方糖壓碎成小塊','整顆方糖直接放']]);
+      return choices('怎樣做，方糖會溶解得比較快？',c[0],[c[1],'兩種一樣快'],'溫度高、有攪拌、顆粒小，溶解都會比較快。這次的答案是「'+c[0]+'」。',labRow(labIco('sugar','🧊'),labIco('spoon','🥄')))},
+    function(){return choices('在一杯水裡一直加鹽、一直攪拌，最後會怎樣？','鹽沉在杯底，溶不下了',['鹽永遠都溶得完','水會變成冰'],'一杯水能溶解的鹽有限，溶不下的鹽就會沉在杯底，這叫做「飽和」。',beaker('rgba(120,190,255,.55)','<i class="salt"></i>'))},
+    function(){return choices('糖溶解在水裡以後，跑到哪裡去了？','還在水裡，只是看不見',['消失不見了','跑到空氣裡'],'糖還在水裡，只是分散成看不見的小粒子，所以水喝起來是甜的。',labRow(labIco('sugar','🍬'))+beaker('rgba(120,190,255,.55)'))},
+    function(){var it=pick([['檸檬汁','lemon','🍋','red','酸性'],['醋','vinegar','🍶','red','酸性'],['肥皂水','soap','🫧','green','鹼性'],['小蘇打水','soda','🧂','green','鹼性'],['清水','beaker','💧','purple','中性']]),ok=LCOL[it[3]],wr=Object.keys(LCOL).filter(function(k){return k!==it[3]}).slice(0,3);
+      var q=choices('紫高麗菜汁加入「'+it[0]+'」，會變成什麼顏色？',ok[1],wr.map(function(k){return LCOL[k][1]}),it[0]+'是'+it[4]+'，紫高麗菜汁會變成'+ok[1]+'。酸性變粉紅、鹼性變綠、中性還是紫色。',labRow(labIco(it[1],it[2]),labIco('cabbage','🥬'))+beaker(LCOL.purple[0]));
+      q.opts.forEach(function(o){Object.keys(LCOL).forEach(function(k){if(LCOL[k][1]===o.label)o.icon='<i class="v2swatch" style="background:'+LCOL[k][0]+'"></i>'})});return q},
+    function(){var want=pick(['red','green']);return {kind:'litmus',target:want,title:'選一樣東西加進紫高麗菜汁，讓它變成'+LCOL[want][1]+'！',hint:'酸性的東西會變粉紅，鹼性的東西會變綠。',
+      items:[['檸檬汁','lemon','🍋','red'],['肥皂水','soap','🫧','green'],['清水','beaker','💧','purple'],['醋','vinegar','🍶','red'],['小蘇打水','soda','🧂','green']],why:want==='red'?'檸檬汁和醋是酸性，會讓紫高麗菜汁變粉紅。':'肥皂水和小蘇打水是鹼性，會讓紫高麗菜汁變綠。'}},
+    function(){var it=pick([['要把沙子和水分開，可以用什麼方法？','用濾紙過濾',['用力攪拌','加更多水'],'把混了沙子的水倒進濾紙，水會流下去，沙子會留在濾紙上。'],['做實驗的時候，實驗用的東西可以嚐嚐看嗎？','不可以，要聽老師的指示',['可以，嚐一下沒關係','偷偷嚐就好'],'實驗用的材料不一定能吃，不可以隨便嚐或聞，要聽老師和大人的指示。'],['用熱水做溶解實驗時，要注意什麼？','小心燙，請大人幫忙',['用手直接摸熱水','越燙越好玩'],'熱水會燙傷，要請大人幫忙倒，也不要用手碰。']]);
+      return choices(it[0],it[1],it[2],it[3],labRow(labIco('beaker','🧪')))}];
+  function kitchenQ(i,g,s){var order=[0,1,4,5,2,3,4,6];return KQ[order[i%8]]()}
   function make(s){var m=s.meta,g=s.grade,i=s.index,lv=s.level,csub=m.station?null:m.id==='v2post'?'e':m.sub==='math'?'m':null,CL=csub&&isKid()&&PGX&&PGX.chal?PGX.chal(who,csub):0;g=Math.min(6,g+CL);/* 挑戰等級越高，題目照高年級出 */
     if(m.id==='v2phonics')return phonicsQ(i,g,s);
     if(m.id==='v2post'){
@@ -6052,6 +6074,7 @@ var V2=(function(){
     if(m.id==='v2measure')return measureQ(i,g);
     if(m.id==='v2bricks')return bricksQ(i,g);
     if(m.id==='v2cash')return cashQ(i,g);
+    if(m.id==='v2kitchen')return kitchenQ(i,g,s);
     if(m.id==='smoon')return moonQuestion(lv,i,g);
     if(m.id==='ssound')return soundQuestion(lv,i,g);
     if(m.id==='swind'){if(!s.windPlan)s.windPlan={force:mix([0,1,2,3]),dirs:mix([0,1,2,3]),offset:rand(8)};return windQuestion(lv,i,g,s.windPlan)}
@@ -6084,6 +6107,10 @@ var V2=(function(){
   function render(s){if(!alive(s))return;var q=s.q;frame(s,q);var t=el('#v2Task');
     var heading=el('.v2question');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
     if(q.kind==='choice'){options(s,q,q.visual);return}
+    if(q.kind==='litmus'){var picked=false;
+      t.innerHTML='<div class="v2visual" id="v2Lit">'+beaker(LCOL.purple[0])+'</div><div class="v2options">'+q.items.map(function(it,j){return '<button data-lit="'+j+'">'+labIco(it[1],it[2])+'<span>'+esc(it[0])+'</span></button>'}).join('')+'</div>';
+      el('#v2Task').querySelectorAll('[data-lit]').forEach(function(b){bind(b,'click',function(){if(s.locked||picked)return;picked=true;var it=q.items[+b.dataset.lit],liq=el('#v2Lit .liq');if(liq)liq.style.background=LCOL[it[3]][0];sfx('pop');
+        setTimeout(function(){answer(s,it[3]===q.target,it[0]+'讓紫高麗菜汁變成'+LCOL[it[3]][1]+'。'+q.why,b);if(it[3]!==q.target)setTimeout(function(){picked=false;var l=el('#v2Lit .liq');if(l)l.style.background=LCOL.purple[0]},900)},650)})});return}
     if(q.kind==='money'){var tray=[];
       t.innerHTML='<div class="v2visual"><div class="v2pile">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
       function draw(){var sum=tray.reduce(function(a,b){return a+b},0);el('#v2Tray').innerHTML=tray.length?tray.map(function(v,j){return '<button data-tr="'+j+'" aria-label="拿回 '+v+' 元">'+coinH(v,1)+'</button>'}).join(''):'<span class="v2empty">托盤是空的</span>';

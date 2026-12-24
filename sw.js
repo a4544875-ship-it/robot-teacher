@@ -14,7 +14,7 @@ CORE.push('assets/v21/music.js?v=21.0.0');
 CORE.push('assets/community/ui.css?v=1.0.0');
 CORE.push('assets/word-island-v4.css?v=4.1.0');
 CORE.push('assets/fonts/huninn-core.woff2?v=1');
-CORE.push('assets/island-v2.css?v=2.2.0','assets/english-premium-v3.css?v=3.0.0');
+CORE.push('assets/island-v2.css?v=2.3.0','assets/english-premium-v3.css?v=3.0.0');
 CORE.push('assets/polish/experience.css?v=1.2.0','assets/polish/experience.js?v=1.2.0','assets/polish/learning-book.webp','assets/v18/av/stargirl.webp');
 CORE.push('assets/v23/adventure.js?v=23.0.0','assets/v23/questions.js?v=23.0.0','assets/v23/adventure.css?v=23.0.0','assets/v23/wind-meadow.webp','assets/v23/wind-rotor.webp');
 CORE.push("assets/v24/assets/desert-cover.webp","assets/v24/assets/forest-station-cover.webp","assets/v24/assets/LICENSE-three.txt","assets/v24/assets/snow-cover.webp","assets/v24/assets/starlight-cover.webp","assets/v24/assets/three-r128.min.js?v=24.0.0","assets/v24/avatars.js?v=41.0.0","assets/v24/core.js?v=24.0.1","assets/v24/game.js?v=41.1.0","assets/v24/layout.js?v=41.1.0","assets/v24/index.html","assets/v24/map.css?v=24.0.0","assets/v24/style.css?v=24.0.3");
