@@ -982,6 +982,7 @@ function home(gb){if(global.__SOC_BUNDLE_URL&&BST!==2){gb.className='games one';
   var te=gb.querySelector('[data-town]');if(te)te.addEventListener('click',function(){C.sfx('win');global.__town.open()});
   var hb=gb.querySelector('[data-hub]');if(hb)hb.addEventListener('click',function(){C.sfx('tap');review()});
   C.say(now?(kid&&unitMaster(id,now)?'「'+now.n+'」已完成，可以複習，或去挑戰下一站！':'學校正在上「'+now.n+'」，去那一站練習吧！'):'點地圖上的小島開始探險！','happy');
+  if(C.afterHome)try{C.afterHome(gb)}catch(e){}
 }
 
 /* ================= 站點頁 ================= */
@@ -1192,7 +1193,10 @@ function rpg(u){var id=C.who(),cfg=CH[u.k];if(!cfg)return station(u);C.shell('�
 }
 /* ================= 對外 ================= */
 global.SocialFactory=function(ctx){C=ctx;addCss();
-  return {home:home,station:station,review:review,img:img,rpg:rpg,badge:unitBadge,markQ:markQ,ready:ready,pts:socPts,stars:function(id){var L=so(id).L||{},n=0;for(var k in L)n+=+(L[k]&&L[k][0])||0;return n},ustar:function(id,uk){var u=UK[uk];if(!u||!u.ls.length)return 0;return Math.min.apply(null,u.ls.map(function(l){return lessonStar(id,l[0])}))},town:function(id){return townOf(socPts(id))},
+  return {/* 魔法城堡保衛戰用：學校教到、已開放單元的選擇題與是非題 */
+    tdPool:function(id){var g=C.isKid()?mapGrade(id):3,out=[];((MAP[g]||MAP[3]).units).forEach(function(u){if(!u.ls.length||openState(id,u)!=='open')return;u.ls.forEach(function(l){(BANK[l[0]]||[]).forEach(function(q){if((q.t==='mc'||q.t==='tf')&&q.id)out.push(q)})})});return out},
+    tdMark:function(id,q,ok){markQ(id,q,ok)},
+    home:home,station:station,review:review,img:img,rpg:rpg,badge:unitBadge,markQ:markQ,ready:ready,pts:socPts,stars:function(id){var L=so(id).L||{},n=0;for(var k in L)n+=+(L[k]&&L[k][0])||0;return n},ustar:function(id,uk){var u=UK[uk];if(!u||!u.ls.length)return 0;return Math.min.apply(null,u.ls.map(function(l){return lessonStar(id,l[0])}))},town:function(id){return townOf(socPts(id))},
     /* 家長後台用：一個孩子的社會整體狀況 */
     report:function(id){var g=gradeOf(id)>=4?4:3,o=so(id),w=o.w||{},L=o.L||{},units=MAP[g].units.map(function(u){return {k:u.k,n:u.n,s:u.s,badge:unitBadge(id,u),master:unitMaster(id,u),ex:+((o.X||{})[u.k])||0,ls:u.ls.map(function(l){var r=L[l[0]];return {k:l[0],n:l[1],star:r?+r[0]||0:0,best:r&&r.length>1?+r[1]||0:0}})}}),
       wrong=Object.keys(w).filter(function(q){return Array.isArray(w[q])}).map(function(qid){var q=qById(qid),r=w[qid];return q?{q:q.q,a:q.t==='mi'?(CAP[q.a]||''):q.t==='mc'?q.a:q.t==='tf'?(q.a?'對':'錯'):'',lv:+r[0]||0,due:(+r[1]||0)<=dayN(),u:qid.split('-')[0]}:null}).filter(Boolean),

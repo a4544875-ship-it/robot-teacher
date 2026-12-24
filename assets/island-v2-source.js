@@ -5,6 +5,7 @@ var V2=(function(){
   var PATH='assets/';
   var META={
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
+    v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
     v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
@@ -23,7 +24,7 @@ var V2=(function(){
   function give(n){if(!isKid())return;roundPts+=n*10;Store.award(who,n*10,curGame);plusFx(n*10)}
   function talk(t,lang){if(muted||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=lang||'zh-TW';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
   function stop(){serial++;if(active){active.done=true;active=null}try{window.speechSynthesis.cancel()}catch(e){}}
-  function companion(m){return m.id==='v2post'?'owl':m.id==='v2fraction'?'fox':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
+  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'?'fox':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
   function world(s,body){
     s.root=gBody;gBody.innerHTML='<section class="v2world'+(s.meta.id==='swind'?' a23-science':'')+'" style="background-image:url('+PATH+s.meta.bg+'.webp)"><div class="v2hud"><span>'+s.meta.ico+' '+esc(s.meta.zh)+' · '+egrade+'年級</span><button id="v2Leave" aria-label="離開新版遊戲">← '+(s.meta.station?'回小島':'回選單')+'</button></div><div class="v2glass">'+body+'</div></section>';
     bind(el('#v2Leave'),'click',function(){var m=s.meta;stop();if(m.station)station(m);else backGameHome()});
@@ -59,7 +60,7 @@ var V2=(function(){
   }
   function next(s){if(!alive(s))return;if(s.index>=s.total){result(s);return}s.q=make(s);s.locked=false;render(s)}
   function options(s,q,visual){
-    var opts=mix(q.opts);el('#v2Task').innerHTML=(visual?'<div class="v2visual">'+visual+'</div>':'')+'<div class="v2options">'+opts.map(function(o,i){return '<button data-v2-option="'+i+'">'+(o.icon?'<span class="v2option-icon">'+o.icon+'</span>':'')+esc(o.label)+'</button>'}).join('')+'</div>';
+    var opts=mix(q.opts);el('#v2Task').innerHTML=(visual?'<div class="v2visual">'+visual+'</div>':'')+'<div class="v2options'+(q.big?' big':'')+'">'+opts.map(function(o,i){return '<button data-v2-option="'+i+'">'+(o.icon?'<span class="v2option-icon">'+o.icon+'</span>':'')+esc(o.label)+'</button>'}).join('')+'</div>';
     el('#v2Task').querySelectorAll('[data-v2-option]').forEach(function(b){bind(b,'click',function(){answer(s,!!opts[+b.dataset.v2Option].ok,q.why,b)})});
   }
   function choices(title,correct,wrong,why,visual,key){return {kind:'choice',title:title,opts:[{label:correct,ok:true}].concat(wrong.map(function(t){return {label:t,ok:false}})),why:why,visual:visual,key:key}}
@@ -153,7 +154,28 @@ var V2=(function(){
     var a=g<=2?2+rand(8):2+rand(8),b=g<=2?pick([2,3,4,5,8]):2+rand(8);
     if(g>=3&&i%8===7)return {kind:'array',mode:'div',total:a*b,cols:b,target:[a,b],title:'有 '+(a*b)+' 顆糖果，每排放 '+b+' 顆，可以排成幾排？把糖果排好。',why:(a*b)+' ÷ '+b+' = '+a+'，排成 '+a+' 排、每排 '+b+' 顆，剛好排完。'};
     return {kind:'array',mode:'mul',target:[a,b],title:'排出 '+a+' 排、每排 '+b+' 顆糖果，一共有幾顆？',why:a+' 排、每排 '+b+' 顆，就是 '+a+' × '+b+' = '+(a*b)+' 顆。'}}
+  /* ---- 字母魔法學院（自然發音）：大小寫、開頭字母、中間母音、拼字；只唸整個單字，不唸單獨的音（語音合成唸單音不準） ---- */
+  var PHW=[['cat','🐱','貓'],['dog','🐶','狗'],['pig','🐷','豬'],['bus','🚌','公車'],['sun','☀️','太陽'],['bed','🛏️','床'],['box','📦','盒子'],['hat','🎩','帽子'],['cup','☕','杯子'],['fox','🦊','狐狸'],['bag','👜','包包'],['map','🗺️','地圖'],['hen','🐔','母雞'],['bat','🦇','蝙蝠'],['ant','🐜','螞蟻'],['egg','🥚','蛋'],['ten','🔟','十'],['red','🔴','紅色'],['jet','✈️','噴射機'],['van','🚐','廂型車'],['web','🕸️','蜘蛛網'],['pen','🖊️','筆'],['leg','🦵','腿'],['mop','🧹','拖把'],['log','🪵','木頭'],['bug','🐛','蟲'],['nut','🥜','堅果'],['six','6️⃣','六'],['lip','👄','嘴唇'],['wig','💇','假髮']],
+    PHD=[['ship','🚢','船','sh'],['fish','🐟','魚','sh'],['shell','🐚','貝殼','sh'],['chick','🐥','小雞','ch'],['chair','🪑','椅子','ch'],['cheese','🧀','起司','ch'],['three','3️⃣','三','th'],['bath','🛁','洗澡','th'],['duck','🦆','鴨子','ck'],['sock','🧦','襪子','ck'],['clock','⏰','時鐘','ck'],['lunch','🍱','午餐','ch']],
+    PHC={b:'dpq',d:'bpq',p:'qbd',q:'pgd',g:'qjy',m:'nwh',n:'mhu',u:'nvw',a:'eoc',e:'aoc',i:'jlt',l:'ift',h:'nkb',f:'tkh',t:'fli',c:'kso',k:'chx',s:'czx',r:'nvh',w:'mvu',v:'wuy',y:'vjg',o:'aec',j:'igy',x:'kzs',z:'sxn'};
+  function phPick(s,list){var left=list.filter(function(w){return s.seen.indexOf(w[0])<0}),w=pick(left.length?left:list);s.seen.push(w[0]);return w}
+  function phonicsQ(i,g,s){var q=phonicsQ0(i,g,s);q.big=true;return q}
+  function phonicsQ0(i,g,s){var k=i%4;
+    if(k===0){var L=pick('abdefghmnqrtuy'.split('')),wr=PHC[L].split(''),up=i%8===0;
+      return up?choices('找出大寫「'+L.toUpperCase()+'」的小寫字母',L,wr,'大寫 '+L.toUpperCase()+' 的小寫是 '+L+'。','<div class="v2bigletter">'+L.toUpperCase()+'</div>')
+        :choices('找出小寫「'+L+'」的大寫字母',L.toUpperCase(),wr.map(function(c){return c.toUpperCase()}),'小寫 '+L+' 的大寫是 '+L.toUpperCase()+'。','<div class="v2bigletter">'+L+'</div>')}
+    if(k===1&&g>=3&&i%8===5){var d=phPick(s,PHD),dg=['sh','ch','th','ck'].filter(function(x){return x!==d[3]});
+      return {kind:'hear',say:d[0],title:'聽聽看：'+d[2]+'（'+d[0].replace(d[3],'__')+'）少了哪兩個字母？',visual:'<div class="v2bigemoji">'+d[1]+'</div><div class="v2bigletter sm">'+d[0].replace(d[3],'__')+'</div>',
+        opts:[{label:d[3],ok:true}].concat(dg.map(function(x){return {label:x,ok:false}})),why:d[0]+' 裡面是「'+d[3]+'」：'+d[0]+'。'}}
+    var w=phPick(s,k===2?PHW.filter(function(x){return /^[^aeiou][aeiou][^aeiou]$/.test(x[0])}):PHW),c0=w[0][0];
+    if(k===1)return {kind:'hear',say:w[0],title:'聽聽看：'+w[2]+'的英文是哪個字母開頭？',visual:'<div class="v2bigemoji">'+w[1]+'</div>',
+      opts:[{label:c0,ok:true}].concat(PHC[c0].split('').map(function(x){return {label:x,ok:false}})),why:w[0]+' 是「'+c0+'」開頭：'+c0+' - '+w[0].slice(1)+'。'};
+    if(k===2){var v=w[0][1],vs='aeiou'.split('').filter(function(x){return x!==v});vs=mix(vs).slice(0,3);
+      return {kind:'hear',say:w[0],title:'聽聽看：'+w[2]+'的中間是哪個母音？',visual:'<div class="v2bigemoji">'+w[1]+'</div><div class="v2bigletter sm">'+w[0][0]+' _ '+w[0].slice(2)+'</div>',
+        opts:[{label:v,ok:true}].concat(vs.map(function(x){return {label:x,ok:false}})),why:'中間是「'+v+'」：'+w[0].split('').join(' - ')+'，合起來就是 '+w[0]+'。'}}
+    return {kind:'spell',send:'完成拼字 ✨',title:'聽聽看，把字母拼成「'+w[2]+'」',hint:'先按「聽單字」，照聲音從第一個字母開始排。',word:w,why:w[0].split('').join(' - ')+'，合起來就是 '+w[0]+'。'}}
   function make(s){var m=s.meta,g=s.grade,i=s.index,lv=s.level,csub=m.station?null:m.id==='v2post'?'e':m.sub==='math'?'m':null,CL=csub&&isKid()&&PGX&&PGX.chal?PGX.chal(who,csub):0;g=Math.min(6,g+CL);/* 挑戰等級越高，題目照高年級出 */
+    if(m.id==='v2phonics')return phonicsQ(i,g,s);
     if(m.id==='v2post'){
       var list=Learn.boost(poolW(),false),remaining=list.filter(function(w){return s.seen.indexOf(w[0])<0}),w=Learn.pick(remaining.length?remaining:list);s.seen.push(w[0]);var stage=g>=3&&(CL>=2?i%3!==0:i%2===1)?'spell':'delivery';
       if(stage==='spell')return {kind:'spell',title:'包裹標籤掉了！拼出「'+w[2]+'」。',hint:'點字母放到標籤上；點已放的字母可以收回。',word:w,why:w[0]+' 的意思是「'+w[2]+'」。'};
@@ -206,13 +228,14 @@ var V2=(function(){
   function render(s){if(!alive(s))return;var q=s.q;frame(s,q);var t=el('#v2Task');
     var heading=el('.v2question');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
     if(q.kind==='choice'){options(s,q,q.visual);return}
+    if(q.kind==='hear'){options(s,q,q.visual);t.insertAdjacentHTML('afterbegin','<div class="v2options"><button id="v2Listen">🔊 再聽一次</button></div>');bind(el('#v2Listen'),'click',function(){talk(q.say,'en-US')});setTimeout(function(){if(!s.locked)talk(q.say,'en-US')},350);return}
     if(q.kind==='delivery'){
       options(s,q,'<div class="v2airship">🛩️</div>');t.insertAdjacentHTML('afterbegin','<div class="v2options"><button id="v2Listen">🔊 聽單字</button><button id="v2Reveal">💡 顯示單字</button></div><div class="v2word" id="v2Word" hidden>'+esc(q.word[0])+'</div>');
       bind(el('#v2Listen'),'click',function(){talk(q.word[0],'en-US')});bind(el('#v2Reveal'),'click',function(){el('#v2Word').hidden=false});return;
     }
     if(q.kind==='spell'){
       var chars=q.word[0].split(''),tiles=mix(chars.map(function(c,j){return {c:c,id:j}})),chosen=[];
-      t.innerHTML='<div class="v2visual"><div class="v2parcel">'+q.word[1]+'</div></div><button class="v2action" id="v2Listen">🔊 聽單字</button><div class="v2slots" id="v2Slots"></div><div class="v2letters" id="v2Letters"></div><button class="v2action" id="v2Send">貼標籤，送出包裹</button>';
+      t.innerHTML='<div class="v2visual"><div class="v2parcel">'+q.word[1]+'</div></div><button class="v2action" id="v2Listen">🔊 聽單字</button><div class="v2slots" id="v2Slots"></div><div class="v2letters" id="v2Letters"></div><button class="v2action" id="v2Send">'+esc(q.send||'貼標籤，送出包裹')+'</button>';
       function draw(){el('#v2Slots').innerHTML=chars.map(function(_,j){return '<button class="v2slot" data-slot="'+j+'" aria-label="'+(chosen[j]?'收回字母 '+chosen[j].c:'第 '+(j+1)+' 個字母')+'">'+(chosen[j]?chosen[j].c:'')+'</button>'}).join('');el('#v2Letters').innerHTML=tiles.map(function(v){return '<button class="v2letter" data-tile="'+v.id+'"'+(chosen.some(function(x){return x.id===v.id})?' disabled':'')+'>'+v.c+'</button>'}).join('');el('#v2Send').disabled=chosen.length!==chars.length;
         el('#v2Letters').querySelectorAll('[data-tile]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;chosen.push(tiles.filter(function(v){return v.id===+b.dataset.tile})[0]);sfx('tap');draw()})});el('#v2Slots').querySelectorAll('[data-slot]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;if(chosen[+b.dataset.slot]){chosen.splice(+b.dataset.slot,1);draw()}})})}
       bind(el('#v2Listen'),'click',function(){talk(q.word[0],'en-US')});bind(el('#v2Send'),'click',function(){answer(s,chosen.map(function(x){return x.c}).join('')===q.word[0],q.why)});draw();return;

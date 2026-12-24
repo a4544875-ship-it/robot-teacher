@@ -62,3 +62,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* 大門上的歡迎卡占滿整行，不要擠成半格 */
 #gatesBox>.v2welcome{grid-column:1/-1}
+
+/* 字母魔法學院 */
+.v2bigletter{font-family:var(--font-en,inherit);font-size:min(28vw,128px);font-weight:800;line-height:1;color:#3b2f8f;text-shadow:0 4px 0 #d9d0ff;text-align:center}
+.v2bigletter.sm{font-size:min(14vw,60px);letter-spacing:.12em;margin-top:6px}
+.v2bigemoji{font-size:min(26vw,110px);line-height:1.1;text-align:center}
+.v2options.big button{font-family:var(--font-en,inherit);font-size:32px;font-weight:800;min-height:64px;color:#3b2f8f}

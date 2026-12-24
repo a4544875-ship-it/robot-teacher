@@ -21,6 +21,10 @@ var ET={slime:{hp:1,sp:1,sz:66},bucket:{hp:1.2,sp:.95,sz:68},blue:{hp:1.1,sp:1,s
 var WAVES=[[['slime',6]],[['slime',4],['bucket',4],['cat',2]],[['ghost',5],['blue',5]],[['cyclops',4],['flame',6],['bat',3]],
   [['snow',5],['fire',4],['boar',2]],[['yeti',3],['red',4],['ice',3],['ghost',6]],[['purple',3],['wizard',4],['kslime',2],['boss',1]]];
 var NW=WAVES.length;
+/* 今日城堡挑戰：每天固定一種特殊規則（大家同一天玩到的一樣），用日期當種子 */
+var MODS={fast:{n:'⚡ 搗蛋怪跑得比較快',sp:1.2},rich:{n:'💎 魔法石大放送：一開始就有 14 顆',gems:14},fragile:{n:'🏰 城堡只有 6 顆心',hp:6},tough:{n:'🛡️ 搗蛋怪比較耐打',hpm:1.25}},MODK=['fast','rich','fragile','tough'];
+function hashS(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rngOf(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
 /* 魔法塔：c 價錢、r 射程、cd 冷卻秒數、d 傷害 */
 var TW=[null,
   {n:'字母魔法塔',s:'連發魔法方塊',c:4,r:190,cd:.55,d:2,col:'#5fd3ff'},
@@ -79,6 +83,9 @@ var CSS='.td{display:grid;gap:10px;justify-items:center;-webkit-user-select:none
 '.tdmod .o button.ok{background:#c9f5cf;border-color:#46b65a}.tdmod .o button.no{background:#ffd9d6;border-color:#e2584c}'+
 '.tdmod .act{width:100%;margin-top:8px;background:#7c6cf0;border-color:#7c6cf0;color:#fff}.tdmod .act.alt{background:#fff;color:#5b4fc0}'+
 'body.tdplay header.top{display:none}'+
+'.tdhud button.met{position:relative;display:inline-flex;align-items:center;gap:2px}.tdhud button.met small{font-size:10px;font-weight:800;color:#7a5a00}.tdhud button.met.ready{background:#ffd54a;animation:tdglow 1s ease-in-out infinite}'+
+'@keyframes tdglow{50%{box-shadow:0 0 0 5px rgba(255,213,74,.55)}}.tdstage.shake{animation:tdshake .45s}@keyframes tdshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}'+
+'.tdstart .box{max-width:360px;text-align:left}.tdstart h3{text-align:center}.tdday{background:#f3eeff;border-radius:14px;padding:10px 12px;margin-top:10px}.tdday h4{margin:0 0 4px;font-size:16px}.tdday .rule{font-weight:800;color:#b5520a;margin:2px 0 6px}.tdday ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.tdday li{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.tdday .tip{font-size:12px;color:#6a5bc0;margin:6px 0 0}'+
 '.tdload{padding:40px 10px;text-align:center;font-size:18px;font-weight:700;color:#6a5bc0}'+
 '@keyframes tdban{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}'+
 '@keyframes tdbump{50%{transform:scale(1.25)}}@keyframes tdbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}'+
@@ -105,14 +112,14 @@ function start(root,api){stop();
 
 function build(root,api){
   var s=S={api:api,root:root,run:true,paused:false,fast:false,t:0,hp:10,gems:8,wave:0,state:'prep',prep:25,spawn:[],spawnT:0,
-    en:[],tw:{},pr:[],fx:[],txt:[],right:0,asked:0,streak:0,seen:{},q:null,lock:0,menu:null,boss:null,rvDone:{},raf:0,last:0,popT:0,kills:0};
+    en:[],tw:{},pr:[],fx:[],txt:[],right:0,asked:0,streak:0,seen:{},q:null,lock:0,menu:null,boss:null,rvDone:{},raf:0,last:0,popT:0,kills:0,mc:0,metReady:false,mod:{},daily:false,rng:Math.random};
   root.innerHTML='';
   var wrap=el('div','td');root.appendChild(wrap);
   var stage=el('div','tdstage');wrap.appendChild(stage);
   var cv=el('canvas');cv.width=W;cv.height=H;cv.setAttribute('role','img');cv.setAttribute('aria-label','魔法城堡戰場：點發光的圓台可以蓋魔法塔');stage.appendChild(cv);
   s.cv=cv;s.cx=cv.getContext('2d');s.stage=stage;
   var hud=el('div','tdhud','<span class="tdpill" id="tdHp">❤️ 10</span><span class="tdpill gem" id="tdGem">'+gemI()+' 8</span><span class="tdpill" id="tdWave" title="第幾波"><span class="wi">🌊 </span>1/'+NW+'</span><span class="sp"></span>'+
-    (api.toggleMute?'<button id="tdSnd" aria-label="聲音開關">'+(api.muted&&api.muted()?'🔇':'🔊')+'</button>':'')+'<button id="tdFast" aria-pressed="false" aria-label="加速">⏩</button><button id="tdPause" aria-label="暫停">⏸️</button>');
+    '<button id="tdMet" class="met" aria-label="流星魔法：連續答對 5 題可以用">☄️<small>0/5</small></button>'+(api.toggleMute?'<button id="tdSnd" aria-label="聲音開關">'+(api.muted&&api.muted()?'🔇':'🔊')+'</button>':'')+'<button id="tdFast" aria-pressed="false" aria-label="加速">⏩</button><button id="tdPause" aria-label="暫停">⏸️</button>');
   stage.appendChild(hud);
   s.tip=el('div','tdtip');stage.appendChild(s.tip);
   s.fb=el('div','tdqf');s.fb.id='tdFb';s.fb.setAttribute('aria-live','polite');stage.appendChild(s.fb);
@@ -126,6 +133,7 @@ function build(root,api){
   hud.querySelector('#tdFast').addEventListener('click',function(){s.fast=!s.fast;this.setAttribute('aria-pressed',s.fast?'true':'false');api.sfx('tap')});
   var sb=hud.querySelector('#tdSnd');if(sb)sb.addEventListener('click',function(){api.toggleMute();sb.textContent=api.muted()?'🔇':'🔊';if(window.TDA)TDA.tick()});
   hud.querySelector('#tdPause').addEventListener('click',function(){api.sfx('tap');pause(true)});
+  s.met=hud.querySelector('#tdMet');s.met.addEventListener('click',cast);
   q.querySelector('#tdOpts').addEventListener('click',onAns);
   q.querySelector('#tdAsk').addEventListener('click',function(e){if(e.target.closest('.say')&&s.q&&s.q.speak)api.speak(s.q.speak)});
   s.onVis=function(){if(document.hidden&&s.run&&!s.paused&&!s.over)pause(true)};document.addEventListener('visibilitychange',s.onVis);
@@ -133,7 +141,8 @@ function build(root,api){
   if(innerWidth<=600&&innerHeight<=820)document.body.classList.add('tdplay');
   newQ();hudUp();prepUI();fit();s.onRs=function(){fit();closeMenu()};window.addEventListener('resize',s.onRs);
   s.onDoc=function(e){if(S&&S.menu&&!S.menu.el.contains(e.target)&&e.target!==S.cv)closeMenu()};document.addEventListener('pointerdown',s.onDoc,true);
-  api.say('答對題目拿魔法石，蓋魔法塔保護城堡！','happy');
+  api.say('答對題目拿魔法石，蓋魔法塔保護城堡！','happy');metUp();
+  if(api.daily)startMenu();
   if(window.TDA){TDA.start(function(){return api.muted?api.muted():false},api.audio);mus(true)}
   /* 點畫面任何地方（題目、按鈕、戰場）都順便喚醒聲音，iPhone 需要手指點了才能出聲 */
   wrap.addEventListener('pointerdown',function(){if(window.TDA)TDA.resume()},true);
@@ -168,14 +177,14 @@ function newQ(){var s=S;s.q=s.api.q(s.seen);s.asked++;s.tries=0;
   o.innerHTML=s.q.opts.map(function(x,i){return '<button type="button" data-i="'+i+'">'+x.h+'</button>'}).join('');
   s.fb.innerHTML='';
   if(s.q.speak&&!s.q.rev)s.api.speak(s.q.speak)}
-function onAns(e){var s=S,b=e.target.closest('button');if(!b||!s||s.lock>0||s.over)return;
+function onAns(e){var s=S,b=e.target.closest('button');if(!b||!s||s.lock>0||s.over||s.modal)return;
   var x=s.q.opts[+b.dataset.i],btns=s.qel.querySelectorAll('#tdOpts button'),fb=s.fb;
   btns.forEach(function(bt,i){if(s.q.opts[i].ok)bt.classList.add('ok');else if(bt===b)bt.classList.add('no');else bt.classList.add('dim')});
   s.q.mark(x.ok);
-  if(x.ok){s.right++;s.streak++;var g=2+(s.streak%3===0?1:0);addGems(g,b);s.api.award(1);s.api.sfx('ok');
+  if(x.ok){s.right++;s.streak++;if(!s.metReady&&++s.mc>=5){s.metReady=true;setTimeout(function(){if(S===s)banner('☄️ 流星魔法準備好了！','按上面的 ☄️ 打倒所有搗蛋怪')},500)}metUp();var g=2+(s.streak%3===0?1:0);addGems(g,b);s.api.award(1);s.api.sfx('ok');
     if(s.q.sub==='e')s.api.speak(s.q.speak);
     fb.innerHTML='<b>答對了！+'+g+' 魔法石</b>'+(g>2?'（連續 3 題加 1）':'');s.lock=.45}
-  else{s.streak=0;s.api.sfx('no');
+  else{s.streak=0;if(!s.metReady)s.mc=0;metUp();s.api.sfx('no');
     fb.innerHTML='正確答案是「'+esc(s.q.ans)+'」'+(s.q.why&&s.q.why!==s.q.ans?'<br>'+esc(s.q.why):'')+'<span class="bar"><i style="animation-duration:2.6s"></i></span>';s.lock=2.6}
   var sk=s.qel.querySelector('#tdStreak');sk.textContent=s.streak>=2?'🔥 連續 '+s.streak+' 題':'';
   s.pendingQ=true}
@@ -203,7 +212,7 @@ function startWave(early){var s=S;if(s.state!=='prep')return;
   closeMenu();s.state='wave';var list=[];WAVES[s.wave].forEach(function(x){for(var i=0;i<x[1];i++)list.push(x[0])});
   var boss=list.indexOf('boss');if(boss>=0)list.splice(boss,1);
   /* 打散，但同類放附近比較好看 */
-  s.spawn=list.map(function(t,i){return {t:t,k:i+Math.random()*3}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.t});
+  s.spawn=list.map(function(t,i){return {t:t,k:i+s.rng()*3}}).sort(function(a,b){return a.k-b.k}).map(function(x){return x.t});
   if(boss>=0)s.spawn.splice(Math.floor(s.spawn.length/2),0,'boss');
   s.spawnT=.3;prepUI();hudUp();
   banner(s.wave===NW-1?'👑 魔王波！':'第 '+(s.wave+1)+' 波來了！',s.wave===NW-1?'混亂大魔王要來搶城堡的魔法寶石了':'');
@@ -213,7 +222,7 @@ function waveClear(){var s=S;s.wave++;
   s.state='prep';s.prep=7;addGems(3);banner('擋住了！','魔法石 +3，下一波馬上來');jin('clear','win');prepUI();hudUp()}
 function spawnOne(t){var s=S,w=s.wave,hb=(8+6*w+(w>=4?5*(w-3):0))*[1,1.25,1.5][s.api.tier|0]*(s.hp<=4?.8:1);/* 後面幾波比較硬；進階、高手等級怪物比較耐打 *//* 心剩 4 顆以下，怪物血量打八折，讓卡住的孩子還有機會 */
   if(t==='boss'){var bh=420*[1,1.25,1.5][s.api.tier|0],b={t:'boss',boss:1,hp:bh,mx:bh,sp:28,s:0,sz:150,slow:0,poi:0,poiT:0,dmg:5,ph:Math.random()*6,sum:6};s.en.push(b);s.boss=b;banner('👑 混亂大魔王出現了！','集中火力打倒它！');snd('boss');if(window.TDA)TDA.boss(true);return}
-  var e=ET[t];s.en.push({t:t,hp:hb*e.hp,mx:hb*e.hp,sp:62*e.sp,s:-10,sz:e.sz,slow:0,poi:0,poiT:0,dmg:e.dmg||1,ph:Math.random()*6})}
+  var e=ET[t],hm=s.mod.hpm||1,sm=s.mod.sp||1;s.en.push({t:t,hp:hb*e.hp*hm,mx:hb*e.hp*hm,sp:62*e.sp*sm,s:-10,sz:e.sz,slow:0,poi:0,poiT:0,dmg:e.dmg||1,ph:Math.random()*6})}
 
 /* ---------- 蓋塔選單 ---------- */
 function onTap(ev){var s=S;if(!s||s.over||s.paused)return;var r=s.cv.getBoundingClientRect(),x=(ev.clientX-r.left)*W/r.width,y=(ev.clientY-r.top)*H/r.height;
@@ -236,6 +245,26 @@ function openMenu(i){var s=S;closeMenu();var p=PADS[i],t=s.tw[i],m=el('div','tdm
 function upCost(t){var c=TW[t.k].c;return t.lv===1?Math.ceil(c*1.2):Math.ceil(c*1.6)}
 function build1(i,k){var s=S,w=TW[k];if(s.gems<w.c)return;s.gems-=w.c;s.tw[i]={k:k,lv:1,cd:.2,kills:0,pop:0};closeMenu();hudUp(true);prepUI();
   var p=PADS[i];ring(p[0],p[1]-20,w.col,80);snd('build','win');toastTxt(p[0],p[1]-110,w.n+'！','#fff')}
+
+/* ---------- 開場：一般模式／今日城堡挑戰（顯示兄弟今天的成績） ---------- */
+function startMenu(){var s=S,api=s.api,dk=api.daily.key(),mk=MODK[hashS(dk)%MODK.length],m=MODS[mk],b=api.daily.board()||[];s.modal=true;
+  var rows=b.length?b.map(function(r){return '<li><b>'+esc(r.name)+'</b><span>'+(r.score!=null?r.score+' 分'+(r.win?' 🏆':''):'今天還沒挑戰')+'</span></li>'}).join(''):'<li><span>今天還沒有人挑戰</span></li>';
+  var md=el('div','tdmod tdstart','<div class="box"><h3>🏰 魔法城堡保衛戰</h3><button class="act" type="button" data-m="n">⚔️ 一般模式</button>'+
+    '<div class="tdday"><h4>📅 今日城堡挑戰</h4><p class="rule">'+m.n+'</p><ul>'+rows+'</ul><p class="tip">每天規則都不一樣，看誰今天守得最好！分數＝過關 1000＋剩下的心 ×50＋答對 ×10</p></div>'+
+    '<button class="act alt" type="button" data-m="d">📅 挑戰今日城堡</button></div>');
+  md.addEventListener('click',function(e){var bt=e.target.closest('[data-m]');if(!bt)return;api.sfx('tap');md.remove();s.modal=false;if(bt.dataset.m==='d')applyDaily(dk,mk);s.last=performance.now()});
+  s.stage.appendChild(md)}
+function applyDaily(dk,mk){var s=S,m=MODS[mk];s.daily=true;s.mod=m;s.rng=rngOf(hashS(dk+'/td'));if(m.hp)s.hp=m.hp;if(m.gems)s.gems=m.gems;hudUp();prepUI();banner('📅 今日城堡挑戰',m.n)}
+
+/* ---------- 流星魔法：連續答對 5 題可以放一次，打倒畫面上所有小怪（魔王扣一大段血） ---------- */
+function metUp(){var s=S;if(!s||!s.met)return;s.met.classList.toggle('ready',s.metReady);s.met.querySelector('small').textContent=s.metReady?'GO':s.mc+'/5'}
+function cast(){var s=S;if(!s||s.over||s.modal||s.paused)return;
+  if(!s.metReady){s.api.sfx('tap');s.api.say('連續答對 5 題，就能放流星魔法！（現在 '+s.mc+' 題）','think');return}
+  if(!s.en.some(function(e){return e.hp>0&&e.s>=0})){s.api.say('等搗蛋怪出現再用流星魔法吧！','think');return}
+  s.metReady=false;s.mc=0;metUp();snd('meteor');s.fx.push({k:'met',t:0,d:.55,x0:80,y0:-60,x1:380,y1:600})}
+function metHit(){var s=S;s.en.forEach(function(e){if(e.hp<=0)return;hit(e,e.boss?e.mx*.12:e.mx*.7+10,null)});
+  ring(380,600,'#ffb347',260);ring(380,600,'#fff36b',180);snd('boom');poof(380,600,'#ffcf6b');toastTxt(360,520,'☄️ 流星魔法！','#fff36b');
+  if(!s.api.reduced){s.stage.classList.remove('shake');void s.stage.offsetWidth;s.stage.classList.add('shake')}}
 
 /* ---------- 封印咒語（複習之前答錯的題目） ---------- */
 function review(items,done){var s=S,i=-1,got=0,m=el('div','tdmod');m.setAttribute('role','dialog');m.setAttribute('aria-label','封印咒語');s.stage.appendChild(m);s.modal=true;
@@ -264,6 +293,8 @@ function end(win,quit){var s=S;if(s.over)return;s.over=true;closeMenu();
     title:win?'城堡守住了！':quit?'先休息一下':'城堡被攻破了！',
     text:(win?'你打倒了混亂大魔王，':'你撐到了第 '+Math.min(NW,s.wave+1)+' 波，')+'答對 '+s.right+' 題、打倒 '+s.kills+' 隻搗蛋怪。'+(win?'剩下 '+s.hp+' 顆心！':'多答題、多蓋塔，下次一定守得住！'),
     say:win?'太厲害了！城堡守住了！':'再挑戰一次，一定可以！'};
+  if(s.daily&&!quit&&s.api.daily){var sc=(win?1000:s.wave*100)+s.hp*50+s.right*10,best=s.api.daily.save({score:sc,win:win,hp:s.hp,right:s.right,wave:s.wave});
+    o.text+='今日城堡挑戰 '+sc+' 分'+(best&&best>sc?'（你今天最高 '+best+' 分）':best===sc?'，是你今天的最高分！':'')}
   setTimeout(function(){if(!s.api.alive())return;stop();s.api.finish(o)},quit?0:1600)}
 function banner(t,sub){var s=S;var b=el('div','tdban',esc(t)+(sub?'<small>'+esc(sub)+'</small>':''));s.stage.appendChild(b);setTimeout(function(){b.remove()},1850)}
 
@@ -321,7 +352,7 @@ function step(dt){var s=S;s.t+=dt;
     else if(s.t-s.popT>.08){s.popT=s.t;snd('kill','pop',.8)}}}
   stepFx(dt)}
 function stepFx(dt){var s=S;
-  for(var i=s.fx.length-1;i>=0;i--){var f=s.fx[i];f.t+=dt;if(f.k==='dot'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt}if(f.t>=f.d)s.fx.splice(i,1)}
+  for(var i=s.fx.length-1;i>=0;i--){var f=s.fx[i];f.t+=dt;if(f.k==='met'&&f.t>=f.d&&!f.hit){f.hit=1;metHit()}if(f.k==='dot'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=260*dt}if(f.t>=f.d)s.fx.splice(i,1)}
   for(var j=s.txt.length-1;j>=0;j--){var t=s.txt[j];t.a+=dt;t.y-=30*dt;if(t.a>1.1)s.txt.splice(j,1)}}
 function hit(e,d,src,dot){if(e.hp<=0)return;e.hp-=d;if(!dot)e.hurt=.12;if(e.hp<=0&&src)src.kills++}
 
@@ -349,6 +380,10 @@ function draw(){var s=S,x=s.cx;x.drawImage(s.bg,0,0);
     else if(f.k==='dot'){x.globalAlpha=1-k;x.fillStyle=f.col;x.beginPath();x.arc(f.x,f.y,6,0,Math.PI*2);x.fill()}
     else if(f.k==='zap'){x.globalAlpha=1-k;x.strokeStyle='#fff36b';x.lineWidth=5;x.shadowColor='#ffe600';x.shadowBlur=14;x.beginPath();
       f.pts.forEach(function(p,i){if(!i){x.moveTo(p[0],p[1]);return}var a=f.pts[i-1];for(var j=1;j<=4;j++){var tt=j/4;x.lineTo(a[0]+(p[0]-a[0])*tt+(j<4?(Math.random()-.5)*22:0),a[1]+(p[1]-a[1])*tt+(j<4?(Math.random()-.5)*22:0))}});x.stroke()}
+    else if(f.k==='met'){var mx=f.x0+(f.x1-f.x0)*k,my=f.y0+(f.y1-f.y0)*k;x.globalAlpha=1;
+      var gr=x.createLinearGradient(mx,my,mx-160,my-260);gr.addColorStop(0,'rgba(255,240,150,.95)');gr.addColorStop(.4,'rgba(255,140,60,.7)');gr.addColorStop(1,'rgba(200,80,255,0)');
+      x.strokeStyle=gr;x.lineCap='round';x.lineWidth=46;x.beginPath();x.moveTo(mx,my);x.lineTo(mx-150,my-250);x.stroke();
+      x.fillStyle='#fff6c8';x.shadowColor='#ffb347';x.shadowBlur=40;x.beginPath();x.arc(mx,my,30,0,Math.PI*2);x.fill()}
     else if(f.k==='roar'){x.globalAlpha=1-k;x.strokeStyle='#ffb36b';x.lineWidth=7;var mx=f.x+(f.tx-f.x)*k,my=f.y+(f.ty-f.y)*k;for(var r=0;r<3;r++){x.beginPath();x.arc(mx,my,14+r*12,0,Math.PI*2);x.stroke()}}
     x.restore()});
   s.txt.forEach(function(t){x.save();x.globalAlpha=Math.max(0,1-t.a/1.1);x.font='bold 30px sans-serif';x.textAlign='center';x.lineWidth=6;x.strokeStyle='rgba(40,25,90,.85)';x.strokeText(t.t,t.x,t.y);x.fillStyle=t.col;x.fillText(t.t,t.x,t.y);x.restore()});
