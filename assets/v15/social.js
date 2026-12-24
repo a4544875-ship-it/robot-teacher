@@ -996,11 +996,13 @@ function station(u){var id=C.who();C.shell('社會小鎮');C.title(u.n);var B=C.
   h+='<div class="soc-rw'+(bd?'':' off')+'"><img src="'+img('badge')+'" alt=""><div><b>'+(bd?'已得到「'+esc(u.n)+'」徽章':'過關獎勵：「'+esc(u.n)+'」家鄉徽章')+'</b><br>'+(bd?'收在家鄉護照裡了。':'集滿徽章，家鄉護照就會越來越豐富。')+'</div></div></div>';
   B.innerHTML=h;
   B.querySelectorAll('[data-l]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');var lk=b.dataset.l;play(u,lk,buildRound(id,u,lk))})});
-  var exb=B.querySelector('[data-ex]');if(exb)exb.addEventListener('click',function(){if(exb.disabled)return;C.sfx('win');play(exU(u),null,buildExam(u))});
+  var exb=B.querySelector('[data-ex]');if(exb)exb.addEventListener('click',function(){if(exb.disabled)return;C.sfx('win');needEx(function(){play(exU(u),null,buildExam(u))})});
   C.say('選一課開始！','happy');
 }
 /* 單元大考驗（v16）：拿到徽章後開放，整個單元混合 10 題，答對一題 20 分；全對 3 顆紫星＋金徽章 */
 function exU(u){var o={};for(var k in u)o[k]=u[k];o.ex=1;o.base=u;return o}
+/* 大考驗題庫第一次用到才載入（主程式提供 needExpert） */
+function needEx(cb){if(C.needExpert)C.needExpert('soc',cb);else cb()}
 function buildExam(u){var X=(window.EXPERT&&EXPERT.soc&&EXPERT.soc[u.k])||[];if(X.length>=8)return shuf(X.map(function(r,i){var q=typeof r[1]==='boolean'?T(r[0],r[1],r[2]):M(r[0],r[1],r[2],r[3]);q.id='X'+u.k+':'+i;q.lk='X'+u.k;q.xp=1;return q})).slice(0,10);
   var pool=[];u.ls.forEach(function(l){(BANK[l[0]]||[]).forEach(function(q){pool.push(q)})});return shuf(pool).slice(0,10)}
 function buildRound(id,u,lk){var pool=(BANK[lk]||[]).slice(),N=Math.min(8,pool.length),pick=[];
@@ -1093,7 +1095,7 @@ function play(u,lk,qs,opt){var id=C.who(),B=(opt&&opt.host)||C.body(),i=0,right=
     if(first)h+='<p class="soc-exrw">第一次過關：家鄉幣 +30</p>';
     h+='<div class="row"><button class="a" id="socAgain">再挑戰</button><button class="b" id="socSt">回到這一站</button><button class="b" id="socMap">回地圖</button></div></div>';
     B.innerHTML=h;C.sfx('win');try{C.confetti(B.querySelector('.soc-stars'),st*14+8)}catch(e){}
-    B.querySelector('#socAgain').addEventListener('click',function(){C.sfx('tap');play(u,null,buildExam(u.base||u))});
+    B.querySelector('#socAgain').addEventListener('click',function(){C.sfx('tap');needEx(function(){play(u,null,buildExam(u.base||u))})});
     B.querySelector('#socSt').addEventListener('click',function(){C.sfx('tap');station(u.base||u)});
     B.querySelector('#socMap').addEventListener('click',function(){C.sfx('tap');C.goHome()});
     C.say(gold?'拿到金徽章了！太厲害了！':st>=1?'大考驗過關了！':'大考驗比較難，多練習幾次一定可以！','happy')}

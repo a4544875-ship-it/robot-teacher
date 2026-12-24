@@ -1651,15 +1651,12 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/v14/care.js?v=14.1.0"></script>
 <script src="assets/v44/sfx.js?v=1.0.0"></script>
 <script src="assets/v45/cny.js?v=1.0.0"></script>
-<script src="assets/v15/social.js?v=27.5.0"></script>
+<script src="assets/v15/social.js?v=27.6.0"></script>
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
 <script src="assets/v41/frame-budget.js?v=41.0.0"></script>
 <script src="assets/v15/adv.js?v=42.0.0"></script>
 <script src="assets/v15/town.js?v=40.0.0"></script>
-<script src="assets/v16/expert-sci.js?v=16.3.0"></script>
-<script src="assets/v16/expert-soc.js?v=16.3.0"></script>
-<script src="assets/v16/expert-en.js?v=16.3.0"></script>
 <script src="assets/v17/cover.js?v=17.0.0"></script>
 <script src="assets/v18/gate.js?v=18.5.0"></script>
 <script src="assets/mobile-magic/ui.js?v=4.4.0"></script>
@@ -5783,6 +5780,14 @@ if(window.English25){
   return {map:map,stop:stop,STG:STG,WORLDS:WORLDS,ft:ft,menu:menu,st:stPlay,mb:mbPlay,MB_G:MB_G,mbQs:mbQs,tdQ:tdQ};
 })();
 GAME_FN.obby=function(g){OB.map(g)};STN.forEach(function(s){GAME_FN[s.id]=function(g){stMenu(g)}});['kart','shoot','meteor','tug','tower','boss','diner','mbingo','msnake','mbond','mcmp','scisprint','scisort','sciorder','scimatch'].forEach(function(id){GAME_FN[id]=function(g){OB.menu(g)}});
+/* ========== v146 載入加速：高手關難題庫（英文、自然、社會共約 105 KB）改成第一次進高手關才載入 ========== */
+var EXL={};
+function needExpert(kind,cb){if(window.EXPERT&&EXPERT[kind])return cb();if(EXL[kind]){EXL[kind].push(cb);return}EXL[kind]=[cb];
+  var sc=document.createElement('script');sc.src='assets/v16/expert-'+kind+'.js?v=16.3.0';
+  sc.onload=sc.onerror=function(){var l=EXL[kind]||[];EXL[kind]=null;l.forEach(function(f){try{f()}catch(e){console.error(e)}})};document.head.appendChild(sc)}
+(function(){var sx0=sxRun,en0=enXRun;
+  sxRun=function(k,back){needExpert('sci',function(){sx0(k,back)})};
+  enXRun=function(si){needExpert('en',function(){en0(si)})};})();
 /* ========== 魔法城堡保衛戰（v43）：塔防。答對題目換魔法石、蓋魔法塔擋搗蛋怪。程式在 assets/v43/td.js，第一次玩才載入 ========== */
 (function(){
   var TDV='1.3.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然'],['td_so','soc','社會']],ld=0,wait=[];
@@ -6379,7 +6384,7 @@ var SOCX=null;
 if(window.SocialFactory)try{(function(){
   GAMES.push({id:'soc',sub:'soc',hide:true,cls:'g23',ico:'',zh:'社會小鎮',en:'Social',d:''});
   var subPts0=subPts;subPts=function(d,sub){var g=(d&&d.byGame)||{},so=0;for(var id in g)if(id==='soc')so+=+g[id].pts||0;if(sub==='soc')return so;var r=subPts0(d,sub);return sub==='en'?Math.max(0,r-so):r};
-  SOCX=window.SocialFactory({afterHome:function(gb){if(window.__tdSocCard)window.__tdSocCard(gb)},Store:Store,PGX:function(){return PGX},isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,kidName:function(){return nm()},egrade:function(){return egrade},
+  SOCX=window.SocialFactory({needExpert:needExpert,afterHome:function(gb){if(window.__tdSocCard)window.__tdSocCard(gb)},Store:Store,PGX:function(){return PGX},isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,kidName:function(){return nm()},egrade:function(){return egrade},
     shell:shell,body:function(){return gBody},title:function(t){$('#gTitle').textContent=t},prog:function(t){$('#gProg').textContent=t},award:award,
     finishBonus:function(score,total){var x=Store.finishGame(who,'soc',{score:score,total:total,roundPts:roundPts,eg:egrade});Learn.play('soc');return x},
     goHome:function(){gOpen='soc';backGameHome()},addCleanup:function(f){var c0=cleanupGame;cleanupGame=function(){try{f()}catch(e){}return c0.apply(this,arguments)}}});
