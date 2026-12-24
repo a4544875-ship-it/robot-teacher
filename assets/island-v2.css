@@ -68,3 +68,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .v2bigletter.sm{font-size:min(14vw,60px);letter-spacing:.12em;margin-top:6px}
 .v2bigemoji{font-size:min(26vw,110px);line-height:1.1;text-align:center}
 .v2options.big button{font-family:var(--font-en,inherit);font-size:32px;font-weight:800;min-height:64px;color:#3b2f8f}
+/* 魔法星餐廳收銀台：沒有圖時用 CSS 畫 Q 版錢幣 */
+.v2pile{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.v2money{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-en,inherit);font-weight:900;color:#4a3300;flex:none}
+.v2money.coin{width:58px;height:58px;border-radius:50%;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.55),0 3px 6px rgba(0,0,0,.2);font-size:20px}
+.v2money.c1{background:radial-gradient(circle at 35% 30%,#f3c08a,#b8703a);width:46px;height:46px;font-size:17px}
+.v2money.c5{background:radial-gradient(circle at 35% 30%,#f4f6f8,#a9b3bd);width:52px;height:52px}
+.v2money.c10{background:radial-gradient(circle at 35% 30%,#f4f6f8,#a9b3bd);border:4px solid #e6c55a;width:58px;height:58px}
+.v2money.c50{background:radial-gradient(circle at 35% 30%,#fff1a6,#d4a017);width:66px;height:66px;font-size:22px}
+.v2money.bill{width:104px;height:54px;border-radius:8px;font-size:24px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:inset 0 0 0 4px rgba(255,255,255,.45),0 3px 6px rgba(0,0,0,.2)}
+.v2money.b100{background:linear-gradient(135deg,#ff7a7a,#d93d3d)}.v2money.b500{background:linear-gradient(135deg,#c99063,#8a5530)}.v2money.b1000{background:linear-gradient(135deg,#6fa8ff,#2f62d6)}
+.v2money.sm.coin{transform:scale(.85)}.v2money.sm.bill{width:86px;height:44px;font-size:20px}
+img.v2money{width:64px;height:64px;object-fit:contain}img.v2money.bill{width:110px;height:56px}img.v2money.sm{width:52px;height:52px}img.v2money.bill.sm{width:88px;height:46px}
+.v2tray{min-height:76px;min-width:220px;max-width:100%;display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;padding:8px;border-radius:18px;background:linear-gradient(#ffe9b8,#f5cf7f);box-shadow:inset 0 3px 8px rgba(120,70,0,.25)}
+.v2tray button,.v2wallet button{border:0;background:none;padding:2px;cursor:pointer;border-radius:12px;min-width:44px;min-height:44px}
+.v2wallet{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.v2wallet button{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12);padding:6px}
+.v2empty{color:#8a6a2a;font-size:14px}.v2sum{text-align:center;font-weight:800;margin:6px 0 0;color:#5a3d00}
+.v2menu{display:inline-flex;flex-direction:column;align-items:center;font-size:44px;line-height:1}.v2menu small{font-size:15px;font-weight:800;color:#5a3d00}.v2arrow{font-size:28px;color:#b08030}

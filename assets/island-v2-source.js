@@ -6,6 +6,7 @@ var V2=(function(){
   var META={
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
     v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
+    v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
     v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
@@ -24,7 +25,7 @@ var V2=(function(){
   function give(n){if(!isKid())return;roundPts+=n*10;Store.award(who,n*10,curGame);plusFx(n*10)}
   function talk(t,lang){if(muted||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=lang||'zh-TW';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
   function stop(){serial++;if(active){active.done=true;active=null}try{window.speechSynthesis.cancel()}catch(e){}}
-  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'?'fox':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
+  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'||m.id==='v2cash'?'fox':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
   function world(s,body){
     s.root=gBody;gBody.innerHTML='<section class="v2world'+(s.meta.id==='swind'?' a23-science':'')+'" style="background-image:url('+PATH+s.meta.bg+'.webp)"><div class="v2hud"><span>'+s.meta.ico+' '+esc(s.meta.zh)+' · '+egrade+'年級</span><button id="v2Leave" aria-label="離開新版遊戲">← '+(s.meta.station?'回小島':'回選單')+'</button></div><div class="v2glass">'+body+'</div></section>';
     bind(el('#v2Leave'),'click',function(){var m=s.meta;stop();if(m.station)station(m);else backGameHome()});
@@ -174,6 +175,24 @@ var V2=(function(){
       return {kind:'hear',say:w[0],title:'聽聽看：'+w[2]+'的中間是哪個母音？',visual:'<div class="v2bigemoji">'+w[1]+'</div><div class="v2bigletter sm">'+w[0][0]+' _ '+w[0].slice(2)+'</div>',
         opts:[{label:v,ok:true}].concat(vs.map(function(x){return {label:x,ok:false}})),why:'中間是「'+v+'」：'+w[0].split('').join(' - ')+'，合起來就是 '+w[0]+'。'}}
     return {kind:'spell',send:'完成拼字 ✨',title:'聽聽看，把字母拼成「'+w[2]+'」',hint:'先按「聽單字」，照聲音從第一個字母開始排。',word:w,why:w[0].split('').join(' - ')+'，合起來就是 '+w[0]+'。'}}
+  /* ---- 魔法星餐廳收銀台（二年級錢幣 N-2-5、找錢）：數錢、付剛好、算找錢、親手找零。
+     錢幣有圖（assets/v45/coin-*.webp）就用圖，沒有就用 CSS 畫的 Q 版硬幣與紙鈔 ---- */
+  var CASH_IMG=window.__cashImg||null,MENU=[['🍔','漢堡'],['🍟','薯條'],['🥤','果汁'],['🍦','冰淇淋'],['🍕','披薩'],['🌭','熱狗'],['🍩','甜甜圈'],['🥪','三明治'],['🍰','蛋糕'],['🍙','飯糰']];
+  function coinH(v,small){if(CASH_IMG&&CASH_IMG[v])return '<img class="v2money'+(v>=100?' bill':'')+(small?' sm':'')+'" src="'+CASH_IMG[v]+'" alt="'+v+' 元">';
+    return '<span class="v2money '+(v>=100?'bill b'+v:'coin c'+v)+(small?' sm':'')+'" aria-label="'+v+' 元"><b>'+v+'</b></span>'}
+  function cashSet(g){return g<=2?[1,5,10,50,100]:[1,5,10,50,100,500]}
+  function payWith(total,set){var out=[],left=total,big=set.slice().reverse();big.forEach(function(v){while(left>=v&&out.length<9){out.push(v);left-=v}});return left?null:out}
+  function cashQ(i,g){var k=i%4,set=cashSet(g),cap=g<=2?100:(g===3?500:1000),it=pick(MENU);
+    if(k===0){var n=g<=2?3+rand(3):4+rand(3),pile=[],tot=0;for(var j=0;j<n;j++){var v=pick(set.slice(0,g<=2?(j===0&&rand(3)===0?5:4):5));pile.push(v);tot+=v}pile.sort(function(a,b){return b-a});
+      var wr=mix([tot+1,tot-1,tot+5,tot-5,tot+10,tot-10].filter(function(x){return x>0&&x!==tot})).slice(0,3).map(String);
+      return choices('客人把錢放在櫃台上，一共是多少元？',tot+' 元',wr.map(function(x){return x+' 元'}),'把大的錢先加：'+pile.join(' + ')+' = '+tot+' 元。','<div class="v2pile">'+pile.map(function(v){return coinH(v)}).join('')+'</div>')}
+    var price=g<=2?(10+rand(18)*5):(30+rand(Math.floor((cap-40)/5))*5);if(k===3&&g<=2)price=Math.max(12,price-rand(4));
+    if(k===1)return {kind:'money',mode:'pay',target:price,set:set,title:it[0]+' '+it[1]+'要 '+price+' 元，把剛好的錢放進托盤。',hint:'點下面的錢放進托盤；點托盤裡的錢可以拿回來。',why:price+' 元可以這樣付：'+(payWith(price,set)||[]).join(' + ')+' = '+price+' 元。'};
+    var paid=g<=2?(price<50?50:100):(price<100?100:price<500?500:1000);
+    var chg=paid-price;
+    if(k===2){var wr2=mix([chg+5,chg-5,chg+10,chg-10,price,chg+1].filter(function(x){return x>0&&x!==chg})).slice(0,3);
+      return choices('客人買'+it[1]+'（'+price+' 元），付了 '+paid+' 元。要找多少元？',chg+' 元',wr2.map(function(x){return x+' 元'}),paid+' − '+price+' = '+chg+'，要找 '+chg+' 元。','<div class="v2pile"><span class="v2menu">'+it[0]+'<small>'+price+' 元</small></span><span class="v2arrow">⬅</span>'+coinH(paid)+'</div>')}
+    return {kind:'money',mode:'change',target:chg,set:set.filter(function(v){return v<paid}),paid:paid,price:price,title:'客人買'+it[1]+'（'+price+' 元），付了 '+paid+' 元。把要找的錢放進托盤！',hint:'先算算要找多少，再把錢放進托盤。',why:paid+' − '+price+' = '+chg+'，找 '+(payWith(chg,set)||[]).join(' + ')+' = '+chg+' 元。'}}
   function make(s){var m=s.meta,g=s.grade,i=s.index,lv=s.level,csub=m.station?null:m.id==='v2post'?'e':m.sub==='math'?'m':null,CL=csub&&isKid()&&PGX&&PGX.chal?PGX.chal(who,csub):0;g=Math.min(6,g+CL);/* 挑戰等級越高，題目照高年級出 */
     if(m.id==='v2phonics')return phonicsQ(i,g,s);
     if(m.id==='v2post'){
@@ -196,6 +215,7 @@ var V2=(function(){
     }
     if(m.id==='v2measure')return measureQ(i,g);
     if(m.id==='v2bricks')return bricksQ(i,g);
+    if(m.id==='v2cash')return cashQ(i,g);
     if(m.id==='smoon')return moonQuestion(lv,i,g);
     if(m.id==='ssound')return soundQuestion(lv,i,g);
     if(m.id==='swind'){if(!s.windPlan)s.windPlan={force:mix([0,1,2,3]),dirs:mix([0,1,2,3]),offset:rand(8)};return windQuestion(lv,i,g,s.windPlan)}
@@ -228,6 +248,13 @@ var V2=(function(){
   function render(s){if(!alive(s))return;var q=s.q;frame(s,q);var t=el('#v2Task');
     var heading=el('.v2question');if(heading){heading.setAttribute('tabindex','-1');heading.focus({preventScroll:true})}
     if(q.kind==='choice'){options(s,q,q.visual);return}
+    if(q.kind==='money'){var tray=[];
+      t.innerHTML='<div class="v2visual"><div class="v2pile">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
+      function draw(){var sum=tray.reduce(function(a,b){return a+b},0);el('#v2Tray').innerHTML=tray.length?tray.map(function(v,j){return '<button data-tr="'+j+'" aria-label="拿回 '+v+' 元">'+coinH(v,1)+'</button>'}).join(''):'<span class="v2empty">托盤是空的</span>';
+        el('#v2Sum').textContent='托盤裡：'+sum+' 元';el('#v2Send').disabled=!tray.length;
+        el('#v2Tray').querySelectorAll('[data-tr]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;tray.splice(+b.dataset.tr,1);sfx('tap');draw()})})}
+      el('#v2Wallet').querySelectorAll('[data-mv]').forEach(function(b){bind(b,'click',function(){if(s.locked||tray.length>=12)return;tray.push(+b.dataset.mv);tray.sort(function(a,b){return b-a});sfx('tap');draw()})});
+      bind(el('#v2Send'),'click',function(){var sum=tray.reduce(function(a,b){return a+b},0);answer(s,sum===q.target,(sum===q.target?'':'托盤裡是 '+sum+' 元，'+(sum>q.target?'太多了':'還不夠')+'。')+q.why)});draw();return}
     if(q.kind==='hear'){options(s,q,q.visual);t.insertAdjacentHTML('afterbegin','<div class="v2options"><button id="v2Listen">🔊 再聽一次</button></div>');bind(el('#v2Listen'),'click',function(){talk(q.say,'en-US')});setTimeout(function(){if(!s.locked)talk(q.say,'en-US')},350);return}
     if(q.kind==='delivery'){
       options(s,q,'<div class="v2airship">🛩️</div>');t.insertAdjacentHTML('afterbegin','<div class="v2options"><button id="v2Listen">🔊 聽單字</button><button id="v2Reveal">💡 顯示單字</button></div><div class="v2word" id="v2Word" hidden>'+esc(q.word[0])+'</div>');
