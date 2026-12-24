@@ -97,6 +97,27 @@ body .fm-row>.polish-currency-note{flex:1 1 100%;margin:6px 0 0}
 body .fm-row>.fm-chip{flex:1 1 auto;min-width:150px}
 .polish-currency-note b{white-space:nowrap}
 .pd-tbl th{white-space:nowrap}
+
+/* v150 小動物來拜訪 */
+.gdvis{position:absolute;transform:translate(-50%,-78%);width:12%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;filter:drop-shadow(0 4px 3px rgba(0,0,0,.28));animation:gvIdle 2.6s ease-in-out infinite}
+.gdvis img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.gdvis.glow img{filter:drop-shadow(0 0 8px #f6ff8a) drop-shadow(0 0 16px #d8ff5a)}
+.gdvis.hop{animation:gvHop .55s ease-out}
+.gdvq{position:absolute;right:-8%;top:-14%;width:42%;aspect-ratio:1;border-radius:50%;background:#ffcf3d;color:#5a3a00;font-style:normal;font-weight:900;font-size:clamp(11px,3vw,16px);display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.2);animation:gvPing 1.2s ease-in-out infinite}
+@keyframes gvIdle{0%,100%{transform:translate(-50%,-78%)}50%{transform:translate(-50%,-84%)}}
+@keyframes gvHop{0%{transform:translate(-50%,-78%) scale(1)}35%{transform:translate(-50%,-110%) scale(1.15)}70%{transform:translate(-50%,-74%) scale(.95,1.05)}100%{transform:translate(-50%,-78%)}}
+@keyframes gvPing{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+button.hab-caption.gvbtn{cursor:pointer;font-weight:900;border:1px solid #e2c77e;pointer-events:auto}
+button.hab-caption.gvbtn[aria-pressed=true]{background:#ffe9a8}
+.gvbook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 2px 10px}
+.gvcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 6px;border-radius:16px;background:#f3f7fd;border:1px solid #dbe5f2;min-width:0}
+.gvcard img{width:72%;aspect-ratio:1;object-fit:contain;filter:brightness(0) opacity(.22)}
+.gvcard.on img{filter:none}
+.gvcard b{font-size:14px;color:#19355d}.gvcard small{font-size:11px;line-height:1.35;color:#62758e}
+.gvcard.on{background:#fff;border-color:#e2c77e}
+.gvcard i{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;font-weight:900;background:#7a4cff;color:#fff;border-radius:99px;padding:1px 6px}
+@media (min-width:640px){.gvbook{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.gdvis,.gdvq{animation:none}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&family=Andika:wght@400;700&display=swap">
 <link rel="preload" href="assets/fonts/huninn-core.woff2?v=1" as="font" type="font/woff2" crossorigin>
@@ -1799,7 +1820,7 @@ var Store=(function(){
   function dayAdd(k,n){n=+n||0;if(!n)return;var o=k.dp&&typeof k.dp==='object'?k.dp:(k.dp={}),d=dayKey();o[d]=(+o[d]||0)+n;var ks=Object.keys(o).sort();while(ks.length>62)delete o[ks.shift()]}
   function kblank(){return {pts:0,byGame:{},qCount:0,lastDay:'',obby:{v:2},garden:{}}}
   function knorm(d){var b=kblank();/* 雲端資料可能是唯讀（凍結）物件，先深拷貝才能修改 */try{d=d?fsDec(JSON.parse(JSON.stringify(d))):{}}catch(e){d={}}b.pts=+d.pts||0;b.byGame=d.byGame||{};b.qCount=+d.qCount||0;b.lastDay=d.lastDay||'';b.obby=(d.obby&&typeof d.obby==='object')?d.obby:{v:2};b.garden=(d.garden&&typeof d.garden==='object')?d.garden:{};
-    ['m','day','streak','wk','likes','likeD','pw','gf','lk','lkD','hv','sc','mu','mo','rd','hw','lab','dp','pg','ds','tm','rs','er','so','sa','tn','rw','tdd','cny'].forEach(function(f){if(d[f]&&typeof d[f]==='object')b[f]=d[f]});['water','spent','gift','dn','conq','scl','rev'].forEach(function(f){if(+d[f]>0)b[f]=+d[f]});if(typeof d.fac==='string')b.fac=d.fac;if(typeof d.gr==='string'&&d.gr)b.gr=d.gr;if(typeof d.pin==='string'&&d.pin)b.pin=d.pin;if(typeof d.avd==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d.avd)&&d.avd.length<60000)b.avd=d.avd;
+    ['m','day','streak','wk','likes','likeD','pw','gf','lk','lkD','hv','sc','mu','mo','rd','hw','lab','dp','pg','ds','tm','rs','er','so','sa','tn','rw','tdd','cny','vz'].forEach(function(f){if(d[f]&&typeof d[f]==='object')b[f]=d[f]});['water','spent','gift','dn','conq','scl','rev'].forEach(function(f){if(+d[f]>0)b[f]=+d[f]});if(typeof d.fac==='string')b.fac=d.fac;if(typeof d.gr==='string'&&d.gr)b.gr=d.gr;if(typeof d.pin==='string'&&d.pin)b.pin=d.pin;if(typeof d.avd==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d.avd)&&d.avd.length<60000)b.avd=d.avd;
     /* v2：關卡改成 20 關、順序重排，舊版的最快紀錄對不上新關卡，只保留已解鎖的進度 */
     if(b.obby.v!==2)b.obby={v:2,stage:Math.min(+b.obby.stage||0,4)};return b}
   function ensure(id){if(!kids[id]){kids[id]=kblank();dirty[id]=false;writing[id]=0}}
@@ -3158,6 +3179,39 @@ function gdCamApply(){var st=$('#gdStage'),pan=$('#gdPan');if(!st||!pan)return;
   pan.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+gdCam.s.toFixed(3)+')';
   var z=$('#gdZoom');if(z)z.innerHTML=gdCam.s>1.15?'🔍<small>看整座島</small>':'🔎<small>放大細看</small>';pan.dataset.wb=wb;pan.dataset.hb=hb}
 
+/* v150 小動物來拜訪：依花園裡的裝飾，每座花園每天來一隻（貓頭鷹、螢火蟲只在晚上），第一次遇到送 💧，收進訪客圖鑑 */
+var GVIS=[
+  ['cat','cat','小貓',0,'放一張長椅',function(c){return c.d.bench&&'bench'}],
+  ['dog','dog','小狗',0,'放信箱或小木屋',function(c){return (c.d.mailbox&&'mailbox')||(c.d.cabin&&'cabin')}],
+  ['duck','duck','小鴨',0,'放一個池塘',function(c){return c.d.pond&&'pond'}],
+  ['turtle','turtle','烏龜',0,'有池塘，再多放幾樣裝飾（4 個以上）',function(c){return c.d.pond&&c.n>=4&&'pond'}],
+  ['snail','snail','蝸牛',0,'放蘑菇或花盆',function(c){return (c.d.mushroom&&'mushroom')||(c.d.flowerpot&&'flowerpot')}],
+  ['fox','fox','小狐狸',0,'圍上柵欄',function(c){return c.d.fence&&'fence'}],
+  ['panda','panda','熊貓',0,'蓋涼亭或風車',function(c){return (c.d.gazebo&&'gazebo')||(c.d.windmill&&'windmill')}],
+  ['owl','owl','貓頭鷹',0,'晚上來看，要有樹屋或路燈',function(c){return c.night&&((c.d.treehouse&&'treehouse')||(c.d.lamp&&'lamp'))}],
+  ['firefly','firefly','螢火蟲',0,'晚上來看，要有池塘或路燈',function(c){return c.night&&((c.d.pond&&'pond')||(c.d.lamp&&'lamp')||(c.d.mlamp&&'mlamp'))}],
+  ['magpie','blue magpie','台灣藍鵲',1,'稀有！樹或花長到第 7 階段，或有樹屋又放 6 個以上裝飾',function(c){return (c.lv>=6||(c.d.treehouse&&c.n>=6))&&(c.d.treehouse?'treehouse':'')}],
+  ['leopardcat','leopard cat','石虎',1,'稀有！放 8 個以上裝飾',function(c){return c.n>=8&&''}],
+  ['bear','black bear','台灣黑熊',2,'超稀有！放 12 個以上裝飾，而且已經認識 6 種動物',function(c){return c.n>=12&&c.seen>=6&&''}]];
+var GVK={};GVIS.forEach(function(v){GVK[v[0]]=v});
+function gvImg(k){return 'assets/v46/visit-'+k+'.webp'}
+function gvHash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function gvSeen(id){var v=(Store.kid(id)||{}).vz;return v&&typeof v==='object'&&v.s&&typeof v.s==='object'?v.s:{}}
+/* 今天這座花園來誰：回傳 {v:動物, a:吸引牠的裝飾 key} 或 null */
+function gvPick(id,sub,P,night,lv){var d={},n=0;P.d.d.forEach(function(z){var k=gdKey(z);if(GDK[k]){d[k]=(d[k]||0)+1;n++}});
+  var seen=Object.keys(gvSeen(id)).length,c={d:d,n:n,night:night,lv:lv,seen:seen},cand=[];
+  GVIS.forEach(function(v){var a=v[5](c);if(a===false||a===undefined||a===0||a===null)return;if(a===''&&!(v[3]>0))return;var w=v[3]===2?1:v[3]===1?2:(night&&(v[0]==='owl'||v[0]==='firefly')?8:5);for(var i=0;i<w;i++)cand.push({v:v,a:a})});
+  if(!cand.length)return null;var h=gvHash(id+'|'+sub+'|'+Learn.day()+'|'+(night?'n':'d'));
+  /* 大約 1/6 的日子沒人來，讓來訪有驚喜感（但第一次湊齊條件時一定會來） */
+  if(seen>0&&h%6===0)return null;
+  return cand[h%cand.length]}
+function gvMeet(el,v){var k=v[0],first=!gvSeen(who)[k],gift=v[3]===2?8:v[3]===1?5:2;gdSay(v[1]);gdFloat(el,v[1]+'・'+v[2]);
+  if(first){Store.mut(who,function(kd){var o=kd.vz&&typeof kd.vz==='object'?kd.vz:(kd.vz={});o.s=o.s&&typeof o.s==='object'?o.s:{};if(o.s[k])return;o.s[k]=Learn.day();kd.water=(kd.water||0)+gift});
+    sfx('win');confetti(el,v[3]?50:30);say((v[3]?'哇！稀有的':'新朋友！')+v[2]+'（'+v[1]+'）第一次來你的花園！送你 '+gift+' 💧，已經收進小動物圖鑑囉！','happy')}
+  else{sfx('ok');say(v[2]+'（'+v[1]+'）今天來你的花園玩！跟著唸唸看：'+v[1]+'！','happy')}}
+function gvBookHtml(id){var S=gvSeen(id),n=GVIS.filter(function(v){return S[v[0]]}).length;
+  return '<p class="gdtip" style="margin-top:0">放對裝飾，小動物就會自己來拜訪。點牠會唸英文，第一次遇到還會送 💧！已認識 '+n+' / '+GVIS.length+' 種。</p><div class="gvbook">'+GVIS.map(function(v){var on=!!S[v[0]];
+    return '<div class="gvcard'+(on?' on':'')+(v[3]?' rare':'')+'"><img src="'+gvImg(v[0])+'" alt="" loading="lazy">'+(on?'<b class="en">'+esc(v[1])+'</b><small>'+esc(v[2])+'</small>':'<b>？？？</b><small>'+esc(v[4])+'</small>')+(v[3]?'<i>'+(v[3]===2?'超稀有':'稀有')+'</i>':'')+'</div>'}).join('')+'</div>'}
 function renderGarden(){
   if(!gdnEl)return;var id=gdnV.id,sub=gdnV.sub,G=GROW[sub],P=gdnPlots(id,sub),x=P.x,own=isKid()&&who===id,kd=kidOf(id),tree=sub==='en',I=ISL[P.d.bg],TM=gdLight||gdTime(),W=isKid()?Learn.bal(who):0,nd=P.d.d.length,lk=Learn.likes(id,sub);
   var h='<div class="gdstage gdv theme-'+P.d.bg+' '+TM+'" id="gdStage"><div class="hab-world-sky" aria-hidden="true"></div>'+(TM==='night'?'<div class="gdstars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>':'')+
@@ -3171,12 +3225,16 @@ function renderGarden(){
   if(own&&!P.need&&((Store.kid(id).hv||{})[sub])!==Learn.day()){var cc=P.cells.indexOf(P.cells.filter(function(c){return c&&c.j===x.n})[0]);if(cc>=0){var hq=cellUV(cc),hp=isoXY(I,hq[0],hq[1]);h+='<button class="gdhv" id="gdHv" style="left:'+(hp[0]+10)+'%;top:'+(hp[1]-18)+'%" aria-label="收成">'+(tree?'🍎':'🌸')+'</button>'}}
   P.d.d.slice(0,GD_MAX).forEach(function(z,di){var D=GDK[gdKey(z)];if(!D)return;var uv=gdUV(z),pp=isoXY(I,uv[0],uv[1]),w=(D.sz*.72).toFixed(1);
     h+='<button class="gddeco hab-art c-'+D.c+' k-'+D.k+(D.mv?' mv-'+D.mv:'')+(TM==='night'&&(D.k==='lamp'||D.k==='lantern'||D.k==='star'||D.k==='mlamp')?' glow':'')+'" data-d="'+di+'" data-k="'+D.k+'" data-u="'+uv[0]+'" data-v="'+uv[1]+'" aria-label="'+D.zh+'" style="left:'+pp[0]+'%;top:'+pp[1]+'%;width:'+w+'%;z-index:'+(10+Math.round((uv[0]+uv[1])*100)+(D.c==='k'?300:0))+'"><span class="gdm" style="animation-delay:-'+(di*.7).toFixed(1)+'s"><img src="'+GDI[D.k]+'" alt="">'+(D.k==='windmill'&&window.HabitatView?'<img class="hab-rotor" src="'+HabitatView.art('windmill-rotor')+'" alt="">':'')+(D.k==='bee'?'<img class="gdw" src="'+GDI.bee_w+'" alt="">':'')+'</span></button>'});
+  var GV=own&&!gdEditing?gvPick(id,sub,P,TM==='night',x.i|0):null;
+  if(GV){var au=[.5,.55];if(GV.a){var az=P.d.d.filter(function(z){return gdKey(z)===GV.a})[0];if(az)au=gdUV(az)}
+    var gh=gvHash(GV.v[0]+Learn.day()),vu=[gclamp(au[0]+(gh%2?.09:-.09),.12,.88),gclamp(au[1]+.08,.12,.88)],vp=isoXY(I,vu[0],vu[1]),vnew=!gvSeen(id)[GV.v[0]];
+    h+='<button class="gdvis'+(vnew?' new':'')+(GV.v[0]==='firefly'?' glow':'')+'" data-vk="'+GV.v[0]+'" aria-label="'+esc(GV.v[2])+'來拜訪" style="left:'+vp[0]+'%;top:'+vp[1]+'%;z-index:'+(12+Math.round((vu[0]+vu[1])*100))+'"><img src="'+gvImg(GV.v[0])+'" alt="">'+(vnew?'<i class="gdvq">？</i>':'')+'</button>'}
   if(TM==='night')h+='<div class="gdnight"><b></b><b></b><b></b><b></b><b></b></div>';
   h+='</div></div>'+(own?'<span class="gdtrash" id="gdTrash" hidden>🗑️ 拖到島外面就會收起來</span>':'')+'</div>';
   h+='<div class="hab-breeze" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
   if(window.HabitatView)h+=HabitatView.ambient();
   h+='<div class="hab-tools">'+(own?'<button id="gdEdit" aria-pressed="'+gdEditing+'">'+(gdEditing?'✓ 完成佈置':'✥ 佈置庭園')+'</button>':'<span></span>')+'<button id="gdLight">'+(TM==='night'?'☀ 看白天':'☾ 看夜景')+'</button></div>';
-  h+='<div class="hab-caption">'+(gdEditing?'拖曳會對齊格點・空出一點距離更好看':'點點動物與裝飾，看看它們的反應')+'</div>';
+  h+=(own&&!gdEditing?'<button class="hab-caption gvbtn" data-pn="vis"'+(gdPanel==='vis'?' aria-pressed="true"':'')+'>🐾 小動物圖鑑 '+GVIS.filter(function(v){return gvSeen(id)[v[0]]}).length+' / '+GVIS.length+(GV?'・今天有'+esc(GV.v[2])+'來玩！':'')+'</button>':'<div class="hab-caption">'+(gdEditing?'拖曳會對齊格點・空出一點距離更好看':'點點動物與裝飾，看看它們的反應')+'</div>');
   /* 上方：關閉、名字、樹園／花園切換、看別人 */
   h+='<div class="gdtop"><button class="obx" id="gdX" aria-label="離開花園">✕</button><button class="gdwho" data-pn="who" aria-haspopup="dialog" aria-expanded="'+(gdPanel==='who')+'">'+kface(kd)+'<b>'+esc(kd.short)+(own?'':'')+'</b><small>'+esc(ISL_N[P.d.bg])+' ▾</small></button>'+
     '<div class="gdsw"><button data-sub="en" aria-pressed="'+tree+'" aria-label="英文樹園">🌳<span class="gdsw-l">樹園</span></button><button data-sub="math" aria-pressed="'+!tree+'" aria-label="數學花園">🌻<span class="gdsw-l">花園</span></button></div></div>';
@@ -3188,11 +3246,12 @@ function renderGarden(){
   else if(isKid())h+='<button class="go" id="gdLike"'+(Learn.canLike(id,sub)?'':' disabled')+'>'+ic('like')+'<small>'+(Learn.canLike(id,sub)?'按讚':'按過了')+'</small></button><button id="gdGift"'+(W<1?' disabled':'')+'>🎁<small>送 1💧</small></button><button id="gdHome">🏡<small>回我的島</small></button>';
   h+='</div>';
   /* 底部抽屜：商店／換島／看誰的花園 */
-  if(gdPanel){h+='<div class="gdsheet'+(gdPanel==='who'?' gdpeople-sheet':'')+'"><div class="gdsh"><b>'+(gdPanel==='shop'?'🛍️ 裝飾小店・你有 '+W+' 💧'+(nd>=GD_MAX?'（已放滿 '+GD_MAX+' 個）':'（'+nd+'/'+GD_MAX+'）'):gdPanel==='isl'?'🏝️ 換一座島':'👀 去誰的'+(tree?'樹園':'花園')+'？')+'</b><button id="gdShX" aria-label="關閉">✕</button></div>';
+  if(gdPanel){h+='<div class="gdsheet'+(gdPanel==='who'?' gdpeople-sheet':'')+'"><div class="gdsh"><b>'+(gdPanel==='shop'?'🛍️ 裝飾小店・你有 '+W+' 💧'+(nd>=GD_MAX?'（已放滿 '+GD_MAX+' 個）':'（'+nd+'/'+GD_MAX+'）'):gdPanel==='isl'?'🏝️ 換一座島':gdPanel==='vis'?'🐾 小動物圖鑑':'👀 去誰的'+(tree?'樹園':'花園')+'？')+'</b><button id="gdShX" aria-label="關閉">✕</button></div>';
     if(gdPanel==='shop')h+='<div class="gdtabs">'+Object.keys(GDC).map(function(c){return '<button data-tab="'+c+'" aria-pressed="'+(gdShop===c)+'">'+GDC[c][0]+'<small>'+(c==='m'?'自然獎勵':GDC[c][1]+' 💧')+'</small></button>'}).join('')+'</div><div class="gdshop">'+
       GD.filter(function(x){return x[1]===gdShop}).map(function(x){var D=GDK[x[0]];if(D.c==='m'){var M=gdMagic(D.k,id,sub);return '<button data-deco="'+D.k+'" class="mg'+(M.ok?'':' lock')+'"'+(!M.ok||M.has||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+(M.has?'已經放了':M.ok?'免費':(M.lock?'🔒 '+M.lock:D.k.indexOf('hw')===0?'🔒 集滿 7 顆萬聖節糖果':'🔒 全破'+(M.s?M.s.zh:'')))+'</small></button>'}
    var ownN=P.d.d.filter(function(z){return gdKey(z)===D.k}).length;return '<button data-deco="'+D.k+'"'+(W<D.p||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+D.p+' 💧'+(ownN?'・已放 '+ownN+' 個':'')+'</small></button>'}).join('')+(gdShop==='m'?'<p class="gdtip" style="grid-column:1/-1">到「自然探險島」把一站的 3 關都過關，就能免費得到那一站的魔法裝飾！</p>':'')+'</div><p class="gdtip">兌換後會找空位放好。開啟「佈置庭園」可拖曳對齊，拖到島外會收起。</p>';
     else if(gdPanel==='isl')h+='<div class="gdbg">'+ISL.map(function(u,k){return '<button data-bg="'+k+'" aria-pressed="'+(k===P.d.bg)+'"><img src="'+u.img+'" alt=""><span>'+ISL_N[k]+'</span></button>'}).join('')+'</div>';
+    else if(gdPanel==='vis')h+=gvBookHtml(id);
     else h+=gardenPeopleHtml(id,sub,G);
     h+='</div>'}
   gdnEl.innerHTML=h;var harvestButton=$('#gdHv');if(harvestButton){harvestButton.removeAttribute('style');harvestButton.innerHTML=(tree?'🍎':'🌸')+' 收成 +1💧';var tools=gdnEl.querySelector('.hab-tools');tools.insertBefore(harvestButton,tools.lastElementChild)}gdCamApply();
@@ -3206,6 +3265,7 @@ function renderGarden(){
   e1=$('#gdHome');if(e1)e1.addEventListener('click',function(){sfx('tap');gdnV.id=who;renderGarden()});
   e1=$('#gdWater');if(e1)e1.addEventListener('click',function(){if(!Learn.spend(1))return;sfx('ok');var cp=gdnEl.querySelector('.gdp.cur');if(cp){cp.classList.remove('watered');void cp.offsetWidth;cp.classList.add('watered')}confetti(cp,20);Store.award(who,50,tree?'water_en':'water_m');plusFx(50);say('澆水了！'+(tree?'小樹':'小花')+'喝飽飽，加 50 分！','happy')});
   e1=$('#gdBook');if(e1)e1.addEventListener('click',function(){sfx('tap');openBook(who)});
+  gdnEl.querySelectorAll('.gdvis').forEach(function(b){b.addEventListener('click',function(){var v=GVK[b.dataset.vk];if(!v)return;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');var wasNew=b.classList.contains('new');gvMeet(b,v);if(wasNew){b.classList.remove('new');var q=b.querySelector('.gdvq');if(q)q.remove();var cb=gdnEl.querySelector('.gvbtn');if(cb)cb.innerHTML='🐾 小動物圖鑑 '+GVIS.filter(function(z){return gvSeen(who)[z[0]]}).length+' / '+GVIS.length+'・今天有'+esc(v[2])+'來玩！'}})});
   e1=$('#gdLike');if(e1)e1.addEventListener('click',function(){sfx('ok');confetti(e1,20);Learn.like(id,sub);say('幫 '+kd.short+' 按讚了！互相加油最棒了！','happy')});
   e1=$('#gdGift');if(e1)e1.addEventListener('click',function(){if(!Learn.gift(id))return;sfx('ok');confetti(e1,20);say('送給 '+kd.short+' 1 滴水！你真大方！','happy')});
   gdnEl.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){sfx('tap');gdShop=b.dataset.tab;renderGarden()})});
@@ -3218,7 +3278,7 @@ function renderGarden(){
   gdnEl.querySelectorAll('[data-bg]').forEach(function(b){b.addEventListener('click',function(){sfx('tap');gdCam={s:1.08,cx:.5,cy:.5};gdPanel='';Store.garden(id,sub,function(g){g.bg=+b.dataset.bg});say('搬到「'+ISL_N[+b.dataset.bg]+'」了！','happy')})});
   /* 鏡頭：在空白處一根手指拖曳＝移動，兩根手指＝縮放，滑鼠滾輪也可以縮放 */
   var pts={},pinch=null,panS=null;
-  stage.addEventListener('pointerdown',function(e){if(e.target.closest('.gdp,.gddeco,.gdhv'))return;pts[e.pointerId]={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(x){}
+  stage.addEventListener('pointerdown',function(e){if(e.target.closest('.gdp,.gddeco,.gdhv,.gdvis'))return;pts[e.pointerId]={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(x){}
     var k=Object.keys(pts);if(k.length===1)panS={x:e.clientX,y:e.clientY,cx:gdCam.cx,cy:gdCam.cy};else if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:gdCam.s};panS=null}});
   stage.addEventListener('pointermove',function(e){if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};var pan=$('#gdPan'),wb=+pan.dataset.wb,hb=+pan.dataset.hb,k=Object.keys(pts);
     if(pinch&&k.length>=2){var a=pts[k[0]],b=pts[k[1]];gdCam.s=pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(10,pinch.d);gdCamApply()}
