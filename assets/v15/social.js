@@ -800,6 +800,9 @@ function ready(cb){var u=global.__SOC_BUNDLE_URL;if(!u||BST===2)return cb();BQ.p
   var sc=document.createElement('script');sc.src=u;sc.async=true;
   sc.onload=function(){var D=global.__SOC_IMG||{};for(var k in D)SOCI[k]=D[k];BST=2;var q=BQ;BQ=[];q.forEach(function(f){try{f()}catch(e){console.error(e)}})};
   sc.onerror=function(){BST=0;var q=BQ;BQ=[];q.forEach(function(f){try{f()}catch(e){}})};document.head.appendChild(sc)}
+/* 徽章上的短名：兩個字一行，避免「我的家／庭」這種斷法 */
+var BDN={'我的家庭':'家庭','學習與成長':'學習','班級與我':'班級','學校與我':'學校','讓班級更美好':'好班級','我們居住的地方':'居住地','消費與生活':'消費','消費與選擇':'選擇','家鄉的地名與故事':'地名','家鄉特派員':'特派員','家鄉的自然環境':'自然','家鄉的傳統住屋與器物':'住屋','傳統住屋與器物':'住屋','家鄉的傳統信仰與老街':'老街','傳統信仰與老街':'老街','家鄉的作息、節慶與節日':'節慶','作息、節慶與節日':'節慶','家鄉的產業':'產業','家鄉的人口':'人口','家鄉的交通':'交通','家鄉風情畫':'風情畫'};
+function bdShort(n){if(BDN[n])return BDN[n];var t=String(n).replace(/^(家鄉的|我們的|我的|傳統)/,'').replace(/[、與和].*$/,'');return t.slice(0,3)}
 function esc(s){return C.esc(String(s))}
 function shuf(a,R){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor((R||Math.random)()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function dayN(){try{return C.PGX()?C.PGX()._dayN():Math.floor(Date.now()/864e5)}catch(e){return Math.floor(Date.now()/864e5)}}
@@ -864,7 +867,7 @@ function addCss(){if(css)return;css=true;var st=document.createElement('style');
 '.soc-book h3{margin:0 0 8px;font-size:16px}.soc-bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}',
 '.soc-bdg span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;text-align:center;color:#8b8b8b}',
 '.soc-bdg span em{position:relative;width:56px;height:56px;display:block}.soc-bdg span em img{width:100%;height:100%;object-fit:contain;filter:grayscale(1) opacity(.35)}',
-'.soc-bdg span.on{color:#8a5a2b}.soc-bdg span.on em img{filter:none}.soc-bdg span em b{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:12px;color:#8a5a2b;font-weight:900;line-height:1.1;width:70%;text-align:center}',
+'.soc-bdg span.on{color:#8a5a2b}.soc-bdg span.on em img{filter:none}.soc-bdg span em b{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:12px;color:#8a5a2b;font-weight:900;line-height:1.1;width:80%;text-align:center;white-space:nowrap}',
 '.soc-note{color:#5c6b7a;font-size:13.5px;line-height:1.6;margin:0}',
 /* 站點頁 */
 '.soc-st{display:flex;flex-direction:column;gap:12px;color:var(--soc-ink);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:24px;padding:12px}',
@@ -971,7 +974,7 @@ function home(gb){if(global.__SOC_BUNDLE_URL&&BST!==2){gb.className='games one';
     h+='<button class="soc-lab '+(st==='open'?'':st)+(isNow&&!full?' now':'')+(bd?' got':'')+'" data-u="'+u.k+'" style="left:'+u.x+'%;top:'+(u.ly!=null?u.ly:u.y+7.2)+'%">'+(u.tag?'<span class="tg">'+esc(u.tag)+'</span>':'')+esc(u.n)+'<small>'+(isNow&&full?'已完成，可複習・':isNow?'學校教到這裡・':st==='ahead'?'可以超前・':'')+sub+'</small></button>'});
   h+='<button class="soc-hub" data-hub="1" style="left:'+m.hub.x+'%;top:'+m.hub.y+'%" aria-label="錯題複習站">'+(due?'<i>'+due+'</i>':'')+'</button><span class="soc-hubl" style="left:'+m.hub.x+'%;top:'+m.hub.ly+'%">錯題複習站</span>';
   h+='</div>';
-  h+=(global.__town?'':townHtml(id));h+='<div class="soc-book"><h3>家鄉護照・集徽章</h3><div class="soc-bdg">'+m.units.filter(function(u){return u.ls.length}).map(function(u){var on=kid&&unitBadge(id,u);return '<span class="'+(on?'on':'')+'"><em><img src="'+img('badge')+'" alt=""><b>'+esc(u.n.length>4?u.n.slice(0,4):u.n)+'</b></em>'+esc(u.n)+'</span>'}).join('')+'</div></div>';
+  h+=(global.__town?'':townHtml(id));h+='<div class="soc-book"><h3>家鄉護照・集徽章</h3><div class="soc-bdg">'+m.units.filter(function(u){return u.ls.length}).map(function(u){var on=kid&&unitBadge(id,u);return '<span class="'+(on?'on':'')+'"><em><img src="'+img('badge')+'" alt=""><b>'+esc(bdShort(u.n))+'</b></em>'+esc(u.n)+'</span>'}).join('')+'</div></div>';
   h+='<p class="soc-note">點地圖上的小島開始闖關。每一課答對 7 成以上拿 2 顆星，整站每一課都有 2 顆星就能拿到家鄉徽章；9 成以上拿 3 顆星，還能提早去下一站（最多超前 3 站）。答錯的題目會在「錯題複習站」再出現。</p></div>';
   gb.className='games one';gb.innerHTML=h;
   gb.querySelectorAll('[data-u]').forEach(function(b){b.addEventListener('click',function(){var u=UK[b.dataset.u],st=openState(id,u);

@@ -79,12 +79,24 @@ body #gHome.polish-map-home>#heroBox.hero{padding-left:96px!important}
   header.top .hrow{flex:none}
   header.top .who-btn{font-size:0!important;gap:0!important;padding:0 5px!important}
   header.top .who-btn .kav{font-size:13px}
+  header.top .who-btn.is-parent{font-size:13px!important;padding:0 10px!important;white-space:nowrap}
   .rt-next button{font-size:15px;gap:5px;padding:7px 6px}
   .rt-next .rt-plus{font-size:13px;padding:2px 6px}
   .rt-next .rt-lab b{font-size:15px}
 }
 @media (max-width:420px){.rt-next button{position:relative}.rt-next .rt-plus{position:absolute;top:-9px;right:-3px;font-size:12px;padding:1px 7px;z-index:1}.rt-next .rt-lab b{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis;max-width:100%}}
 @media (max-width:380px){header.top #starNum .sp{font-size:13px!important;letter-spacing:-.02em}header.top #starNum{gap:4px!important}.rt-next .rt-lab b{font-size:14px}}
+
+/* v150 文字排版巡檢修正 */
+body .gdn .gdsw button{width:auto;min-width:46px;height:auto;min-height:44px;padding:3px 7px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+body .gdn .gdsw button .artico{width:24px;height:24px}
+.gdsw .gdsw-l{font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15;color:#19355d}
+.gdsw button[aria-pressed=true] .gdsw-l{color:#fff}
+body .fm-row{flex-wrap:wrap}
+body .fm-row>.polish-currency-note{flex:1 1 100%;margin:6px 0 0}
+body .fm-row>.fm-chip{flex:1 1 auto;min-width:150px}
+.polish-currency-note b{white-space:nowrap}
+.pd-tbl th{white-space:nowrap}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&family=Andika:wght@400;700&display=swap">
 <link rel="preload" href="assets/fonts/huninn-core.woff2?v=1" as="font" type="font/woff2" crossorigin>
@@ -1630,7 +1642,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/v14/care.js?v=14.1.0"></script>
 <script src="assets/v44/sfx.js?v=1.0.0"></script>
 <script src="assets/v45/cny.js?v=1.1.0"></script>
-<script src="assets/v15/social.js?v=27.6.0"></script>
+<script src="assets/v15/social.js?v=27.7.0"></script>
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
 <script src="assets/v41/frame-budget.js?v=41.0.0"></script>
@@ -1977,7 +1989,7 @@ function enter(id){
   var parent=id==='parent',k=kidOf(id);
   $('#tab_chat').hidden=$('#tab_game').hidden=parent;
   $('#recTabLabel').textContent=parent?'孩子紀錄':'我的紀錄';
-  $('#whoBtn').innerHTML=parent?'👨‍👩‍👦 家長':(kface(k)+' '+esc(k.short));
+  $('#whoBtn').innerHTML=parent?'👨‍👩‍👦 家長':(kface(k)+' '+esc(k.short));$('#whoBtn').classList.toggle('is-parent',!!parent);
   updatePill();
   if(parent)showTab('rank');
   else{grade=ls.get('rt-grade-'+id,'二');if(GRADES.indexOf(grade)<0)grade='二';
@@ -3167,7 +3179,7 @@ function renderGarden(){
   h+='<div class="hab-caption">'+(gdEditing?'拖曳會對齊格點・空出一點距離更好看':'點點動物與裝飾，看看它們的反應')+'</div>';
   /* 上方：關閉、名字、樹園／花園切換、看別人 */
   h+='<div class="gdtop"><button class="obx" id="gdX" aria-label="離開花園">✕</button><button class="gdwho" data-pn="who" aria-haspopup="dialog" aria-expanded="'+(gdPanel==='who')+'">'+kface(kd)+'<b>'+esc(kd.short)+(own?'':'')+'</b><small>'+esc(ISL_N[P.d.bg])+' ▾</small></button>'+
-    '<div class="gdsw"><button data-sub="en" aria-pressed="'+tree+'" aria-label="英文樹園">🌳 樹園</button><button data-sub="math" aria-pressed="'+!tree+'" aria-label="數學花園">🌻 花園</button></div></div>';
+    '<div class="gdsw"><button data-sub="en" aria-pressed="'+tree+'" aria-label="英文樹園">🌳<span class="gdsw-l">樹園</span></button><button data-sub="math" aria-pressed="'+!tree+'" aria-label="數學花園">🌻<span class="gdsw-l">花園</span></button></div></div>';
   var tip=own&&P.need?'🌰 有新'+(tree?'樹':'花')+'種子！點島上閃閃的「＋」種下去':P.need?esc(kd.short)+' 還沒種下這一輪的種子':gimg(x.lv[2])+' '+esc(x.lv[1])+'・'+x.cur+' 分・再 '+(x.nx[0]-x.cur)+' 分長成「'+esc(x.nx[1])+'」';
   h+='<div class="gdtip2'+(own&&P.need?' new':'')+'">'+tip+(lk?'　'+ic('like')+' '+lk:'')+'</div>';
   /* 下方工具列 */
@@ -6578,11 +6590,7 @@ if(window.PolishUI){
         row.addEventListener('click',go);
         row.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
       });
-      if(!el.querySelector('.rt-currency')){
-        var note=document.createElement('p');note.className='rt-currency';
-        note.textContent='分數換獎勵・💧 澆花園・⭐ 星星是熟練度・金幣蓋小鎮｜英・數是這一輪分數，自然・社會是累計分數';
-        el.appendChild(note);
-      }
+      var oldNote=el.querySelector('.rt-currency');if(oldNote)oldNote.remove();
     }catch(e){}
   };
   /* 今日任務＋推薦區：雲端每同步一次（登入後常常連續好幾次）就會整塊重畫，圖片重新載入看起來一直閃。
