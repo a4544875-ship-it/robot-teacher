@@ -95,6 +95,82 @@
       REWARDS[2].cost = c.hotpot;
       return c;
     }
+    /* 家長自訂獎勵：存在 rd.cfg.cu（兩個孩子各存一份同樣的設定）；rd.cfg.off 是隱藏的內建獎勵 */
+    var EMO = ["🎁", "🍦", "🧸", "📚", "🎨", "⚽", "🚲", "🎬", "🍕", "🍰", "🧩", "🛝", "🏊", "🎤", "🍬", "📺"];
+    function rawCfg() {
+      var c = {};
+      F.KIDS().some(function (K) {
+        var r = kid(K.id).rd;
+        if (r && r.cfg && typeof r.cfg === "object") {
+          c = r.cfg;
+          return true;
+        }
+      });
+      return c;
+    }
+    function customList() {
+      var cu = rawCfg().cu;
+      if (!Array.isArray(cu)) return [];
+      return cu
+        .filter(function (x) {
+          return x && typeof x === "object" && x.id && x.zh;
+        })
+        .map(function (x) {
+          var cost = Math.max(1, Math.floor(Number(x.cost) || 0)),
+            daily = Math.min(10, Math.max(0, Math.floor(Number(x.daily) || 0))),
+            approve = !!x.approve;
+          return {
+            id: String(x.id).slice(0, 20),
+            zh: String(x.zh).slice(0, 20),
+            cost: cost,
+            em: EMO.indexOf(x.em) >= 0 ? x.em : "🎁",
+            approve: approve,
+            daily: approve ? 0 : daily || 1,
+            who: x.who ? String(x.who) : "",
+            cu: 1,
+            rule: approve ? "申請後要爸爸媽媽同意" : "自己兌換 · 每天最多 " + (daily || 1) + " 次",
+          };
+        });
+    }
+    function offList() {
+      var o = rawCfg().off;
+      return Array.isArray(o) ? o : [];
+    }
+    /* 這個孩子看得到的全部獎勵（內建＋自訂） */
+    function rewardsFor(id) {
+      applyCfg();
+      var off = offList();
+      return REWARDS.filter(function (R) {
+        return off.indexOf(R.id) < 0;
+      }).concat(
+        customList().filter(function (R) {
+          return !R.who || !id || R.who === id;
+        }),
+      );
+    }
+    function findReward(it) {
+      return REWARDS.concat(customList()).filter(function (x) {
+        return x.id === it;
+      })[0];
+    }
+    function usedToday(r, R) {
+      if (R.id === "game") return gameToday(r);
+      var t = new Date().toDateString();
+      return r.log.filter(function (x) {
+        return x.it === R.id && x.st === "ok" && new Date(x.t).toDateString() === t;
+      }).length;
+    }
+    function saveCfg(fn) {
+      F.KIDS().forEach(function (K) {
+        F.Store.mut(K.id, function (k) {
+          var r = normRD(k.rd),
+            c = r.cfg && typeof r.cfg === "object" ? r.cfg : {};
+          fn(c);
+          r.cfg = c;
+          k.rd = r;
+        });
+      });
+    }
     /* 每次加分時，同時累積兌換點數（只算新版上線之後賺到的分數） */
     function earnHook(name) {
       var orig = F.Store[name];
@@ -131,8 +207,7 @@
       return out;
     }
     function redeem(id, it) {
-      applyCfg();
-      var R = REWARDS.filter(function (x) {
+      var R = rewardsFor(id).filter(function (x) {
         return x.id === it;
       })[0];
       if (!R) return "";
@@ -141,17 +216,17 @@
         mutRD(id, function (r) {
           if (R.daily) {
             if (r.gd.d !== today()) r.gd = { d: today(), n: 0 };
-            if (r.gd.n >= R.daily) return "今天已經換了 " + R.daily + " 次，明天再來！";
-            r.gd.n++;
+            if (usedToday(r, R) >= R.daily) return "今天已經換了 " + R.daily + " 次，明天再來！";
+            if (R.id === "game") r.gd.n++;
             r.sp += R.cost;
-            r.log.push({ id: Date.now().toString(36), t: Date.now(), it: it, c: R.cost, st: "ok", sn: 1 });
+            r.log.push({ id: Date.now().toString(36), t: Date.now(), it: it, c: R.cost, st: "ok", sn: 1, n: R.zh });
             return "ok";
           }
           if (pending(r).some(function (x) {
             return x.it === it;
           }))
             return "已經申請過了，等爸爸媽媽同意喔！";
-          r.log.push({ id: Date.now().toString(36), t: Date.now(), it: it, c: R.cost, st: "wait" });
+          r.log.push({ id: Date.now().toString(36), t: Date.now(), it: it, c: R.cost, st: "wait", n: R.zh });
           return "wait";
         }) || ""
       );
@@ -174,20 +249,20 @@
         });
       });
     }
-    function rname(it) {
-      var R = REWARDS.filter(function (x) {
-        return x.id === it;
-      })[0];
-      return R ? R.zh : it;
+    function rname(it, x) {
+      var R = findReward(it);
+      return R ? R.zh : (x && x.n) || "獎勵";
+    }
+    function rimg(R) {
+      return R.cu ? '<span class="fm-em" aria-hidden="true">' + R.em + "</span>" : '<img src="' + R.img + '" alt="">';
     }
 
     /* ---------- 小朋友：兌換面板 ---------- */
     function kidPanel(id) {
-      applyCfg();
       var k = kid(id),
         r = normRD(k.rd),
         bal = balance(id),
-        g = gameToday(r),
+        LIST = rewardsFor(id),
         h = '<section class="fm-rw" id="fmRw"><button class="fm-back" id="fmBack">← 上一頁</button><div class="fm-head"><h2>🎁 獎勵兌換</h2><div class="fm-bal"><small>可用點數</small><b>' + fmt(bal) + "</b></div></div>";
       h +=
         '<p class="fm-note">兌換點數從 ' +
@@ -200,8 +275,9 @@
         fmt(k.pts || 0) +
         " 不會因為兌換而變少，排行榜照舊。</p>";
       h += '<div class="fm-cards">';
-      REWARDS.forEach(function (R) {
-        var wait = pending(r).filter(function (x) {
+      LIST.forEach(function (R) {
+        var g = usedToday(r, R),
+          wait = pending(r).filter(function (x) {
             return x.it === R.id;
           })[0],
           lack = bal < R.cost,
@@ -223,9 +299,9 @@
         h +=
           '<div class="fm-card' +
           (lack ? "" : " ready") +
-          '"><img src="' +
-          R.img +
-          '" alt=""><div class="fm-info"><b>' +
+          '">' +
+          rimg(R) +
+          '<div class="fm-info"><b>' +
           E(R.zh) +
           "</b><span>" +
           fmt(R.cost) +
@@ -262,7 +338,7 @@
           '<div class="fm-hist"><b>大獎紀錄</b>' +
           hist
             .map(function (x) {
-              return "<span>" + mmdd(x.t) + " " + E(rname(x.it)) + " · " + (x.st === "ok" ? "✅ 爸爸媽媽同意了" : x.st === "no" ? "這次先不行" : "⏳ 等待同意") + "</span>";
+              return "<span>" + mmdd(x.t) + " " + E(rname(x.it, x)) + " · " + (x.st === "ok" ? (x.sn === 1 && !x.dt ? "✅ 兌換成功" : "✅ 爸爸媽媽同意了") : x.st === "no" ? "這次先不行" : "⏳ 等待同意") + "</span>";
             })
             .join("") +
           "</div>";
@@ -296,7 +372,7 @@
           if (res === "ok") {
             F.sfx("win");
             F.confetti(null, 40);
-            F.say("兌換成功！可以玩 30 分鐘手機遊戲，記得時間到要休息眼睛喔！", "happy");
+            F.say(it === "game" ? "兌換成功！可以玩 30 分鐘手機遊戲，記得時間到要休息眼睛喔！" : "兌換成功！「" + rname(it) + "」記得跟爸爸媽媽說喔！", "happy");
           } else if (res === "wait") {
             F.sfx("ok");
             F.say("已經送出申請！等爸爸媽媽在家長區同意就可以了！", "happy");
@@ -351,7 +427,7 @@
           '<div class="fm-req"><b>' +
           E(o.K.short) +
           "</b> 想兌換 <b>" +
-          E(rname(o.x.it)) +
+          E(rname(o.x.it, o.x)) +
           "</b>（" +
           fmt(o.x.c) +
           " 點 · " +
@@ -372,14 +448,13 @@
       var c = applyCfg();
       h +=
         '<p class="fm-note">規則：' +
-        fmt(c.game) +
-        " 點換 30 分鐘手機遊戲（孩子自己兌換，每天最多 " +
-        c.daily +
-        " 次）；麥當勞 " +
-        fmt(c.mcd) +
-        " 點、小火鍋 " +
-        fmt(c.hotpot) +
-        " 點需要家長同意。同意後才扣點數，不同意不扣。兌換點數只算新版上線後賺到的分數，跟總分分開。</p>";
+        rewardsFor("")
+          .map(function (R) {
+            return E(R.zh) + " " + fmt(R.cost) + " 點（" + (R.approve ? "要家長同意" : "孩子自己換，每天最多 " + R.daily + " 次") + "）";
+          })
+          .join("；") +
+        "。需要同意的獎勵，同意後才扣點數，不同意不扣。兌換點數只算新版上線後賺到的分數，跟總分分開。</p>";
+      h += manageHtml();
       h +=
         '<details class="fm-cfg"><summary>⚙️ 修改兌換門檻</summary><div class="fm-cfg-grid">' +
         [
@@ -426,6 +501,208 @@
           "</details>";
       return h;
     }
+    /* ---------- 家長：新增／管理獎勵 ---------- */
+    var editId = "",
+      delId = "",
+      manOpen = false;
+    function manageHtml() {
+      var cu = customList(),
+        off = offList(),
+        ed = cu.filter(function (x) {
+          return x.id === editId;
+        })[0] || { zh: "", cost: 10000, em: "🎁", approve: true, daily: 1, who: "" },
+        kids = F.KIDS();
+      var h = '<details class="fm-cfg fm-man"' + (manOpen || editId || delId ? " open" : "") + '><summary>🎁 新增／管理兌換獎勵</summary>';
+      h += '<p class="fm-note">可以自己加獎勵，例如「去公園玩」「買一本書」「晚睡 30 分鐘」。孩子的兌換頁會馬上出現。</p>';
+      h += '<div class="fm-man-list">';
+      REWARDS.forEach(function (R) {
+        h +=
+          '<label class="fm-man-row"><img src="' +
+          R.img +
+          '" alt=""><span><b>' +
+          E(R.zh) +
+          "</b><small>內建 · " +
+          fmt(R.cost) +
+          ' 點</small></span><input type="checkbox" data-fmshow="' +
+          R.id +
+          '"' +
+          (off.indexOf(R.id) < 0 ? " checked" : "") +
+          "><em>顯示</em></label>";
+      });
+      cu.forEach(function (R) {
+        var whoN = R.who
+          ? (kids.filter(function (K) {
+              return K.id === R.who;
+            })[0] || {}).short || ""
+          : "兩個孩子";
+        h +=
+          '<div class="fm-man-row">' +
+          rimg(R) +
+          "<span><b>" +
+          E(R.zh) +
+          "</b><small>" +
+          fmt(R.cost) +
+          " 點 · " +
+          (R.approve ? "要家長同意" : "自己換，每天 " + R.daily + " 次") +
+          " · " +
+          E(whoN) +
+          "</small></span>" +
+          (delId === R.id
+            ? '<button class="fm-sub fm-danger" data-fmdelok="' + R.id + '">確定刪除</button><button class="fm-sub" data-fmdelno="1">取消</button>'
+            : '<button class="fm-sub" data-fmedit="' + R.id + '">修改</button><button class="fm-sub" data-fmdel="' + R.id + '">刪除</button>') +
+          "</div>";
+      });
+      h += "</div>";
+      h +=
+        '<div class="fm-man-form" id="fmManForm"><b>' +
+        (editId ? "修改獎勵" : "新增一個獎勵") +
+        '</b><div class="fm-cfg-grid"><label><span>名稱</span><input type="text" maxlength="20" id="fmMName" placeholder="例如：去公園玩" value="' +
+        E(ed.zh) +
+        '"></label><label><span>需要幾點</span><input type="number" inputmode="numeric" min="1" id="fmMCost" value="' +
+        ed.cost +
+        '"></label><label><span>怎麼兌換</span><select id="fmMMode"><option value="ask"' +
+        (ed.approve ? " selected" : "") +
+        '>申請後要家長同意</option><option value="self"' +
+        (ed.approve ? "" : " selected") +
+        '>孩子自己兌換</option></select></label><label id="fmMDailyBox"' +
+        (ed.approve ? " hidden" : "") +
+        '><span>每天最多（次）</span><input type="number" inputmode="numeric" min="1" max="10" id="fmMDaily" value="' +
+        (ed.daily || 1) +
+        '"></label><label><span>給誰</span><select id="fmMWho"><option value="">兩個孩子都可以</option>' +
+        kids
+          .map(function (K) {
+            return '<option value="' + K.id + '"' + (ed.who === K.id ? " selected" : "") + ">只有 " + E(K.short) + "</option>";
+          })
+          .join("") +
+        '</select></label></div><div class="fm-emo" role="radiogroup" aria-label="圖示">' +
+        EMO.map(function (e) {
+          return '<button type="button" role="radio" aria-checked="' + (e === ed.em) + '" data-fmemo="' + e + '"' + (e === ed.em ? ' class="on"' : "") + ">" + e + "</button>";
+        }).join("") +
+        '</div><button class="fm-yes" id="fmMSave">' +
+        (editId ? "儲存修改" : "新增獎勵") +
+        "</button>" +
+        (editId ? '<button class="fm-sub" id="fmMCancel">取消修改</button>' : "") +
+        '<span class="fm-cfg-msg" id="fmMMsg"></span></div></details>';
+      return h;
+    }
+    function rerender(from) {
+      var inRank = F.PANELS.rank && (from ? F.PANELS.rank.contains(from) : !F.PANELS.rank.hidden);
+      if (inRank && F.getRank) F.getRank()();
+      else F.getRec()();
+    }
+    function wireManage(el) {
+      var form = el.querySelector("#fmManForm");
+      if (!form) return;
+      var det = form.closest("details");
+      if (det)
+        det.addEventListener("toggle", function () {
+          manOpen = det.open;
+        });
+      var mode = form.querySelector("#fmMMode"),
+        dbox = form.querySelector("#fmMDailyBox");
+      mode.onchange = function () {
+        dbox.hidden = mode.value !== "self";
+      };
+      form.querySelectorAll("[data-fmemo]").forEach(function (b) {
+        b.onclick = function () {
+          form.querySelectorAll("[data-fmemo]").forEach(function (x) {
+            x.classList.toggle("on", x === b);
+            x.setAttribute("aria-checked", x === b);
+          });
+        };
+      });
+      form.querySelector("#fmMSave").onclick = function () {
+        var name = form.querySelector("#fmMName").value.trim().slice(0, 20),
+          cost = Math.floor(Number(form.querySelector("#fmMCost").value)),
+          msg = form.querySelector("#fmMMsg");
+        if (!name) {
+          msg.textContent = "請填獎勵名稱";
+          return;
+        }
+        if (!(cost > 0)) {
+          msg.textContent = "點數要大於 0";
+          return;
+        }
+        var on = form.querySelector("[data-fmemo].on"),
+          item = {
+            id: editId || "c" + Date.now().toString(36),
+            zh: name,
+            cost: cost,
+            em: on ? on.dataset.fmemo : "🎁",
+            approve: mode.value !== "self",
+            daily: Math.min(10, Math.max(1, Math.floor(Number(form.querySelector("#fmMDaily").value)) || 1)),
+            who: form.querySelector("#fmMWho").value,
+          };
+        saveCfg(function (c) {
+          var cu = Array.isArray(c.cu) ? c.cu.slice() : [],
+            i = cu.findIndex(function (x) {
+              return x && x.id === item.id;
+            });
+          if (i >= 0) cu[i] = item;
+          else cu.push(item);
+          c.cu = cu.slice(-20);
+        });
+        F.sfx("ok");
+        editId = "";
+        rerender(form);
+      };
+      var cancelBtn = form.querySelector("#fmMCancel");
+      if (cancelBtn)
+        cancelBtn.onclick = function () {
+          editId = "";
+          rerender(form);
+        };
+      el.querySelectorAll("[data-fmshow]").forEach(function (b) {
+        b.onchange = function () {
+          var id = b.dataset.fmshow,
+            show = b.checked;
+          saveCfg(function (c) {
+            var off = Array.isArray(c.off) ? c.off.slice() : [];
+            off = off.filter(function (x) {
+              return x !== id;
+            });
+            if (!show) off.push(id);
+            c.off = off;
+          });
+          F.sfx("tap");
+        };
+      });
+      el.querySelectorAll("[data-fmedit]").forEach(function (b) {
+        b.onclick = function () {
+          editId = b.dataset.fmedit;
+          delId = "";
+          rerender(form);
+          var f = document.getElementById("fmManForm");
+          if (f && f.scrollIntoView) f.scrollIntoView({ block: "center" });
+        };
+      });
+      el.querySelectorAll("[data-fmdel]").forEach(function (b) {
+        b.onclick = function () {
+          delId = b.dataset.fmdel;
+          rerender(form);
+        };
+      });
+      el.querySelectorAll("[data-fmdelno]").forEach(function (b) {
+        b.onclick = function () {
+          delId = "";
+          rerender(form);
+        };
+      });
+      el.querySelectorAll("[data-fmdelok]").forEach(function (b) {
+        b.onclick = function () {
+          var id = b.dataset.fmdelok;
+          saveCfg(function (c) {
+            c.cu = (Array.isArray(c.cu) ? c.cu : []).filter(function (x) {
+              return x && x.id !== id;
+            });
+          });
+          delId = "";
+          if (editId === id) editId = "";
+          F.sfx("tap");
+          rerender(form);
+        };
+      });
+    }
     function adjustKid(id, t) {
       F.Store.mut(id, function (k) {
         var cur = { en: F.subPts(k, "en"), math: F.subPts(k, "math"), sci: F.subPts(k, "sci") },
@@ -450,6 +727,7 @@
       });
     }
     function wireParent(el) {
+      wireManage(el);
       el.querySelectorAll("[data-adjsave]").forEach(function (b) {
         b.onclick = function () {
           var box = b.closest(".fm-adj-kid"),
@@ -473,11 +751,9 @@
             c[inp.dataset.cfg] = v > 0 ? v : DEF[inp.dataset.cfg];
           });
           c.daily = Math.min(10, c.daily);
-          F.KIDS().forEach(function (K) {
-            F.Store.mut(K.id, function (k) {
-              var r = normRD(k.rd);
-              r.cfg = c;
-              k.rd = r;
+          saveCfg(function (cc) {
+            Object.keys(c).forEach(function (k) {
+              cc[k] = c[k];
             });
           });
           F.sfx("ok");
@@ -505,6 +781,9 @@
       if (!el) return;
       var box = document.createElement("div");
       if (who === "parent") {
+        el.querySelectorAll(".fm-parent").forEach(function (x) {
+          x.remove();
+        });
         box.innerHTML = parentPanel();
         wireParent(box);
       } else if (F.isKid()) {
@@ -643,14 +922,14 @@
             if (x.st === "ok") {
               F.sfx("win");
               F.confetti(null, 50);
-              F.say("爸爸媽媽同意了！可以去吃「" + rname(x.it) + "」囉！🎉", "happy");
-            } else F.say("「" + rname(x.it) + "」這次爸爸媽媽說先不行，點數有退回，下次再試試！", "oops");
+              F.say("爸爸媽媽同意了！可以兌換「" + rname(x.it, x) + "」囉！🎉", "happy");
+            } else F.say("「" + rname(x.it, x) + "」這次爸爸媽媽說先不行，點數有退回，下次再試試！", "oops");
           }, 900);
         }
       }
     });
     if (hwActive()) document.body.classList.add("ev-hw");
-    global.MiracleFamily = { balance: balance, hwActive: hwActive, REWARDS: REWARDS };
+    global.MiracleFamily = { balance: balance, hwActive: hwActive, REWARDS: REWARDS, rewardsFor: rewardsFor };
   };
   /* 萬聖節單字（主程式在活動期間加入題庫） */
   global.MiracleHalloweenWords = [

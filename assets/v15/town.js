@@ -116,8 +116,8 @@ function unl0(id,it){
   return {ok:true,why:''}}
 function tn(id){var k=(id?C.Store.kid(id):kid())||{},t=k.tn&&typeof k.tn==='object'?k.tn:{};
   return {o:(Array.isArray(t.o)?t.o:[]).map(function(s){var a=String(s).split(',');return {k:a[0],x:+a[1]|0,y:+a[2]|0,f:+a[3]|0}}).filter(function(o){return IT[o.k]}),
-    r:Array.isArray(t.r)?t.r.slice():[],w:Array.isArray(t.w)?t.w.slice():[],seen:t.seen&&typeof t.seen==='object'?t.seen:{},g:t.g|0,sc:t.sc==null?null:+t.sc||0}}
-function save(T){if(!C.isKid())return;C.Store.mut(C.who(),function(k){k.tn={o:T.o.map(function(o){return o.k+','+o.x+','+o.y+','+(o.f?1:0)}),r:T.r,w:T.w,seen:T.seen,g:T.g,sc:T.sc==null?0:T.sc}})}
+    r:Array.isArray(t.r)?t.r.slice():[],w:Array.isArray(t.w)?t.w.slice():[],seen:t.seen&&typeof t.seen==='object'?t.seen:{},g:t.g|0,sc:t.sc==null?null:+t.sc||0,q:t.q&&typeof t.q==='object'&&Array.isArray(t.q.l)?JSON.parse(JSON.stringify(t.q)):null}}
+function save(T){if(!C.isKid())return;C.Store.mut(C.who(),function(k){k.tn={o:T.o.map(function(o){return o.k+','+o.x+','+o.y+','+(o.f?1:0)}),r:T.r,w:T.w,seen:T.seen,g:T.g,sc:T.sc==null?0:T.sc,q:T.q||null}})}
 function coins(){var k=kid()||{};return +((k.sa||{}).c)||0}
 function addCoins(n){C.Store.mut(C.who(),function(k){var o=k.sa&&typeof k.sa==='object'?k.sa:(k.sa={});o.z=o.z||{};o.t=o.t||{};o.c=Math.max(0,(+o.c||0)+n)})}
 function totPts(id){var a=0;try{a+=+SOC.pts(id)||0}catch(e){}try{a+=+C.sciPts(id)||0}catch(e){}return a}
@@ -136,6 +136,16 @@ var CSS=[
 '.tn{position:fixed;inset:0;z-index:60;background:linear-gradient(#bfe6ff,#e2f5ff 55%,#cfeccc);display:flex;flex-direction:column;font-family:inherit;color:#1d2b3a;-webkit-user-select:none;user-select:none;touch-action:none}',
 '.tn.night{background:linear-gradient(#1b2450,#33407a 60%,#2a4a46)}',
 '.tn-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 6px;position:relative;z-index:5}',
+'.tn-bar .tn-ve{font-size:24px;line-height:28px;display:block}.tn-visitbar button.done{opacity:.6}.tn-like{font-size:15px;padding:3px 10px}',
+'.tn-face{width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden;display:inline-grid;place-items:center}.tn-face img,.tn-face svg{width:100%;height:100%;object-fit:cover}',
+'.tn-req{position:absolute;cursor:pointer;pointer-events:auto;animation:tnBob 2.4s ease-in-out infinite}.tn-req .tn-rp{position:static;display:block;width:100%;height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}',
+'.tn-bub{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18);display:grid;place-items:center;font-size:24px}',
+'.tn-bub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}',
+'.tn-bub img{position:static!important;width:34px;height:34px;object-fit:contain}.tn-req.done .tn-bub{background:#ffe3ec;animation:tnPulse 1s ease-in-out infinite}',
+'@keyframes tnBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes tnPulse{0%,100%{transform:translate(-50%,-4px) scale(1)}50%{transform:translate(-50%,-4px) scale(1.15)}}',
+'.tn-rqb{display:flex;gap:12px;align-items:center;padding:4px 16px 10px}.tn-rqb>img{width:64px;height:auto;flex:none}.tn-rqb p{margin:0;font-size:15px;line-height:1.6}.tn-rqt{font-weight:900;color:#1a6fd0}.tn-rqb small{color:#62758e}',
+'.tn .tn-zoom .tn-rqbtn{font-size:12px;height:52px;line-height:1.3}@media (max-width:420px){.tn .tn-zoom .tn-rqbtn{height:42px;font-size:10px}}.tn-rqbtn{position:relative}.tn-rqbtn i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#ff5a5f;color:#fff;font-size:11px;font-style:normal;line-height:18px;font-weight:900}',
+'@media (prefers-reduced-motion:reduce){.tn-req,.tn-req.done .tn-bub{animation:none}}',
 '.tn-x{width:42px;height:42px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15);font-size:20px;font-weight:900;color:#2b3a4a;flex:none}',
 '.tn-tt{flex:1;min-width:0;font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn.night .tn-tt{color:#fff}',
 '.tn-pill{display:flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:3px 10px 3px 4px;font-weight:900;font-size:14px;box-shadow:0 2px 0 rgba(0,0,0,.12);flex:none}.tn-pill img{width:28px;height:28px;object-fit:contain}',
@@ -191,29 +201,101 @@ function newUnl(id,T){return ORD.filter(function(k){var it=IT[k];return it.c!=="
 /* ---------- 小鎮畫面 ---------- */
 var V=null;
 var musPrev='';
-function open(){if(SOC.ready&&!open.ok){return SOC.ready(function(){open.ok=1;open()})}css();if(V)close();try{musPrev=global.Music.want();global.Music.play('town')}catch(e){}var id=C.who(),edit=C.isKid()&&!!kid();
-  var T=edit?tn():{o:[],r:[],w:[],seen:{},g:1};
+/* 參觀：其他孩子的小鎮只能看，可以按讚、送 1 滴水（跟花園共用同一套） */
+function kidsAll(){try{return (C.kids&&C.kids())||[]}catch(e){return []}}
+function kname(id){var k=kidsAll().filter(function(x){return x.id===id})[0];return k?k.short:''}
+function others(){var me=C.who();return kidsAll().filter(function(k){return k.id!==me})}
+function open(vid){if(SOC.ready&&!open.ok){return SOC.ready(function(){open.ok=1;open(vid)})}css();if(V)close();try{musPrev=global.Music.want();global.Music.play('town')}catch(e){}
+  var me=C.who(),id=vid&&vid!==me?vid:me,own=id===me,edit=own&&C.isKid()&&!!kid(),visit=!own&&!!C.Store.kid(id);
+  var T=edit?tn():visit?tn(id):{o:[],r:[],w:[],seen:{},g:1};
   if(edit&&!T.o.some(function(o){return o.k==='lion_statue'})){T.o.push({k:'lion_statue',x:5,y:5,f:0});[[5,7],[6,7],[7,7],[7,6],[7,5],[4,5],[4,6]].forEach(function(c){T.r.push(c[1]*N+c[0])});save(T)}
   var gift=0,msg=[];if(edit&&!T.g){T.g=1;gift+=30;msg.push('見面禮 30 個')}
   if(edit){var sn=starsNow(id),prev=T.sc==null?0:T.sc;if(sn>prev){gift+=(sn-prev)*PER_STAR;msg.push('新拿到 '+(sn-prev)+' 顆星星，換 '+((sn-prev)*PER_STAR)+' 個')}T.sc=sn}
   if(edit&&(gift||T.sc!=null)){save(T)}
   if(gift){addCoins(gift);setTimeout(function(){toast('得到家鄉幣：'+msg.join('，')+'！可以買居民和小物。')},900)}
   var el=document.createElement('div');el.className='tn';document.body.appendChild(el);
-  V={el:el,id:id,edit:edit,T:T,mode:'',pick:null,sel:-1,ghost:null,cam:{s:1,x:0,y:0},wk:[],raf:0,night:false,tm:[]};
+  V={el:el,id:id,edit:edit,visit:visit,T:T,mode:'',pick:null,sel:-1,ghost:null,cam:{s:1,x:0,y:0},wk:[],raf:0,night:false,tm:[]};
   el.classList.toggle('night',V.night);
-  el.innerHTML='<div class="tn-top"><button class="tn-x" data-x aria-label="離開小鎮">✕</button><div class="tn-tt">我的家鄉小鎮</div><span class="tn-pill" data-pp><img src="'+img('ic_prosper')+'" alt=""><span></span></span><span class="tn-pill" data-pc><img src="'+img('ic_coin')+'" alt=""><span></span></span></div>'+
-    '<div class="tn-view">'+(global.HabitatView?HabitatView.ambient():'')+'<div class="hab-status" aria-live="polite"></div><div class="tn-stage" style="width:'+SW+'px;height:'+SH+'px"></div><div class="tn-zoom"><button data-z="1" aria-label="放大">+</button><button data-z="-1" aria-label="縮小">−</button><button data-z="0" aria-label="看整座小鎮">⌖</button><button data-z="list" aria-label="我的建築清單">建築<br>清單</button></div></div>'+
-    '<div class="tn-bar"><button data-m="build"><img src="'+img('ic_build')+'" alt="">建造</button><button data-m="road"><img src="'+img(roadIm(id))+'" alt="">鋪路</button><button data-m="water"'+(waterMax(id)?'':' disabled')+'><img src="'+img('tile_water')+'" alt="">挖河</button><button data-m="night"><img src="'+img('lamp_2')+'" alt="">'+(V.night?'看白天':'看夜景')+'</button></div>';
+  var kidVisit=visit&&C.isKid();
+  el.innerHTML='<div class="tn-top"><button class="tn-x" data-x aria-label="離開小鎮">✕</button><div class="tn-tt">'+(visit?esc(kname(id))+' 的家鄉小鎮':'我的家鄉小鎮')+'</div><span class="tn-pill" data-pp><img src="'+img('ic_prosper')+'" alt=""><span></span></span>'+(visit?'<span class="tn-pill tn-like" data-pl>👍 <span></span></span>':'<span class="tn-pill" data-pc><img src="'+img('ic_coin')+'" alt=""><span></span></span>')+'</div>'+
+    '<div class="tn-view">'+(global.HabitatView?HabitatView.ambient():'')+'<div class="hab-status" aria-live="polite"></div><div class="tn-stage" style="width:'+SW+'px;height:'+SH+'px"></div><div class="tn-zoom"><button data-z="1" aria-label="放大">+</button><button data-z="-1" aria-label="縮小">−</button><button data-z="0" aria-label="看整座小鎮">⌖</button><button data-z="list" aria-label="我的建築清單">建築<br>清單</button>'+(edit?'<button data-z="rq" class="tn-rqbtn" aria-label="居民請託">居民<br>請託<i></i></button>':'')+'</div></div>'+
+    (kidVisit?'<div class="tn-bar tn-visitbar"><button data-v="like"><span class="tn-ve">👍</span><span></span></button><button data-v="gift"><span class="tn-ve">🎁</span>送 1💧</button><button data-v="home"><span class="tn-ve">🏡</span>回我的小鎮</button><button data-m="night"><img src="'+img('lamp_2')+'" alt="">看夜景</button></div>':
+    visit?'<div class="tn-bar tn-visitbar"><button data-v="who"><span class="tn-ve">👀</span>看別人的</button><button data-m="night"><img src="'+img('lamp_2')+'" alt="">看夜景</button></div>':
+    '<div class="tn-bar"><button data-m="build"><img src="'+img('ic_build')+'" alt="">建造</button><button data-m="road"><img src="'+img(roadIm(id))+'" alt="">鋪路</button><button data-m="water"'+(waterMax(id)?'':' disabled')+'><img src="'+img('tile_water')+'" alt="">挖河</button>'+(others().length?'<button data-v="who"><span class="tn-ve">👀</span>參觀</button>':'')+'<button data-m="night"><img src="'+img('lamp_2')+'" alt="">'+(V.night?'看白天':'看夜景')+'</button></div>');
   el.querySelector('[data-x]').addEventListener('click',function(){C.sfx('tap');close()});
-  el.querySelectorAll('[data-z]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.z==='list'){cancel();buildingList();return}if(+b.dataset.z===0)fit();else zoomBy(+b.dataset.z>0?1.25:.8)})});
+  el.querySelectorAll('[data-z]').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.z==='list'){cancel();buildingList();return}if(b.dataset.z==='rq'){C.sfx('tap');cancel();rqList();return}if(+b.dataset.z===0)fit();else zoomBy(+b.dataset.z>0?1.25:.8)})});
   el.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');tool(b.dataset.m)})});
+  el.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){visitAct(b.dataset.v,b)})});
+  if(edit)try{rqGen()}catch(e){}
   bindPan();render();fit(true);V.raf=requestAnimationFrame(loop);
-  V.onKey=function(e){if(e.key==='Escape'){if(V.mode||V.pick)cancel();else close()}else if((e.key==='Enter'||e.key===' ')&&e.target.closest('.tn-o[data-i]')){e.preventDefault();var i=+e.target.closest('.tn-o').dataset.i;if(i>=0)info(i)}};document.addEventListener('keydown',V.onKey);
+  V.onKey=function(e){if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('.tn-req')){e.preventDefault();rqSheet(+e.target.closest('.tn-req').dataset.q);return}if(e.key==='Escape'){if(V.mode||V.pick)cancel();else close()}else if((e.key==='Enter'||e.key===' ')&&e.target.closest('.tn-o[data-i]')){e.preventDefault();var i=+e.target.closest('.tn-o').dataset.i;if(i>=0)info(i)}};document.addEventListener('keydown',V.onKey);
   V.onRs=function(){fit()};global.addEventListener('resize',V.onRs);
-  if(!edit)toast(C.isKid()?'':'家長模式只能看，小朋友登入後才能蓋小鎮喔！');
+  if(visit)setTimeout(function(){toast(kidVisit?'來參觀 '+kname(id)+' 的小鎮！喜歡的話按個讚吧！':'這是 '+kname(id)+' 的小鎮，只能看不能改。')},300);
+  else if(!edit){if(!C.isKid()&&others().length){setTimeout(whoSheet,200)}else toast(C.isKid()?'':'家長模式只能看，小朋友登入後才能蓋小鎮喔！')}
   else{var nw=newUnl(id,T);if(nw.length)setTimeout(function(){toast('新解鎖：'+nw.slice(0,4).map(function(k){return IT[k].n}).join('、')+(nw.length>4?' 等 '+nw.length+' 個':'')+'！到「建造」看看吧！')},gift?4300:300);
     C.say('這是你的家鄉小鎮！社會和自然破關，就能蓋更多東西！','happy')}
 }
+/* ---------- 居民請託：每天 1～2 個小願望，完成後點居民領家鄉幣 ---------- */
+var RQP=[['pp_boy_f','小明'],['pp_girl_f','小美'],['pp_grandpa_f','阿公'],['pp_mom_f','王媽媽']];
+var RQDECO=['bench','recycle','mailbox','planter','flags','stall','planter2'];
+function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()<9?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate()}
+function hsh(str){var h=7;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h}
+function isUpTarget(k){return ORD.some(function(x){return IT[x].up===k})}
+function rqGen(){var T=V.T,id=V.id,d=today();if(T.q&&T.q.d===d)return;var seed=hsh(id+d),cand=[],used={};
+  T.o.forEach(function(o){var it=IT[o.k];if(it.c!=='soc')return;var n=needs(o);
+    if(!n.road)cand.push({t:'road',k:o.k,x:o.x,y:o.y,r:5,pr:3});
+    else if(!n.power&&sciSt(id,'circ'))cand.push({t:'power',k:o.k,x:o.x,y:o.y,r:8,pr:2});
+    else if(!n.water&&sciSt(id,'water'))cand.push({t:'water',k:o.k,x:o.x,y:o.y,r:8,pr:2})});
+  ORD.forEach(function(k){var it=IT[k];if(it.c!=='soc'&&it.c!=='sci')return;if(isUpTarget(k)||it.onw)return;if(count(k)>0||!unl0(id,it).ok)return;cand.push({t:'build',k:k,n0:0,r:15,pr:2})});
+  var dk=RQDECO[seed%RQDECO.length];cand.push({t:'deco',k:dk,n0:count(dk),r:IT[dk].p+4,pr:1});
+  /* 依優先順序，同順序用日期決定，每天最多 2 個、不同類型 */
+  cand.forEach(function(c,i){c.o=(hsh(d+c.t+c.k+i)%1000)});cand.sort(function(a,b){return b.pr-a.pr||a.o-b.o});
+  var l=[];cand.forEach(function(c){if(l.length>=2||used[c.t])return;used[c.t]=1;delete c.o;delete c.pr;c.p=(seed+l.length)%RQP.length;c.st=0;l.push(c)});
+  T.q={d:d,l:l};save(T)}
+function rqObj(q){var T=V.T,o=T.o.filter(function(o){return o.x===q.x&&o.y===q.y&&IT[o.k].c==='soc'})[0];return o||null}
+function rqDone(q){if(q.t==='build'||q.t==='deco')return count(q.k)>(q.n0|0);var o=rqObj(q);if(!o)return null;var n=needs(o);return !!n[q.t]}
+function rqCheck(){var T=V.T;if(!V.edit||!T.q||T.q.d!==today())return;var ch=0,fresh=null;
+  T.q.l.forEach(function(q){if(q.st)return;var r=rqDone(q);if(r===null){q.st=3;ch=1}else if(r){q.st=1;ch=1;fresh=q}});
+  if(ch)save(T);if(fresh){C.sfx('win');toast(RQP[fresh.p][1]+'的願望完成了！點他頭上的愛心領獎勵！')}}
+function rqText(q){var it=IT[q.k],nm=it?it.n:'';
+  if(q.t==='road')return ['「'+nm+'」旁邊沒有路，出門好不方便！','在「'+nm+'」旁邊鋪一格路'];
+  if(q.t==='power')return ['晚上「'+nm+'」黑漆漆的，好想要電燈！','在「'+nm+'」2 格內放一盞路燈'];
+  if(q.t==='water')return ['「'+nm+'」沒有水可以用，好麻煩！','在「'+nm+'」4 格內蓋一座水塔'];
+  if(q.t==='build')return ['好希望小鎮有'+(it.c==='soc'?'一間':'')+'「'+nm+'」！','用「建造」蓋一個「'+nm+'」'];
+  return ['想要一個「'+nm+'」，讓小鎮更漂亮！','用家鄉幣買一個「'+nm+'」（'+it.p+' 幣）']}
+function rqIcon(q){return q.t==='road'?img('ic_road'):q.t==='power'?img('ic_power'):q.t==='water'?img('ic_water'):img(IT[q.k].im)}
+function rqSpot(q,i){if(q.x!=null){var it=IT[q.k]||{fp:1};return {x:q.x+(it.fp||1)+.15,y:q.y+(it.fp||1)-.35}}return i?{x:5.4,y:7.3}:{x:7.3,y:5.4}}
+function rqHtml(){var T=V.T;if(!V.edit||!T.q||T.q.d!==today())return '';var h='';
+  T.q.l.forEach(function(q,i){if(q.st>=2)return;var sp=rqSpot(q,i),p=wkPos(sp.x,sp.y),w=TW*.4,P=RQP[q.p];
+    h+='<div class="tn-req'+(q.st===1?' done':'')+'" data-q="'+i+'" role="button" tabindex="0" aria-label="'+esc(P[1])+'的請託" style="left:'+(p.x-w/2).toFixed(1)+'px;top:'+(p.y-w*(AR[P[0]]||1.6)).toFixed(1)+'px;width:'+w.toFixed(1)+'px;z-index:960">'+
+      '<span class="tn-bub">'+(q.st===1?'❤️':'<img src="'+rqIcon(q)+'" alt="">')+'</span><img class="tn-rp" src="'+img(P[0])+'" alt=""></div>'});
+  return h}
+function rqSheet(i){var T=V.T,q=T.q&&T.q.l[i];if(!q)return;closeSheet();var P=RQP[q.p],tx=rqText(q),sh=document.createElement('div');sh.className='tn-sheet';
+  if(q.st===1){T.q.l[i].st=2;addCoins(q.r);save(T);C.sfx('win');try{C.confetti(null,40)}catch(e){}hud();render();
+    sh.innerHTML='<div class="tn-sh"><b>'+esc(P[1])+'：謝謝你！</b><button data-c aria-label="關閉">✕</button></div><div class="tn-rqb"><img src="'+img(P[0])+'" alt=""><p>你幫我完成了願望：「'+esc(tx[1])+'」<br><b>送你 '+q.r+' 個家鄉幣！</b></p></div>'}
+  else sh.innerHTML='<div class="tn-sh"><b>'+esc(P[1])+'的請託</b><button data-c aria-label="關閉">✕</button></div><div class="tn-rqb"><img src="'+img(P[0])+'" alt=""><p>'+esc(tx[0])+'<br><span class="tn-rqt">任務：'+esc(tx[1])+'</span><br><small>完成後送你 '+q.r+' 個家鄉幣</small></p></div>'+
+    (q.t==='build'||q.t==='deco'?'<div class="tn-acts"><button class="go" data-rqgo>去建造</button></div>':q.t==='road'?'<div class="tn-acts"><button class="go" data-rqroad>去鋪路</button></div>':'<div class="tn-acts"><button class="go" data-rqgo>去建造</button></div>');
+  V.el.appendChild(sh);sh.querySelector('[data-c]').addEventListener('click',function(){C.sfx('tap');closeSheet()});
+  var g=sh.querySelector('[data-rqgo]');if(g)g.addEventListener('click',function(){C.sfx('tap');closeSheet();tool('build')});
+  var r=sh.querySelector('[data-rqroad]');if(r)r.addEventListener('click',function(){C.sfx('tap');closeSheet();if(V.mode!=='road')tool('road')})}
+function rqList(){var T=V.T;closeSheet();var sh=document.createElement('div');sh.className='tn-sheet';var l=T.q&&T.q.d===today()?T.q.l:[];
+  sh.innerHTML='<div class="tn-sh"><b>今天的居民請託</b><button data-c aria-label="關閉">✕</button></div><div class="tn-building-list">'+l.map(function(q,i){if(q.st===3)return '';var P=RQP[q.p],tx=rqText(q);
+    return '<button data-q="'+i+'"><span class="tn-face"><img src="'+img(P[0])+'" alt="" style="object-fit:contain"></span><span><b>'+esc(P[1])+(q.st===2?' ✅ 已完成':q.st===1?' ❤️ 可以領獎勵':'')+'</b><small>'+esc(tx[1])+'・'+q.r+' 幣</small></span></button>'}).join('')+'</div><p style="padding:0 14px 12px;color:#62758e;font-size:13px">每天都有新的請託，明天再來看看！</p>';
+  V.el.appendChild(sh);sh.querySelector('[data-c]').addEventListener('click',function(){C.sfx('tap');closeSheet()});
+  sh.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){rqSheet(+b.dataset.q)})})}
+function rqCount(){var T=V.T;if(!V.edit||!T.q||T.q.d!==today())return 0;return T.q.l.filter(function(q){return q.st<2}).length}
+function visitAct(a,b){if(!V)return;var id=V.id;
+  if(a==='home'){C.sfx('tap');open();return}
+  if(a==='who'){C.sfx('tap');whoSheet();return}
+  if(a==='like'){if(!C.canLike||!C.canLike(id,'town')){C.sfx('no');toast('今天已經幫 '+kname(id)+' 的小鎮按過讚了，明天再來！');return}
+    C.like(id,'town');C.sfx('ok');try{C.confetti(b,20)}catch(e){}C.say('幫 '+kname(id)+' 的小鎮按讚了！','happy');hud();return}
+  if(a==='gift'){if(!C.gift||!C.gift(id)){C.sfx('no');toast('你的水滴不夠喔！去花園收成或玩遊戲就有了。');return}
+    C.sfx('ok');try{C.confetti(b,20)}catch(e){}C.say('送給 '+kname(id)+' 1 滴水！你真大方！','happy');return}}
+function whoSheet(){closeSheet();var me=C.who(),list=kidsAll().filter(function(k){return k.id!==me&&C.Store.kid(k.id)}),sh=document.createElement('div');sh.className='tn-sheet';
+  sh.innerHTML='<div class="tn-sh"><b>參觀誰的小鎮？</b><button data-c aria-label="關閉">✕</button></div><div class="tn-building-list">'+list.map(function(k){var T=tn(k.id),nb=T.o.filter(function(o){return IT[o.k]&&IT[o.k].c==='soc'}).length,lk=C.likes?C.likes(k.id,'town'):0;
+    return '<button data-k="'+esc(k.id)+'"><span class="tn-face">'+(C.kface?C.kface(k):'')+'</span><span><b>'+esc(k.short)+' 的小鎮</b><small>'+nb+' 棟建築・道路 '+T.r.length+' 格'+(lk?'・👍 '+lk:'')+'</small></span></button>'}).join('')+(list.length?'':'<p style="padding:0 14px">還沒有其他小朋友的小鎮。</p>')+'</div>';
+  V.el.appendChild(sh);sh.querySelector('[data-c]').addEventListener('click',function(){C.sfx('tap');closeSheet()});
+  sh.querySelectorAll('[data-k]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');open(b.dataset.k)})})}
 function close(){if(!V)return;try{global.Music.play(musPrev||'lobby')}catch(e){}cancelAnimationFrame(V.raf);V.tm.forEach(clearTimeout);document.removeEventListener('keydown',V.onKey);global.removeEventListener('resize',V.onRs);V.el.remove();V=null;try{C.refresh&&C.refresh()}catch(e){}}
 function isNight(){var h=new Date().getHours();return h>=18||h<6}
 
@@ -245,7 +327,7 @@ function oHtml(o,i,cls){var it=IT[o.k],p=pos(o),z=100+(o.x+o.y+2*it.fp-2)*10+(it
   if(it.mill){var bw=p.w*.86;h+='<img class="tn-blade" src="'+img('wind_blade')+'" alt="" style="left:'+(p.l+p.w*.5-bw/2).toFixed(1)+'px;top:'+(p.b-p.w*.60-bw/2).toFixed(1)+'px;width:'+bw.toFixed(1)+'px;z-index:'+(z+1)+'">'}
   if(it.lamp){var gw=TW*1.6;h+='<div class="tn-glow" style="left:'+(p.l+p.w/2-gw/2).toFixed(1)+'px;top:'+(p.b-p.w*(o.k==='lamp_2'?2.4:1.6)-gw/2).toFixed(1)+'px;width:'+gw+'px;height:'+gw+'px;z-index:'+(z+1)+'"></div>'}
   return h}
-function render(){var S=V.el.querySelector('.tn-stage'),T=V.T,id=V.id,L=landOf(id),h='',bw=N*TW*1.0;
+function render(){rqCheck();var S=V.el.querySelector('.tn-stage'),T=V.T,id=V.id,L=landOf(id),h='',bw=N*TW*1.0;
   bw=L.n*TW;h+='<img class="tn-base" src="assets/habitat/town-map.webp" alt="" style="left:'+(cx(L.o,L.o)-bw*.53).toFixed(1)+'px;top:'+(cy(L.o,L.o)-bw*.021).toFixed(1)+'px;width:'+(bw*1.06)+'px;height:'+(bw*.70)+'px">';
   if(V.edit&&(V.pick||V.mode==='road'||V.mode==='water')){
     var grid='';for(var gx=L.o;gx<L.o+L.n;gx++)for(var gy=L.o;gy<L.o+L.n;gy++){
@@ -267,8 +349,13 @@ function render(){var S=V.el.querySelector('.tn-stage'),T=V.T,id=V.id,L=landOf(i
     cl.forEach(function(c,q){var cw=TW*1.25;h+='<img class="tn-cl" src="'+img('cloud_lock')+'" alt="" style="left:'+(cx(c[0]+.5,c[1]+.5)-cw/2).toFixed(1)+'px;top:'+(cy(c[0]+.5,c[1]+.5)-cw*.45).toFixed(1)+'px;width:'+cw.toFixed(1)+'px;z-index:'+(108+(c[0]+c[1])*10)+';opacity:.92;animation-delay:-'+(q%7)+'s">'})}
   if(V.ghost){var g=V.ghost,it=IT[g.k];if(it.walk){var wp=wkPos(g.x+.5,g.y+.5);h+='<div class="tn-wk ghost'+(g.ok?'':' bad')+'" style="left:'+wp.x+'px;top:'+wp.y+'px;width:'+wkW(it)+'px;z-index:990"><img src="'+img(it.im)+'" alt=""></div>'}
     else h+=oHtml(g,-1,' ghost'+(g.ok?'':' bad')).replace(/z-index:\d+/,'z-index:990')}
+  if(!V.mode&&!V.pick)h+=rqHtml();
   S.innerHTML=h;V.wk.forEach(function(w){w.el=null});wkSync();hud()}
-function hud(){var e=V.el,s=prosper();var status=e.querySelector('.hab-status');if(status){var L=landOf(V.id);status.innerHTML='<b>'+prName(s)+' · '+L.n+' × '+L.n+' 地圖</b>'+(V.pick?'亮格可以擺放・紅格先留空':V.mode?'依照格線設計自己的街道':'點建築看需求・拖空白處移動地圖');}e.querySelector('[data-pp] span').innerHTML=s+' <small>'+prName(s)+'</small>';e.querySelector('[data-pc] span').textContent=coins();
+function hud(){var e=V.el,s=prosper();var status=e.querySelector('.hab-status');if(status){var L=landOf(V.id);status.innerHTML='<b>'+prName(s)+' · '+L.n+' × '+L.n+' 地圖</b>'+(V.pick?'亮格可以擺放・紅格先留空':V.mode?'依照格線設計自己的街道':'點建築看需求・拖空白處移動地圖');}e.querySelector('[data-pp] span').innerHTML=s+' <small>'+prName(s)+'</small>';var pc=e.querySelector('[data-pc] span');if(pc)pc.textContent=coins();
+  var rb=e.querySelector('.tn-rqbtn i');if(rb){var rc=rqCount();rb.textContent=rc||'';rb.hidden=!rc}
+  var lkN=C.likes?C.likes(V.id,'town'):0,pl=e.querySelector('[data-pl] span');if(pl)pl.textContent=lkN;
+  var lb=e.querySelector('[data-v="like"] span:last-child');if(lb){var can=C.canLike&&C.canLike(V.id,'town');lb.textContent=can?'按讚':'按過了';lb.parentNode.classList.toggle('done',!can)}
+  if(status&&V.edit&&lkN)status.querySelector('b').insertAdjacentHTML('beforeend',' · 👍 '+lkN);
   e.querySelectorAll('[data-m]').forEach(function(b){b.setAttribute('aria-pressed',String(V.mode===b.dataset.m))})}
 
 /* ---------- 走路的居民和車子 ---------- */
@@ -297,13 +384,15 @@ function toCell(px,py){var c=V.cam,sx=(px-c.x)/c.s,sy=(py-c.y)/c.s,u=(sx-OX)/(TW
 function bindPan(){var vw=V.el.querySelector('.tn-view'),pts={},st=null;
   function rel(e){var r=vw.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
   vw.addEventListener('pointerdown',function(e){if(e.target.closest('.tn-zoom,.tn-hint'))return;try{vw.setPointerCapture(e.pointerId)}catch(x){}pts[e.pointerId]=rel(e);var ks=Object.keys(pts);
-    if(ks.length===1)st={x:pts[ks[0]].x,y:pts[ks[0]].y,cx:V.cam.x,cy:V.cam.y,mv:false,target:e.target.closest('.tn-o[data-i]')?+e.target.closest('.tn-o').dataset.i:-1};
-    else if(ks.length===2){var a=pts[ks[0]],b=pts[ks[1]];st={pinch:Math.hypot(a.x-b.x,a.y-b.y),s:V.cam.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:V.cam.x,cy:V.cam.y,mv:true}}});
+    if(ks.length===1){st={x:pts[ks[0]].x,y:pts[ks[0]].y,cx:V.cam.x,cy:V.cam.y,mv:false,target:e.target.closest('.tn-o[data-i]')?+e.target.closest('.tn-o').dataset.i:-1};
+      var rq=e.target.closest('.tn-req');if(rq)st.req=+rq.dataset.q;
+      else if(V.edit&&(V.mode==='road'||V.mode==='water')&&!V.pick)st.stroke=strokeStart(st.x,st.y)}
+    else if(ks.length===2){if(st&&st.stroke){strokeEnd(st.stroke)}var a=pts[ks[0]],b=pts[ks[1]];st={pinch:Math.hypot(a.x-b.x,a.y-b.y),s:V.cam.s,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,cx:V.cam.x,cy:V.cam.y,mv:true}}});
   vw.addEventListener('pointermove',function(e){if(!pts[e.pointerId]||!st)return;pts[e.pointerId]=rel(e);var ks=Object.keys(pts);
     if(st.pinch&&ks.length>=2){var a=pts[ks[0]],b=pts[ks[1]],d=Math.hypot(a.x-b.x,a.y-b.y),ns=Math.max(.3,Math.min(2.6,st.s*d/st.pinch));V.cam.s=ns;V.cam.x=st.mx-(st.mx-st.cx)*ns/st.s;V.cam.y=st.my-(st.my-st.cy)*ns/st.s;apply();return}
-    var p=pts[e.pointerId],dx=p.x-st.x,dy=p.y-st.y;if(!st.mv&&Math.hypot(dx,dy)>8)st.mv=true;if(st.mv&&!st.pinch){V.cam.x=st.cx+dx;V.cam.y=st.cy+dy;apply()}});
-  function up(e){if(!pts[e.pointerId])return;var p=pts[e.pointerId];delete pts[e.pointerId];if(st&&!st.mv&&!Object.keys(pts).length){tap(p.x,p.y,st.target)}if(!Object.keys(pts).length)st=null}
-  vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',function(e){delete pts[e.pointerId];st=null});
+    var p=pts[e.pointerId],dx=p.x-st.x,dy=p.y-st.y;if(st.stroke){strokeTo(st.stroke,p.x,p.y);return}if(!st.mv&&Math.hypot(dx,dy)>8)st.mv=true;if(st.mv&&!st.pinch){V.cam.x=st.cx+dx;V.cam.y=st.cy+dy;apply()}});
+  function up(e){if(!pts[e.pointerId])return;var p=pts[e.pointerId];delete pts[e.pointerId];if(st&&st.stroke){strokeEnd(st.stroke);st.stroke=null;st.mv=true}else if(st&&!st.mv&&!Object.keys(pts).length){if(st.req!=null){C.sfx('tap');rqSheet(st.req)}else tap(p.x,p.y,st.target)}if(!Object.keys(pts).length)st=null}
+  vw.addEventListener('pointerup',up);vw.addEventListener('pointercancel',function(e){delete pts[e.pointerId];if(st&&st.stroke){strokeEnd(st.stroke)}st=null});
   vw.addEventListener('wheel',function(e){e.preventDefault();var p=rel(e);zoomBy(e.deltaY<0?1.12:.89,p.x,p.y)},{passive:false})}
 
 /* ---------- 點地圖 ---------- */
@@ -319,13 +408,29 @@ function tap(px,py,target){
   var i=objAt(c);if(i>=0)return info(i);deselect()}
 function objAt(c){var occ=occMap(),i=occ[c.y*N+c.x];if(i!=null)return i;
   for(var k=0;k<V.wk.length;k++){var w=V.wk[k];if(Math.round(w.x)===c.x&&Math.round(w.y)===c.y)return V.T.o.indexOf(w.o)}return -1}
-function paint(c){var T=V.T,i=c.y*N+c.x,isR=V.mode==='road',arr=isR?T.r:T.w,mx=isR?roadMax(V.id):waterMax(V.id);
-  if(!inLand(c.x,c.y)){C.sfx('no');toast('雲下面的土地還不能用。');return}
-  var occ=occMap();if(occ[i]!=null){C.sfx('no');toast('這格已經有東西了。');return}
-  var k=arr.indexOf(i);if(k>=0){if(isR&&V.T.o.some(function(o){return IT[o.k].walk&&o.x===c.x&&o.y===c.y})){C.sfx('no');toast('居民站在這裡，先把他收起來。');return}arr.splice(k,1);C.sfx('tap')}
-  else{var other=isR?T.w:T.r;if(has(other,i)){C.sfx('no');toast(isR?'這格是河水，要先蓋小橋才能過。':'這格是道路。');return}
-    if(arr.length>=mx){C.sfx('no');toast(isR?'道路用完了！自然等級升級可以鋪更多路。':'河水用完了！自然等級升級可以挖更多。');return}arr.push(i);C.sfx('pop')}
-  save(T);render();hint()}
+/* 鋪一格（want=true 鋪、false 拆）；回傳空字串表示成功，否則是錯誤訊息，'-' 表示不用動 */
+function paintCell(c,want){var T=V.T,i=c.y*N+c.x,isR=V.mode==='road',arr=isR?T.r:T.w,mx=isR?roadMax(V.id):waterMax(V.id);
+  if(c.x<0||c.y<0||c.x>=N||c.y>=N)return '-';
+  if(!inLand(c.x,c.y))return '雲下面的土地還不能用。';
+  var k=arr.indexOf(i);
+  if(!want){if(k<0)return '-';if(isR&&T.o.some(function(o){return IT[o.k].walk&&o.x===c.x&&o.y===c.y}))return '居民站在這裡，先把他收起來。';arr.splice(k,1);return ''}
+  if(k>=0)return '-';
+  var occ=occMap();if(occ[i]!=null)return '這格已經有東西了。';
+  var other=isR?T.w:T.r;if(has(other,i))return isR?'這格是河水，要先蓋小橋才能過。':'這格是道路。';
+  if(arr.length>=mx)return isR?'道路用完了！自然等級升級可以鋪更多路。':'河水用完了！自然等級升級可以挖更多。';
+  arr.push(i);return ''}
+function paint(c){var T=V.T,arr=V.mode==='road'?T.r:T.w,want=arr.indexOf(c.y*N+c.x)<0,r=paintCell(c,want);
+  if(r==='-')return;if(r){C.sfx('no');toast(r);return}C.sfx(want?'pop':'tap');save(T);render();hint()}
+/* 一筆畫：手指拖過的格子一次鋪好（中間跳過的格子會補上） */
+function strokeStart(px,py){var c=toCell(px,py),arr=V.mode==='road'?V.T.r:V.T.w;var S={want:arr.indexOf(c.y*N+c.x)<0,last:null,n:0,err:''};strokeTo(S,px,py);return S}
+function strokeTo(S,px,py){var c=toCell(px,py);if(S.last&&S.last.x===c.x&&S.last.y===c.y)return;
+  var cells=[];if(!S.last)cells.push(c);else{var x0=S.last.x,y0=S.last.y,dx=c.x-x0,dy=c.y-y0,st=Math.max(Math.abs(dx),Math.abs(dy));
+    for(var j=1;j<=st;j++){var nx=x0+Math.round(dx*j/st),ny=y0+Math.round(dy*j/st),pv=cells.length?cells[cells.length-1]:S.last;
+      /* 斜著走時補一格，讓道路邊對邊連起來 */
+      if(nx!==pv.x&&ny!==pv.y)cells.push({x:nx,y:pv.y});cells.push({x:nx,y:ny})}}
+  S.last=c;var changed=0;cells.forEach(function(q){var r=paintCell(q,S.want);if(r==='')changed++;else if(r!=='-'&&!S.err)S.err=r});
+  if(changed){S.n+=changed;C.sfx(S.want?'pop':'tap');render();hint()}}
+function strokeEnd(S){if(S.n)save(V.T);if(S.err&&!S.n){C.sfx('no');toast(S.err)}else if(S.err&&/用完了/.test(S.err))toast(S.err)}
 
 /* ---------- 工具列 ---------- */
 function tool(m){if(!V.edit&&m!=='night'){toast('家長模式只能看喔！');return}
@@ -334,8 +439,8 @@ function tool(m){if(!V.edit&&m!=='night'){toast('家長模式只能看喔！');r
   if(m==='water'&&!waterMax(V.id)){toast('去自然島「冰與水的瀑布湖」3 關都過關，就能挖河！');return}
   V.pick=null;V.ghost=null;closeSheet();deselect(true);V.mode=V.mode===m?'':m;render();hint()}
 function hint(){var e=V.el.querySelector('.tn-hint');if(e)e.remove();var t='',T=V.T;
-  if(V.mode==='road')t='點空地鋪路，再點一次拆掉・道路 '+T.r.length+' / '+roadMax(V.id)+'<br><small>自然等級越高，路越多、越漂亮</small>';
-  else if(V.mode==='water')t='點空地挖河，再點一次填平・河水 '+T.w.length+' / '+waterMax(V.id);
+  if(V.mode==='road')t='手指拖過去就能一次鋪好一條路・道路 '+T.r.length+' / '+roadMax(V.id)+'<br><small>從道路上開始拖是拆掉・兩根手指移動地圖</small>';
+  else if(V.mode==='water')t='手指拖過去挖出一條河・河水 '+T.w.length+' / '+waterMax(V.id)+'<br><small>從河水上開始拖是填平・兩根手指移動地圖</small>';
   else if(V.pick){var it=IT[V.pick.k];t=it.walk?'點一格道路，讓「'+it.n+'」站上去':it.onw?'點一格河水，把「小橋」蓋上去':'點空地放「'+it.n+'」'+(it.fp>1?'（要 2×2 格）':'');}
   if(!t)return;var d=document.createElement('div');d.className='tn-hint';d.innerHTML=t+(V.pick&&V.ghost?'<br><button data-ok'+(V.ghost.ok?'':' disabled')+'>放這裡</button><button class="n" data-no>取消</button>':'<br><button class="n" data-no>完成</button>');
   V.el.querySelector('.tn-view').appendChild(d);

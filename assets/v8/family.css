@@ -79,3 +79,25 @@ body .stars{padding:3px 8px 3px 4px;font-size:13px}
 body .stars #starNum{gap:5px}
 body .stars .gi{width:1.5em;height:1.5em}
 body.ev-hw .top:before{left:34px;top:0;width:24px;height:24px}
+/* v8.4 家長自訂獎勵 */
+.fm-em{width:64px;height:64px;flex:none;display:grid;place-items:center;font-size:38px;line-height:1;background:var(--surface);border-radius:18px}
+.fm-man-list{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.fm-man-row{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:12px;padding:6px 8px;flex-wrap:wrap}
+.fm-man-row>img,.fm-man-row>.fm-em{width:36px;height:36px;font-size:22px;border-radius:10px;object-fit:contain;flex:none}
+.fm-man-row>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.fm-man-row>span b{font-size:14px;color:var(--ink)}.fm-man-row>span small{font-size:12px;color:var(--ink-soft)}
+.fm-man-row input[type=checkbox]{width:22px;height:22px;accent-color:#18c795;flex:none}
+.fm-man-row em{font-style:normal;font-size:12px;color:var(--ink-soft)}
+.fm-danger{background:#ffe1e1;color:#a11d1d}
+.fm-man-form{border-top:1px dashed var(--line);padding-top:10px;margin-bottom:6px}
+.fm-man-form>b{font-size:14px}
+.fm-cfg select{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 8px;font-size:16px;width:100%}
+.fm-cfg input[type=text]{font-family:inherit}
+.fm-emo{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.fm-emo button{width:40px;height:40px;border-radius:12px;font-size:22px;background:var(--surface);border:2px solid transparent}
+.fm-emo button.on{border-color:#18c795;background:#e5fbf3}
+.fm-man-form .fm-sub{margin-left:6px}
+@media (max-width:420px){.fm-cfg-grid{grid-template-columns:minmax(0,1fr)}}
+.fm-cfg label.fm-man-row,.fm-cfg .fm-man-row{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ink);flex-wrap:nowrap}
+.fm-man-row .fm-sub{padding:6px 10px;flex:none}
+@media (max-width:420px){div.fm-man-row{flex-wrap:wrap!important}div.fm-man-row>span{flex-basis:calc(100% - 50px)}.fm-man-row .fm-sub{margin-left:auto}.fm-man-row .fm-sub+.fm-sub{margin-left:0}}

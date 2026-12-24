@@ -12,6 +12,14 @@ var MON={slime:'m_slime-33463e739f',bucket:'m_bucket-a8238b8361',ghost:'s_ghost-
   cat:'m_cat-393fc44c0b',cyclops:'m_cyclops-89819c131e',snow:'m_snow-0ba0748eb8',yeti:'m_yeti-9c9f48f018',boar:'s_boar-36a29e728e',fire:'m_fire-ca98132cfa',
   red:'m_red-be2e84ba0b',purple:'m_purple-284915f07d',ice:'s_ice-f78be6d0b8',wizard:'s_wizard-77e657a88c',bat:'m_bat-ade099acb1',kslime:'s_slime-7869c7f330'};
 for(var k in MON)ART[k]=M+MON[k]+'.webp';
+ART.meteor='assets/v45/td-meteor.webp';
+/* 三張地圖：草地（原本）、冰雪、火山；石板路顏色跟著地圖換，才看得清楚 */
+var MAPS={grass:{n:'草原城堡',img:null,road:['rgba(60,45,20,.28)','#c9ad7a','#ecdcb4','rgba(185,150,95,.7)']},
+  ice:{n:'冰雪城堡',img:'assets/v45/td-bg-ice.webp',road:['rgba(40,60,110,.32)','#8299c0','#e6eef8','rgba(120,150,195,.75)']},
+  volcano:{n:'火山城堡',img:'assets/v45/td-bg-volcano.webp',road:['rgba(20,8,0,.4)','#5e4632','#8f7155','rgba(255,170,80,.65)']}},MAPK=['grass','ice','volcano'];
+function loadImg(k,url){if(IM[k]||!url)return Promise.resolve();return new Promise(function(res){var im=new Image();im.onload=function(){IM[k]=im;res()};im.onerror=function(){res()};im.src=url})}
+function nianOn(){try{return !!(global_cny()&&IM.nian)}catch(e){return false}}
+function global_cny(){return window.RTCny&&window.RTCny.active&&window.RTCny.active()}
 
 /* 搗蛋怪：hp、sp 是倍率，sz 是畫的大小，dmg 是走到城堡扣幾顆心 */
 var ET={slime:{hp:1,sp:1,sz:66},bucket:{hp:1.2,sp:.95,sz:68},blue:{hp:1.1,sp:1,sz:68},cat:{hp:1,sp:1.1,sz:66},
@@ -73,17 +81,17 @@ var CSS='.td{display:grid;gap:10px;justify-items:center;-webkit-user-select:none
 '.tdqa .say{border:0;background:#efe9ff;border-radius:999px;font-size:18px;min-width:40px;min-height:40px;cursor:pointer}'+
 '.tdqo{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tdqo.tf{grid-template-columns:1fr 1fr}'+
 '.tdqo button{min-height:52px;border:2px solid #ddd3ff;background:#f8f5ff;border-radius:14px;font:inherit;font-size:18px;font-weight:700;color:#2d2466;cursor:pointer;padding:6px;line-height:1.25;touch-action:manipulation}'+
-'.tdqo button:active{transform:scale(.97)}.tdqo button.ok{background:#c9f5cf;border-color:#46b65a}.tdqo button.no{background:#ffd9d6;border-color:#e2584c}.tdqo button.dim{opacity:.5}'+
+'.tdqo.long button{font-size:15px;line-height:1.25}.tdqo button:active{transform:scale(.97)}.tdqo button.ok{background:#c9f5cf;border-color:#46b65a}.tdqo button.no{background:#ffd9d6;border-color:#e2584c}.tdqo button.dim{opacity:.5}'+
 '.tdqf{position:absolute;left:8px;right:8px;bottom:8px;z-index:2;background:rgba(255,255,255,.95);border-radius:14px;padding:7px 10px;box-shadow:0 3px 10px rgba(0,0,0,.2);font-size:14px;font-weight:600;color:#3d3380;text-align:center;line-height:1.45;pointer-events:none}.tdqf:empty{display:none}.tdqf b{color:#2d8a3e}.tdqf .bar{display:block;height:5px;border-radius:3px;background:#ddd3ff;margin:4px auto 0;width:80%;overflow:hidden}.tdqf .bar i{display:block;height:100%;background:#8c7cf0;transform-origin:left;animation:tdbar linear forwards}'+
 '.tdfly{position:fixed;z-index:60;width:28px;height:28px;pointer-events:none;transition:transform .55s cubic-bezier(.4,-.3,.6,1),opacity .55s}'+
-'.tdmod{position:absolute;inset:0;z-index:4;background:rgba(30,20,70,.55);display:flex;align-items:center;justify-content:center;padding:14px}'+
+'.tdmod{position:absolute;inset:0;z-index:4;background:rgba(30,20,70,.55);display:flex;justify-content:center;padding:10px;overflow-y:auto}.tdmod .box{margin:auto}'+
 '.tdmod .box{background:#fffaf0;border-radius:18px;padding:14px;width:100%;max-width:340px;color:#2d2466;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}'+
 '.tdmod h3{margin:0 0 4px;font-size:19px}.tdmod p{margin:4px 0;font-size:14px;line-height:1.5}.tdmod .q{font-size:20px;font-weight:800;margin:8px 0}'+
 '.tdmod .o{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.tdmod .o button,.tdmod .act{min-height:48px;border:2px solid #ddd3ff;background:#fff;border-radius:12px;font:inherit;font-size:17px;font-weight:700;color:#2d2466;cursor:pointer}'+
 '.tdmod .o button.ok{background:#c9f5cf;border-color:#46b65a}.tdmod .o button.no{background:#ffd9d6;border-color:#e2584c}'+
 '.tdmod .act{width:100%;margin-top:8px;background:#7c6cf0;border-color:#7c6cf0;color:#fff}.tdmod .act.alt{background:#fff;color:#5b4fc0}'+
 'body.tdplay header.top{display:none}'+
-'.tdhud button.met{position:relative;display:inline-flex;align-items:center;gap:2px}.tdhud button.met small{font-size:10px;font-weight:800;color:#7a5a00}.tdhud button.met.ready{background:#ffd54a;animation:tdglow 1s ease-in-out infinite}'+
+'.tdhud button.met{position:relative;display:inline-flex;align-items:center;gap:2px}.tdhud button.met img{width:22px;height:22px;object-fit:contain}.tdhud button.met small{font-size:10px;font-weight:800;color:#7a5a00}.tdhud button.met.ready{background:#ffd54a;animation:tdglow 1s ease-in-out infinite}'+
 '@keyframes tdglow{50%{box-shadow:0 0 0 5px rgba(255,213,74,.55)}}.tdstage.shake{animation:tdshake .45s}@keyframes tdshake{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}'+
 '.tdstart .box{max-width:360px;text-align:left}.tdstart h3{text-align:center}.tdday{background:#f3eeff;border-radius:14px;padding:10px 12px;margin-top:10px}.tdday h4{margin:0 0 4px;font-size:16px}.tdday .rule{font-weight:800;color:#b5520a;margin:2px 0 6px}.tdday ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}.tdday li{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:10px;padding:6px 10px;font-size:14px}.tdday .tip{font-size:12px;color:#6a5bc0;margin:6px 0 0}'+
 '.tdload{padding:40px 10px;text-align:center;font-size:18px;font-weight:700;color:#6a5bc0}'+
@@ -91,6 +99,7 @@ var CSS='.td{display:grid;gap:10px;justify-items:center;-webkit-user-select:none
 '@keyframes tdbump{50%{transform:scale(1.25)}}@keyframes tdbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}'+
 '@media (max-height:760px) and (max-width:600px){.tdqh{display:none}}'+
 '@container (max-width:320px){.tdhud{gap:3px;padding:5px}.tdpill{font-size:12px;padding:2px 5px;gap:2px}.tdpill img{width:14px;height:14px}.tdhud button{font-size:12px;padding:3px 4px;min-height:30px;min-width:28px}.tdhud .wi{display:none}.tdgo{font-size:15px;padding:8px 14px;min-height:44px}.tdgo small{display:none}.tdtip{font-size:13px;top:94px}.tdbb{width:80%}}'+
+'@container (max-width:300px){.tdstart .box{padding:10px}.tdstart h3{font-size:16px}.tdday{padding:7px 8px;margin-top:6px}.tdday h4{font-size:14px}.tdday .rule{font-size:13px}.tdday li{padding:4px 8px;font-size:13px}.tdday .tip{display:none}.tdmod .act{min-height:40px;font-size:15px;margin-top:6px}}'+
 '@container (max-width:256px){.tdhud{gap:2px;padding:4px}.tdpill{font-size:11px;padding:2px 4px}.tdpill img{width:12px;height:12px}.tdhud button{min-width:26px;padding:2px 3px;font-size:11px}}'+
 '@media (max-height:700px) and (max-width:600px){.tdqa{font-size:16px;min-height:40px}.tdqa .tdbig{font-size:23px}.tdqo button{font-size:15px;min-height:42px}.tdemo{font-size:32px}.tdqimg{width:44px;height:44px}}'+
 '@media (max-width:600px){.tdqo.four{grid-template-columns:repeat(4,1fr)}.tdqo.four button{padding:4px 2px}.tdhud{gap:4px;padding:6px;flex-wrap:nowrap}.tdpill{font-size:13px;padding:3px 7px;gap:3px}.tdpill img{width:16px;height:16px}.tdhud button{font-size:13px;padding:4px 8px;min-height:32px}.tdbb{top:44px}.tdgo{top:44px}.tdtip{top:98px;font-size:14px}.tdq{padding:8px 10px 10px;gap:6px}.tdqa{min-height:46px;font-size:17px}.tdqa .tdbig{font-size:26px}.tdqo{gap:6px}.tdqo button{min-height:46px;font-size:17px}}'+
@@ -108,26 +117,28 @@ function gemI(){return '<img src="'+ART.gem+'" alt="">'}
 function start(root,api){stop();
   if(!document.getElementById('tdCss')){var st=el('style');st.id='tdCss';st.textContent=CSS;document.head.appendChild(st)}
   root.innerHTML='<div class="tdload">🏰 城堡準備中…</div>';
-  loadArt().then(function(){if(!api.alive())return;build(root,api)})}
+  /* 一般模式每次隨機一張地圖；今日挑戰在開場選完再換成當天的地圖。新年活動期間魔王換成年獸 */
+  var mk=MAPK[Math.floor(Math.random()*MAPK.length)];
+  loadArt().then(function(){return Promise.all([loadImg('map_'+mk,MAPS[mk].img),global_cny()?loadImg('nian','assets/v45/td-boss-nian.webp'):0])}).then(function(){if(!api.alive())return;build(root,api,mk)})}
 
-function build(root,api){
+function build(root,api,mk){
   var s=S={api:api,root:root,run:true,paused:false,fast:false,t:0,hp:10,gems:8,wave:0,state:'prep',prep:25,spawn:[],spawnT:0,
-    en:[],tw:{},pr:[],fx:[],txt:[],right:0,asked:0,streak:0,seen:{},q:null,lock:0,menu:null,boss:null,rvDone:{},raf:0,last:0,popT:0,kills:0,mc:0,metReady:false,mod:{},daily:false,rng:Math.random};
+    en:[],tw:{},pr:[],fx:[],txt:[],right:0,asked:0,streak:0,seen:{},q:null,lock:0,menu:null,boss:null,rvDone:{},raf:0,last:0,popT:0,kills:0,mc:0,metReady:false,mod:{},daily:false,rng:Math.random,map:mk||'grass'};
   root.innerHTML='';
   var wrap=el('div','td');root.appendChild(wrap);
   var stage=el('div','tdstage');wrap.appendChild(stage);
   var cv=el('canvas');cv.width=W;cv.height=H;cv.setAttribute('role','img');cv.setAttribute('aria-label','魔法城堡戰場：點發光的圓台可以蓋魔法塔');stage.appendChild(cv);
   s.cv=cv;s.cx=cv.getContext('2d');s.stage=stage;
   var hud=el('div','tdhud','<span class="tdpill" id="tdHp">❤️ 10</span><span class="tdpill gem" id="tdGem">'+gemI()+' 8</span><span class="tdpill" id="tdWave" title="第幾波"><span class="wi">🌊 </span>1/'+NW+'</span><span class="sp"></span>'+
-    '<button id="tdMet" class="met" aria-label="流星魔法：連續答對 5 題可以用">☄️<small>0/5</small></button>'+(api.toggleMute?'<button id="tdSnd" aria-label="聲音開關">'+(api.muted&&api.muted()?'🔇':'🔊')+'</button>':'')+'<button id="tdFast" aria-pressed="false" aria-label="加速">⏩</button><button id="tdPause" aria-label="暫停">⏸️</button>');
+    '<button id="tdMet" class="met" aria-label="流星魔法：連續答對 5 題可以用">'+(IM.meteor?'<img src="'+ART.meteor+'" alt="">':'☄️')+'<small>0/5</small></button>'+(api.toggleMute?'<button id="tdSnd" aria-label="聲音開關">'+(api.muted&&api.muted()?'🔇':'🔊')+'</button>':'')+'<button id="tdFast" aria-pressed="false" aria-label="加速">⏩</button><button id="tdPause" aria-label="暫停">⏸️</button>');
   stage.appendChild(hud);
   s.tip=el('div','tdtip');stage.appendChild(s.tip);
   s.fb=el('div','tdqf');s.fb.id='tdFb';s.fb.setAttribute('aria-live','polite');stage.appendChild(s.fb);
-  s.bb=el('div','tdbb','<i></i><span>混亂大魔王</span>');s.bb.hidden=true;stage.appendChild(s.bb);
+  s.bb=el('div','tdbb','<i></i><span>'+(nianOn()?'🧨 年獸':'混亂大魔王')+'</span>');s.bb.hidden=true;stage.appendChild(s.bb);
   s.go=el('button','tdgo');s.go.type='button';stage.appendChild(s.go);
   var q=el('div','tdq','<div class="tdqh"><span>答對 +2 '+gemI()+' 魔法石</span><span id="tdStreak"></span></div><div class="tdqa" id="tdAsk"></div><div class="tdqo" id="tdOpts"></div>');
   wrap.appendChild(q);s.qel=q;
-  s.bg=prerender();
+  s.bg=prerender(s.map);
   cv.addEventListener('pointerdown',onTap);
   s.go.addEventListener('click',function(){api.sfx('tap');if(s.state==='prep'){var early=s.prep>3;startWave(early)}});
   hud.querySelector('#tdFast').addEventListener('click',function(){s.fast=!s.fast;this.setAttribute('aria-pressed',s.fast?'true':'false');api.sfx('tap')});
@@ -158,14 +169,14 @@ function fit(){var s=S;if(!s)return;var st=s.stage,wrap=st.parentNode,wide=match
   st.style.width=Math.round(Math.max(Math.min(240,wrap.clientWidth),w))+'px'}
 
 /* ---------- 背景＋石板路：只畫一次 ---------- */
-function prerender(){var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
-  if(IM.bg)x.drawImage(IM.bg,0,0,W,H);else{x.fillStyle='#7cc46a';x.fillRect(0,0,W,H)}
+function prerender(mk){var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),M=MAPS[mk]||MAPS.grass,bgi=IM['map_'+mk]||IM.bg,rd=IM['map_'+mk]?M.road:MAPS.grass.road;
+  if(bgi)x.drawImage(bgi,0,0,W,H);else{x.fillStyle='#7cc46a';x.fillRect(0,0,W,H)}
   function path(){x.beginPath();x.moveTo(P[0][0],P[0][1]);for(var i=1;i<P.length;i++)x.lineTo(P[i][0],P[i][1])}
   x.lineJoin='round';x.lineCap='round';
-  path();x.strokeStyle='rgba(60,45,20,.28)';x.lineWidth=88;x.stroke();
-  path();x.strokeStyle='#c9ad7a';x.lineWidth=78;x.stroke();
-  path();x.strokeStyle='#ecdcb4';x.lineWidth=64;x.stroke();
-  x.save();path();x.setLineDash([16,24]);x.strokeStyle='rgba(185,150,95,.7)';x.lineWidth=5;x.stroke();x.restore();
+  path();x.strokeStyle=rd[0];x.lineWidth=88;x.stroke();
+  path();x.strokeStyle=rd[1];x.lineWidth=78;x.stroke();
+  path();x.strokeStyle=rd[2];x.lineWidth=64;x.stroke();
+  x.save();path();x.setLineDash([16,24]);x.strokeStyle=rd[3];x.lineWidth=5;x.stroke();x.restore();
   return c}
 
 /* ---------- 題目 ---------- */
@@ -173,7 +184,8 @@ function newQ(){var s=S;s.q=s.api.q(s.seen);s.asked++;s.tries=0;
   var a=s.qel.querySelector('#tdAsk'),o=s.qel.querySelector('#tdOpts');
   a.innerHTML=s.q.ask+(s.q.speak&&!s.q.rev?'<button class="say" aria-label="再唸一次">🔊</button>':'');
   var four=!s.q.tf&&innerWidth<=600&&s.q.opts.length===4&&s.q.opts.every(function(x){return x.h.replace(/<[^>]*>/g,'').replace(/&[a-z]+;/g,'&').length<=6});
-  o.className='tdqo'+(s.q.tf?' tf':four?' four':'');
+  var long=s.q.opts.some(function(x){return x.h.replace(/<[^>]*>/g,'').length>9});
+  o.className='tdqo'+(s.q.tf?' tf':four?' four':'')+(long?' long':'');
   o.innerHTML=s.q.opts.map(function(x,i){return '<button type="button" data-i="'+i+'">'+x.h+'</button>'}).join('');
   s.fb.innerHTML='';
   if(s.q.speak&&!s.q.rev)s.api.speak(s.q.speak)}
@@ -221,7 +233,7 @@ function waveClear(){var s=S;s.wave++;
   if(s.wave>=NW)return end(true);
   s.state='prep';s.prep=7;addGems(3);banner('擋住了！','魔法石 +3，下一波馬上來');jin('clear','win');prepUI();hudUp()}
 function spawnOne(t){var s=S,w=s.wave,hb=(8+6*w+(w>=4?5*(w-3):0))*[1,1.25,1.5][s.api.tier|0]*(s.hp<=4?.8:1);/* 後面幾波比較硬；進階、高手等級怪物比較耐打 *//* 心剩 4 顆以下，怪物血量打八折，讓卡住的孩子還有機會 */
-  if(t==='boss'){var bh=420*[1,1.25,1.5][s.api.tier|0],b={t:'boss',boss:1,hp:bh,mx:bh,sp:28,s:0,sz:150,slow:0,poi:0,poiT:0,dmg:5,ph:Math.random()*6,sum:6};s.en.push(b);s.boss=b;banner('👑 混亂大魔王出現了！','集中火力打倒它！');snd('boss');if(window.TDA)TDA.boss(true);return}
+  if(t==='boss'){var bh=420*[1,1.25,1.5][s.api.tier|0],b={t:'boss',boss:1,hp:bh,mx:bh,sp:28,s:0,sz:150,slow:0,poi:0,poiT:0,dmg:5,ph:Math.random()*6,sum:6};s.en.push(b);s.boss=b;if(nianOn())banner('🧨 年獸出現了！','新年的魔法塔最怕年獸啦，打倒牠！');else banner('👑 混亂大魔王出現了！','集中火力打倒它！');snd('boss');if(window.TDA)TDA.boss(true);return}
   var e=ET[t],hm=s.mod.hpm||1,sm=s.mod.sp||1;s.en.push({t:t,hp:hb*e.hp*hm,mx:hb*e.hp*hm,sp:62*e.sp*sm,s:-10,sz:e.sz,slow:0,poi:0,poiT:0,dmg:e.dmg||1,ph:Math.random()*6})}
 
 /* ---------- 蓋塔選單 ---------- */
@@ -247,14 +259,15 @@ function build1(i,k){var s=S,w=TW[k];if(s.gems<w.c)return;s.gems-=w.c;s.tw[i]={k
   var p=PADS[i];ring(p[0],p[1]-20,w.col,80);snd('build','win');toastTxt(p[0],p[1]-110,w.n+'！','#fff')}
 
 /* ---------- 開場：一般模式／今日城堡挑戰（顯示兄弟今天的成績） ---------- */
-function startMenu(){var s=S,api=s.api,dk=api.daily.key(),mk=MODK[hashS(dk)%MODK.length],m=MODS[mk],b=api.daily.board()||[];s.modal=true;
+function startMenu(){var s=S,api=s.api,dk=api.daily.key(),mk=MODK[hashS(dk)%MODK.length],m=MODS[mk],mp=MAPK[(hashS(dk+'/map')>>>3)%MAPK.length],b=api.daily.board()||[];s.modal=true;
   var rows=b.length?b.map(function(r){return '<li><b>'+esc(r.name)+'</b><span>'+(r.score!=null?r.score+' 分'+(r.win?' 🏆':''):'今天還沒挑戰')+'</span></li>'}).join(''):'<li><span>今天還沒有人挑戰</span></li>';
   var md=el('div','tdmod tdstart','<div class="box"><h3>🏰 魔法城堡保衛戰</h3><button class="act" type="button" data-m="n">⚔️ 一般模式</button>'+
-    '<div class="tdday"><h4>📅 今日城堡挑戰</h4><p class="rule">'+m.n+'</p><ul>'+rows+'</ul><p class="tip">每天規則都不一樣，看誰今天守得最好！分數＝過關 1000＋剩下的心 ×50＋答對 ×10</p></div>'+
+    '<div class="tdday"><h4>📅 今日城堡挑戰・'+MAPS[mp].n+'</h4><p class="rule">'+m.n+'</p><ul>'+rows+'</ul><p class="tip">每天規則都不一樣，看誰今天守得最好！分數＝過關 1000＋剩下的心 ×50＋答對 ×10</p></div>'+
     '<button class="act alt" type="button" data-m="d">📅 挑戰今日城堡</button></div>');
   md.addEventListener('click',function(e){var bt=e.target.closest('[data-m]');if(!bt)return;api.sfx('tap');md.remove();s.modal=false;if(bt.dataset.m==='d')applyDaily(dk,mk);s.last=performance.now()});
   s.stage.appendChild(md)}
-function applyDaily(dk,mk){var s=S,m=MODS[mk];s.daily=true;s.mod=m;s.rng=rngOf(hashS(dk+'/td'));if(m.hp)s.hp=m.hp;if(m.gems)s.gems=m.gems;hudUp();prepUI();banner('📅 今日城堡挑戰',m.n)}
+function applyDaily(dk,mk){var s=S,m=MODS[mk],mp=MAPK[(hashS(dk+'/map')>>>3)%MAPK.length];s.daily=true;s.mod=m;s.rng=rngOf(hashS(dk+'/td'));if(m.hp)s.hp=m.hp;if(m.gems)s.gems=m.gems;hudUp();prepUI();banner('📅 今日城堡挑戰：'+MAPS[mp].n,m.n);
+  if(mp!==s.map)loadImg('map_'+mp,MAPS[mp].img).then(function(){if(S!==s)return;s.map=mp;s.bg=prerender(mp)})}
 
 /* ---------- 流星魔法：連續答對 5 題可以放一次，打倒畫面上所有小怪（魔王扣一大段血） ---------- */
 function metUp(){var s=S;if(!s||!s.met)return;s.met.classList.toggle('ready',s.metReady);s.met.querySelector('small').textContent=s.metReady?'GO':s.mc+'/5'}
@@ -291,7 +304,7 @@ function end(win,quit){var s=S;if(s.over)return;s.over=true;closeMenu();
   mus(false);if(win){s.api.award(5);jin('win','win');banner('🏆 城堡守住了！','')}else if(!quit){jin('lose');banner('城堡被攻破了…','')}
   var o={win:!!win,score:s.right,total:s.asked,icon:win?'🏆':quit?'🏰':'💥',
     title:win?'城堡守住了！':quit?'先休息一下':'城堡被攻破了！',
-    text:(win?'你打倒了混亂大魔王，':'你撐到了第 '+Math.min(NW,s.wave+1)+' 波，')+'答對 '+s.right+' 題、打倒 '+s.kills+' 隻搗蛋怪。'+(win?'剩下 '+s.hp+' 顆心！':'多答題、多蓋塔，下次一定守得住！'),
+    text:(win?'你打倒了'+(nianOn()?'年獸':'混亂大魔王')+'，':'你撐到了第 '+Math.min(NW,s.wave+1)+' 波，')+'答對 '+s.right+' 題、打倒 '+s.kills+' 隻搗蛋怪。'+(win?'剩下 '+s.hp+' 顆心！':'多答題、多蓋塔，下次一定守得住！'),
     say:win?'太厲害了！城堡守住了！':'再挑戰一次，一定可以！'};
   if(s.daily&&!quit&&s.api.daily){var sc=(win?1000:s.wave*100)+s.hp*50+s.right*10,best=s.api.daily.save({score:sc,win:win,hp:s.hp,right:s.right,wave:s.wave});
     o.text+='今日城堡挑戰 '+sc+' 分'+(best&&best>sc?'（你今天最高 '+best+' 分）':best===sc?'，是你今天的最高分！':'')}
@@ -383,7 +396,8 @@ function draw(){var s=S,x=s.cx;x.drawImage(s.bg,0,0);
     else if(f.k==='met'){var mx=f.x0+(f.x1-f.x0)*k,my=f.y0+(f.y1-f.y0)*k;x.globalAlpha=1;
       var gr=x.createLinearGradient(mx,my,mx-160,my-260);gr.addColorStop(0,'rgba(255,240,150,.95)');gr.addColorStop(.4,'rgba(255,140,60,.7)');gr.addColorStop(1,'rgba(200,80,255,0)');
       x.strokeStyle=gr;x.lineCap='round';x.lineWidth=46;x.beginPath();x.moveTo(mx,my);x.lineTo(mx-150,my-250);x.stroke();
-      x.fillStyle='#fff6c8';x.shadowColor='#ffb347';x.shadowBlur=40;x.beginPath();x.arc(mx,my,30,0,Math.PI*2);x.fill()}
+      if(IM.meteor){x.save();x.translate(mx,my);x.rotate(Math.atan2(f.y1-f.y0,f.x1-f.x0)-Math.atan2(1,-1));var mw=170;x.drawImage(IM.meteor,-mw*.32,-mw*.68,mw,mw*IM.meteor.height/IM.meteor.width);x.restore()}
+      else{x.fillStyle='#fff6c8';x.shadowColor='#ffb347';x.shadowBlur=40;x.beginPath();x.arc(mx,my,30,0,Math.PI*2);x.fill()}}
     else if(f.k==='roar'){x.globalAlpha=1-k;x.strokeStyle='#ffb36b';x.lineWidth=7;var mx=f.x+(f.tx-f.x)*k,my=f.y+(f.ty-f.y)*k;for(var r=0;r<3;r++){x.beginPath();x.arc(mx,my,14+r*12,0,Math.PI*2);x.stroke()}}
     x.restore()});
   s.txt.forEach(function(t){x.save();x.globalAlpha=Math.max(0,1-t.a/1.1);x.font='bold 30px sans-serif';x.textAlign='center';x.lineWidth=6;x.strokeStyle='rgba(40,25,90,.85)';x.strokeText(t.t,t.x,t.y);x.fillStyle=t.col;x.fillText(t.t,t.x,t.y);x.restore()});
@@ -394,7 +408,7 @@ function drawTower(x,i){var s=S,t=s.tw[i],p=PADS[i],im=IM['t'+t.k];if(IM.pad)x.d
   x.drawImage(im,p[0]-w/2,p[1]-h+8,w,h);
   if(t.lv>1){x.save();x.font='bold 20px sans-serif';x.textAlign='center';x.lineWidth=4;x.strokeStyle='#5a3d00';var st='★'.repeat(t.lv);x.strokeText(st,p[0],p[1]+38);x.fillStyle='#ffd84a';x.fillText(st,p[0],p[1]+38);x.restore()}
   if(s.menu&&s.menu.i===i){x.save();x.strokeStyle='rgba(255,255,255,.7)';x.setLineDash([10,10]);x.lineWidth=3;x.beginPath();x.arc(p[0],p[1],TW[t.k].r+20*(t.lv-1),0,Math.PI*2);x.stroke();x.restore()}}
-function drawEnemy(x,e,q){var im=e.boss?IM.boss:IM[e.t];var bob=Math.sin(e.ph)*(e.boss?3:4),sz=e.sz,h=sz,w=sz;
+function drawEnemy(x,e,q){var im=e.boss?(nianOn()&&IM.nian?IM.nian:IM.boss):IM[e.t];var bob=Math.sin(e.ph)*(e.boss?3:4),sz=e.sz,h=sz,w=sz;
   if(im){w=sz*Math.min(1.25,im.width/im.height);h=w*im.height/im.width}
   x.save();x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(q.x,q.y+2,w*.38,9,0,0,Math.PI*2);x.fill();
   x.translate(q.x,q.y-h/2-6+bob);if(q.dx<0)x.scale(-1,1);

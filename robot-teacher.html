@@ -31,7 +31,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 
 
 
-<link rel="stylesheet" href="assets/v8/family.css?v=8.3.1">
+<link rel="stylesheet" href="assets/v8/family.css?v=8.4.0">
 <link rel="stylesheet" href="assets/v9/lab.css?v=9.1.0">
 
 
@@ -61,6 +61,64 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <link rel="stylesheet" href="assets/v25/carnival.css?v=25.0.0">
 <link rel="stylesheet" href="assets/v26/science.css?v=26.0.0">
 <link rel="stylesheet" href="assets/v36/circuit.css?v=36.0.0">
+<style id="rtMobileFix">/* v147 手機版修正：上方分數列不被 Dave 按鈕擋住、推薦按鈕不亂換行 */
+.rt-next .rt-lab{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:0 1 auto;text-align:left;line-height:1.15}
+.rt-next .rt-lab small{font-size:12px;font-weight:800;opacity:.8;letter-spacing:.02em}
+.rt-next .rt-lab b{font-size:16px;font-weight:900;letter-spacing:.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+/* 各科樂園標題：圖示格固定寬度，自然樂園的圖示才不會蓋到標題字 */
+#heroBox #heroIco{flex:none;min-width:84px}
+body #gHome.polish-map-home>#heroBox.hero{padding-left:96px!important}
+@media (max-width:560px){
+  header.top .hud{flex-wrap:nowrap!important;gap:6px!important;min-width:0}
+  header.top .hud{justify-content:space-between!important;width:100%}
+  header.top #starPill{flex:1 1 auto!important;min-width:0!important;max-width:none!important;padding:3px 6px!important;gap:2px!important;overflow:hidden}
+  header.top #starNum{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;min-width:0;overflow-x:auto;scrollbar-width:none}
+  header.top #starNum::-webkit-scrollbar{display:none}
+  header.top #starNum .sp{gap:2px!important;flex:none;font-size:14px!important}
+  header.top #starNum .sp .gi{display:none!important}
+  header.top .hrow{flex:none}
+  header.top .who-btn{font-size:0!important;gap:0!important;padding:0 5px!important}
+  header.top .who-btn .kav{font-size:13px}
+  header.top .who-btn.is-parent{font-size:13px!important;padding:0 10px!important;white-space:nowrap}
+  .rt-next button{font-size:15px;gap:5px;padding:7px 6px}
+  .rt-next .rt-plus{font-size:13px;padding:2px 6px}
+  .rt-next .rt-lab b{font-size:15px}
+}
+@media (max-width:420px){.rt-next button{position:relative}.rt-next .rt-plus{position:absolute;top:-9px;right:-3px;font-size:12px;padding:1px 7px;z-index:1}.rt-next .rt-lab b{-webkit-line-clamp:1;white-space:nowrap;display:block;text-overflow:ellipsis;max-width:100%}}
+@media (max-width:380px){header.top #starNum .sp{font-size:13px!important;letter-spacing:-.02em}header.top #starNum{gap:4px!important}.rt-next .rt-lab b{font-size:14px}}
+
+/* v150 文字排版巡檢修正 */
+body .gdn .gdsw button{width:auto;min-width:46px;height:auto;min-height:44px;padding:3px 7px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+body .gdn .gdsw button .artico{width:24px;height:24px}
+.gdsw .gdsw-l{font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15;color:#19355d}
+.gdsw button[aria-pressed=true] .gdsw-l{color:#fff}
+body .fm-row{flex-wrap:wrap}
+body .fm-row>.polish-currency-note{flex:1 1 100%;margin:6px 0 0}
+body .fm-row>.fm-chip{flex:1 1 auto;min-width:150px}
+.polish-currency-note b{white-space:nowrap}
+.pd-tbl th{white-space:nowrap}
+
+/* v150 小動物來拜訪 */
+.gdvis{position:absolute;transform:translate(-50%,-78%);width:12%;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;filter:drop-shadow(0 4px 3px rgba(0,0,0,.28));animation:gvIdle 2.6s ease-in-out infinite}
+.gdvis img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.gdvis.glow img{filter:drop-shadow(0 0 8px #f6ff8a) drop-shadow(0 0 16px #d8ff5a)}
+.gdvis.hop{animation:gvHop .55s ease-out}
+.gdvq{position:absolute;right:-8%;top:-14%;width:42%;aspect-ratio:1;border-radius:50%;background:#ffcf3d;color:#5a3a00;font-style:normal;font-weight:900;font-size:clamp(11px,3vw,16px);display:grid;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.2);animation:gvPing 1.2s ease-in-out infinite}
+@keyframes gvIdle{0%,100%{transform:translate(-50%,-78%)}50%{transform:translate(-50%,-84%)}}
+@keyframes gvHop{0%{transform:translate(-50%,-78%) scale(1)}35%{transform:translate(-50%,-110%) scale(1.15)}70%{transform:translate(-50%,-74%) scale(.95,1.05)}100%{transform:translate(-50%,-78%)}}
+@keyframes gvPing{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+button.hab-caption.gvbtn{cursor:pointer;font-weight:900;border:1px solid #e2c77e;pointer-events:auto}
+button.hab-caption.gvbtn[aria-pressed=true]{background:#ffe9a8}
+.gvbook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px 2px 10px}
+.gvcard{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 6px;border-radius:16px;background:#f3f7fd;border:1px solid #dbe5f2;min-width:0}
+.gvcard img{width:72%;aspect-ratio:1;object-fit:contain;filter:brightness(0) opacity(.22)}
+.gvcard.on img{filter:none}
+.gvcard b{font-size:14px;color:#19355d}.gvcard small{font-size:11px;line-height:1.35;color:#62758e}
+.gvcard.on{background:#fff;border-color:#e2c77e}
+.gvcard i{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;font-weight:900;background:#7a4cff;color:#fff;border-radius:99px;padding:1px 6px}
+@media (min-width:640px){.gvbook{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.gdvis,.gdvq{animation:none}}
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&family=Andika:wght@400;700&display=swap">
 <link rel="preload" href="assets/fonts/huninn-core.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>
@@ -707,7 +765,8 @@ body{background-image:url(assets/img/css-x-68d164e09c.webp);background-size:cove
 
 /* 魔法星餐廳 */
 .g22{background:linear-gradient(135deg,#ffe0a3,#ffb3a8)}
-.gtd{background:linear-gradient(135deg,#b9d8ff,#d9c6ff)}.tdload{padding:40px 10px;text-align:center;font-size:18px;font-weight:700;color:#6a5bc0}.gtd .ico .pic{border-radius:14px}
+.gtd{background:linear-gradient(135deg,#b9d8ff,#d9c6ff)}
+.sxmap.ext{border-radius:26px 26px 0 0}.sxmap2{position:relative;z-index:1;width:100%;max-width:520px;margin:-34px auto 0;border-radius:0 0 26px 26px;overflow:hidden;box-shadow:var(--shadow-lg)}.sxmap2>img{display:block;width:100%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15%);mask-image:linear-gradient(to bottom,transparent 0,#000 15%);pointer-events:none}.tdload{padding:40px 10px;text-align:center;font-size:18px;font-weight:700;color:#6a5bc0}.gtd .ico .pic{border-radius:14px}
 .dn{width:100%;height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
 .dnscene{position:relative;flex:1 1 34%;min-height:150px;border-radius:20px;overflow:hidden;background-size:cover;background-position:center 30%;border:3px solid #14173a;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .dnscene.fever{animation:dnfever .7s linear infinite;border-color:#ff5a3c}@keyframes dnfever{0%,100%{box-shadow:0 0 0 4px #ffc531,0 5px 0 rgba(0,0,0,.2)}50%{box-shadow:0 0 0 7px #ff5a3c,0 5px 0 rgba(0,0,0,.2)}}
@@ -1492,7 +1551,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 .rt-next button.rt-done .rt-plus{background:linear-gradient(180deg,#2fbf8f,#149a6c)}
 @media (prefers-reduced-motion:reduce){.rt-exit,.rt-next button{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="assets/island-v2.css?v=2.3.0">
+<link rel="stylesheet" href="assets/island-v2.css?v=2.4.0">
 <link rel="stylesheet" href="assets/english-premium-v3.css?v=3.0.0"><link rel="stylesheet" href="assets/v35/diner.css?v=35.0.0">
 <link rel="stylesheet" href="assets/mobile-magic/theme.css?v=4.4.0">
 <link rel="stylesheet" href="assets/habitat/scene.css?v=1.2.0">
@@ -1551,7 +1610,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
       <button class="round photo" id="photoBtn" aria-label="上傳題目照片" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <input type="file" id="photo" hidden>
       <button class="round mic" id="micBtn" aria-label="用說的" hidden>🎤</button>
-      <textarea id="msg" rows="1" placeholder="輸入問題，例如 23 × 4、apple 是什麼意思" aria-label="輸入問題"></textarea>
+      <textarea id="msg" rows="1" placeholder="輸入問題，例如 23 × 4" aria-label="輸入問題"></textarea>
       <button class="round go" id="goBtn" aria-label="送出"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.5 20.5l17-8.5-17-8.5v6.5l11 2-11 2z"/></svg></button>
     </div>
     <div class="note">💡 小機老師（離線版）只用 App 裡的題庫回答，不用網路；找不到的問題要問爸爸媽媽或老師喔！</div>
@@ -1592,7 +1651,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/velocity-v4.js?v=47.0.0"></script>
 <script src="assets/math-v4.js?v=23.1.0"></script>
 <script src="assets/v21/music.js?v=21.0.0"></script>
-<script src="assets/v8/family.js?v=8.3.1"></script>
+<script src="assets/v8/family.js?v=8.4.0"></script>
 <script src="assets/v9/lab-bank.js?v=9.2.0"></script>
 <script src="assets/v9/lab-bank-g2.js?v=9.2.0"></script>
 <script src="assets/v9/lab-bank-g4.js?v=9.2.0"></script>
@@ -1604,13 +1663,13 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/v13/parent.js?v=16.5.0"></script>
 <script src="assets/v14/care.js?v=14.1.0"></script>
 <script src="assets/v44/sfx.js?v=1.0.0"></script>
-<script src="assets/v45/cny.js?v=1.0.0"></script>
-<script src="assets/v15/social.js?v=27.6.0"></script>
+<script src="assets/v45/cny.js?v=1.1.0"></script>
+<script src="assets/v15/social.js?v=27.7.0"></script>
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
 <script src="assets/v41/frame-budget.js?v=41.0.0"></script>
 <script src="assets/v15/adv.js?v=47.0.0"></script>
-<script src="assets/v15/town.js?v=40.0.0"></script>
+<script src="assets/v15/town.js?v=41.0.0"></script>
 <script src="assets/v17/cover.js?v=17.0.0"></script>
 <script src="assets/v18/gate.js?v=18.5.0"></script>
 <script src="assets/mobile-magic/ui.js?v=4.4.0"></script>
@@ -1762,7 +1821,7 @@ var Store=(function(){
   function dayAdd(k,n){n=+n||0;if(!n)return;var o=k.dp&&typeof k.dp==='object'?k.dp:(k.dp={}),d=dayKey();o[d]=(+o[d]||0)+n;var ks=Object.keys(o).sort();while(ks.length>62)delete o[ks.shift()]}
   function kblank(){return {pts:0,byGame:{},qCount:0,lastDay:'',obby:{v:2},garden:{}}}
   function knorm(d){var b=kblank();/* 雲端資料可能是唯讀（凍結）物件，先深拷貝才能修改 */try{d=d?fsDec(JSON.parse(JSON.stringify(d))):{}}catch(e){d={}}b.pts=+d.pts||0;b.byGame=d.byGame||{};b.qCount=+d.qCount||0;b.lastDay=d.lastDay||'';b.obby=(d.obby&&typeof d.obby==='object')?d.obby:{v:2};b.garden=(d.garden&&typeof d.garden==='object')?d.garden:{};
-    ['m','day','streak','wk','likes','likeD','pw','gf','lk','lkD','hv','sc','mu','mo','rd','hw','lab','dp','pg','ds','tm','rs','er','so','sa','tn','rw','tdd','cny'].forEach(function(f){if(d[f]&&typeof d[f]==='object')b[f]=d[f]});['water','spent','gift','dn','conq','scl','rev'].forEach(function(f){if(+d[f]>0)b[f]=+d[f]});if(typeof d.fac==='string')b.fac=d.fac;if(typeof d.gr==='string'&&d.gr)b.gr=d.gr;if(typeof d.pin==='string'&&d.pin)b.pin=d.pin;if(typeof d.avd==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d.avd)&&d.avd.length<60000)b.avd=d.avd;
+    ['m','day','streak','wk','likes','likeD','pw','gf','lk','lkD','hv','sc','mu','mo','rd','hw','lab','dp','pg','ds','tm','rs','er','so','sa','tn','rw','tdd','cny','vz'].forEach(function(f){if(d[f]&&typeof d[f]==='object')b[f]=d[f]});['water','spent','gift','dn','conq','scl','rev'].forEach(function(f){if(+d[f]>0)b[f]=+d[f]});if(typeof d.fac==='string')b.fac=d.fac;if(typeof d.gr==='string'&&d.gr)b.gr=d.gr;if(typeof d.pin==='string'&&d.pin)b.pin=d.pin;if(typeof d.avd==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d.avd)&&d.avd.length<60000)b.avd=d.avd;
     /* v2：關卡改成 20 關、順序重排，舊版的最快紀錄對不上新關卡，只保留已解鎖的進度 */
     if(b.obby.v!==2)b.obby={v:2,stage:Math.min(+b.obby.stage||0,4)};return b}
   function ensure(id){if(!kids[id]){kids[id]=kblank();dirty[id]=false;writing[id]=0}}
@@ -1952,7 +2011,7 @@ function enter(id){
   var parent=id==='parent',k=kidOf(id);
   $('#tab_chat').hidden=$('#tab_game').hidden=parent;
   $('#recTabLabel').textContent=parent?'孩子紀錄':'我的紀錄';
-  $('#whoBtn').innerHTML=parent?'👨‍👩‍👦 家長':(kface(k)+' '+esc(k.short));
+  $('#whoBtn').innerHTML=parent?'👨‍👩‍👦 家長':(kface(k)+' '+esc(k.short));$('#whoBtn').classList.toggle('is-parent',!!parent);
   updatePill();
   if(parent)showTab('rank');
   else{grade=ls.get('rt-grade-'+id,'二');if(GRADES.indexOf(grade)<0)grade='二';
@@ -2907,7 +2966,12 @@ function renderGameHome(){
   var mbo=document.querySelector('.mbk');if(mbo)mbo.remove();if(gsub==='math'&&!lobby)mbHome(gb);
   if(gsub==='sci'&&!lobby)sciHome();
   /* 自然樂園是地圖，不列一般遊戲卡；魔法城堡保衛戰、魔法廚房實驗室另外放在地圖下面 */
-  if(gsub==='sci'&&!lobby)['v2kitchen','td_s'].forEach(function(gid){var tg=GAMES.filter(function(x){return x.id===gid})[0];if(tg){var tb=document.createElement('button'),tbest=isKid()?(Store.kid(who).byGame[tg.id]||{}).best:0;tb.className='gcard '+tg.cls+' sxtd';tb.dataset.gameId=tg.id;
+  /* 魔法廚房實驗室：接在自然地圖下方的延伸小島（地圖圖片只有原本 10 座島，新島是另一張圖接在下面） */
+  if(gsub==='sci'&&!lobby){var sm=gb.querySelector('.sxmap'),kg=GAMES.filter(function(x){return x.id==='v2kitchen'})[0];
+    if(sm&&kg&&!gb.querySelector('.sxmap2')){var kplay=isKid()&&(((Store.kid(who).byGame||{}).v2kitchen)||{}).plays>0,ex=document.createElement('div');ex.className='sxmap2';sm.classList.add('ext');
+      ex.innerHTML='<img src="assets/v45/scia-map-kitchen.webp" alt="魔法廚房實驗室小島"><button class="sxs" style="left:50%;top:50%" aria-label="魔法廚房實驗室"><span class="ring"></span>'+(kplay?'':'<span class="flag">✨ 新開幕</span>')+'</button>';
+      ex.querySelector('button').addEventListener('click',function(){sfx('win');confetti(this,16);GAME_FN.v2kitchen(kg)});sm.insertAdjacentElement('afterend',ex)}}
+  if(gsub==='sci'&&!lobby)['td_s'].forEach(function(gid){var tg=GAMES.filter(function(x){return x.id===gid})[0];if(tg){var tb=document.createElement('button'),tbest=isKid()?(Store.kid(who).byGame[tg.id]||{}).best:0;tb.className='gcard '+tg.cls+' sxtd';tb.dataset.gameId=tg.id;
     tb.innerHTML='<span class="new">'+tg.tag+'</span>'+(tbest?'<span class="best" title="單局最高分，不是累計分數">單局最高 '+tbest+' 分</span>':'')+'<span class="ico">'+(tg.img?pic(tg.img):tg.ico)+'</span><span class="ft"><b>'+tg.zh+'</b><span class="sub">'+tg.en+'</span><small>'+tg.d+'</small></span>';
     tb.addEventListener('click',function(){sfx('tap');startGame(tg)});gb.insertBefore(tb,gb.querySelector('.sxbook'))}});
   var exo=document.querySelector('.enxk');if(exo)exo.remove();if(gOpen==='en'&&!lobby)enXHome(gb);
@@ -3066,8 +3130,8 @@ var GDC={a:['🐾 小動物',3],s:['🏠 建築',10],g:['🌼 地面',3],k:['�
 var GD=[['butterfly','a','蝴蝶',8,'fly'],['bee','a','蜜蜂',8,'fly'],['ladybug','a','瓢蟲',7,'walk'],['rabbit','a','兔子',9,'hop'],['squirrel','a','松鼠',9,'hop'],['hedgehog','a','刺蝟',8,'walk'],['bird','a','小鳥',8,'fly'],['frog','a','青蛙',9,'hop'],
   ['cabin','s','小木屋',20],['windmill','s','風車',18],['gazebo','s','涼亭',18],['fountain','s','噴水池',17],['treehouse','s','樹屋',20],['swing','s','鞦韆',16],['slide','s','溜滑梯',16],['scarecrow','s','稻草人',13],
   ['mushroom','g','蘑菇',11],['pond','g','池塘',15],['path','g','石頭小路',15],['fence','g','柵欄',13],['bench','g','長椅',13],['lamp','g','路燈',10],['mailbox','g','信箱',11],['flowerpot','g','花盆',11],
-  ['mtrain','m','磁鐵小火車',17,'walk'],['mlamp','m','魔法路燈',11],['mcloud','m','小雨雲',14,'fly'],['msun','m','神奇向日葵',13],['mdeer','m','小鹿',11,'walk'],['hwpumpkin','m','南瓜燈',13],['hwghost','m','小幽靈',12,'fly'],['rainbow','k','彩虹',17],['balloon_hot','k','熱氣球',13],['balloon','k','氣球',11],['kite','k','風箏',12],['lantern','k','燈籠',11],['cloud','k','雲朵',13],['star','k','星星',10],['sun','k','太陽',12]];
-GDI.mtrain=SCIA.rw_train;GDI.mlamp=SCIA.rw_lamp;GDI.mcloud=SCIA.rw_cloud;GDI.msun=SCIA.rw_sun;GDI.mdeer=SCIA.rw_deer;GDI.hwpumpkin='assets/v8/hw-pumpkin.svg';GDI.hwghost='assets/v8/hw-ghost.svg';var GDEN={balloon_hot:'hot air balloon',mtrain:'magnet train',mlamp:'magic lamp',mcloud:'rain cloud',msun:'sunflower',mdeer:'deer',hwpumpkin:'jack-o-lantern',hwghost:'little ghost'};
+  ['mtrain','m','磁鐵小火車',17,'walk'],['mlamp','m','魔法路燈',11],['mcloud','m','小雨雲',14,'fly'],['msun','m','神奇向日葵',13],['mdeer','m','小鹿',11,'walk'],['hwpumpkin','m','南瓜燈',13],['hwghost','m','小幽靈',12,'fly'],['kpot','m','魔法泡泡鍋',12],['cnylantern','m','新年燈籠',13],['cnylion','m','小舞獅',11,'hop'],['cnytree','m','紅包橘子樹',13],['rainbow','k','彩虹',17],['balloon_hot','k','熱氣球',13],['balloon','k','氣球',11],['kite','k','風箏',12],['lantern','k','燈籠',11],['cloud','k','雲朵',13],['star','k','星星',10],['sun','k','太陽',12]];
+GDI.mtrain=SCIA.rw_train;GDI.mlamp=SCIA.rw_lamp;GDI.mcloud=SCIA.rw_cloud;GDI.msun=SCIA.rw_sun;GDI.mdeer=SCIA.rw_deer;GDI.hwpumpkin='assets/v8/hw-pumpkin.svg';GDI.hwghost='assets/v8/hw-ghost.svg';GDI.kpot='assets/v45/rw_kitchen.webp';GDI.cnylantern='assets/v45/gdi-cny-lantern.webp';GDI.cnylion='assets/v45/gdi-cny-lion.webp';GDI.cnytree='assets/v45/gdi-cny-tree.webp';var GDEN={kpot:'magic pot',cnylantern:'lantern',cnylion:'lion dance',cnytree:'tangerine tree',balloon_hot:'hot air balloon',mtrain:'magnet train',mlamp:'magic lamp',mcloud:'rain cloud',msun:'sunflower',mdeer:'deer',hwpumpkin:'jack-o-lantern',hwghost:'little ghost'};
 var GDK={};GD.forEach(function(x){GDK[x[0]]={k:x[0],c:x[1],zh:x[2],sz:x[3],mv:x[4]||'',en:GDEN[x[0]]||x[0],p:GDC[x[1]][1]}});
 /* New artwork keeps every original item key, price and ownership record. */
 if(window.HabitatView){
@@ -3079,7 +3143,11 @@ function gdObstacles(P){return P.d.d.map(function(z){return {uv:gdUV(z),def:GDK[
 function gdPlantSpots(P){return P.cells.map(function(c,i){return c?cellUV(i):null}).filter(Boolean)}
 function gdFits(uv,D,P,skip){return !window.HabitatView||HabitatView.fits(uv,D,gdObstacles(P),gdPlantSpots(P),skip)}
 /* 魔法裝飾：對應的自然站全破才解鎖；每座島各放一個 */
-function gdMagic(k,id,sub){var has=gdnData(id,sub).d.some(function(z){return gdKey(z)===k});if(k.indexOf('hw')===0){var hw=(Store.kid(id)||{}).hw||{};return {s:{zh:'萬聖節糖果'},ok:isKid()&&(+hw.c||0)>=7,has:has}}var s=STN.filter(function(x){return x.rw===k})[0],ok=!!s&&isKid()&&scStampAny(id,s.k);return {s:s,ok:ok,has:has}}
+function gdMagic(k,id,sub){var has=gdnData(id,sub).d.some(function(z){return gdKey(z)===k});
+  /* v147：玩完一次魔法廚房實驗室 → 魔法泡泡鍋；新年慶典集到 4／8／12 個紅包 → 新年燈籠、小舞獅、紅包橘子樹 */
+  if(k==='kpot'){var kg=((Store.kid(id)||{}).byGame||{}).v2kitchen||{};return {s:{zh:'魔法廚房實驗室'},ok:isKid()&&(+kg.plays||0)>0,has:has,lock:'玩一次「魔法廚房實驗室」'}}
+  if(k.indexOf('cny')===0){var need={cnylantern:4,cnylion:8,cnytree:12}[k],cc=+(((Store.kid(id)||{}).cny||{}).c)||0;return {s:{zh:'新年紅包'},ok:isKid()&&cc>=need,has:has,lock:'新年慶典集 '+need+' 個紅包（'+cc+'/'+need+'）'}}
+  if(k.indexOf('hw')===0){var hw=(Store.kid(id)||{}).hw||{};return {s:{zh:'萬聖節糖果'},ok:isKid()&&(+hw.c||0)>=7,has:has}}var s=STN.filter(function(x){return x.rw===k})[0],ok=!!s&&isKid()&&scStampAny(id,s.k);return {s:s,ok:ok,has:has}}
 var GD_LEG=['butterfly','bee','ladybug','rabbit','squirrel','hedgehog','mushroom','fountain','lantern','balloon','kite','rainbow'],GD_MAX=40,gdShop='a';
 function gdKey(z){return typeof z[0]==='number'?GD_LEG[z[0]]:z[0]}
 function gdTime(){var h=new Date().getHours();return h>=19||h<5?'night':h<7?'dawn':h>=17?'dusk':'day'}
@@ -3112,6 +3180,39 @@ function gdCamApply(){var st=$('#gdStage'),pan=$('#gdPan');if(!st||!pan)return;
   pan.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+gdCam.s.toFixed(3)+')';
   var z=$('#gdZoom');if(z)z.innerHTML=gdCam.s>1.15?'🔍<small>看整座島</small>':'🔎<small>放大細看</small>';pan.dataset.wb=wb;pan.dataset.hb=hb}
 
+/* v150 小動物來拜訪：依花園裡的裝飾，每座花園每天來一隻（貓頭鷹、螢火蟲只在晚上），第一次遇到送 💧，收進訪客圖鑑 */
+var GVIS=[
+  ['cat','cat','小貓',0,'放一張長椅',function(c){return c.d.bench&&'bench'}],
+  ['dog','dog','小狗',0,'放信箱或小木屋',function(c){return (c.d.mailbox&&'mailbox')||(c.d.cabin&&'cabin')}],
+  ['duck','duck','小鴨',0,'放一個池塘',function(c){return c.d.pond&&'pond'}],
+  ['turtle','turtle','烏龜',0,'有池塘，再多放幾樣裝飾（4 個以上）',function(c){return c.d.pond&&c.n>=4&&'pond'}],
+  ['snail','snail','蝸牛',0,'放蘑菇或花盆',function(c){return (c.d.mushroom&&'mushroom')||(c.d.flowerpot&&'flowerpot')}],
+  ['fox','fox','小狐狸',0,'圍上柵欄',function(c){return c.d.fence&&'fence'}],
+  ['panda','panda','熊貓',0,'蓋涼亭或風車',function(c){return (c.d.gazebo&&'gazebo')||(c.d.windmill&&'windmill')}],
+  ['owl','owl','貓頭鷹',0,'晚上來看，要有樹屋或路燈',function(c){return c.night&&((c.d.treehouse&&'treehouse')||(c.d.lamp&&'lamp'))}],
+  ['firefly','firefly','螢火蟲',0,'晚上來看，要有池塘或路燈',function(c){return c.night&&((c.d.pond&&'pond')||(c.d.lamp&&'lamp')||(c.d.mlamp&&'mlamp'))}],
+  ['magpie','blue magpie','台灣藍鵲',1,'稀有！樹或花長到第 7 階段，或有樹屋又放 6 個以上裝飾',function(c){return (c.lv>=6||(c.d.treehouse&&c.n>=6))&&(c.d.treehouse?'treehouse':'')}],
+  ['leopardcat','leopard cat','石虎',1,'稀有！放 8 個以上裝飾',function(c){return c.n>=8&&''}],
+  ['bear','black bear','台灣黑熊',2,'超稀有！放 12 個以上裝飾，而且已經認識 6 種動物',function(c){return c.n>=12&&c.seen>=6&&''}]];
+var GVK={};GVIS.forEach(function(v){GVK[v[0]]=v});
+function gvImg(k){return 'assets/v46/visit-'+k+'.webp'}
+function gvHash(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function gvSeen(id){var v=(Store.kid(id)||{}).vz;return v&&typeof v==='object'&&v.s&&typeof v.s==='object'?v.s:{}}
+/* 今天這座花園來誰：回傳 {v:動物, a:吸引牠的裝飾 key} 或 null */
+function gvPick(id,sub,P,night,lv){var d={},n=0;P.d.d.forEach(function(z){var k=gdKey(z);if(GDK[k]){d[k]=(d[k]||0)+1;n++}});
+  var seen=Object.keys(gvSeen(id)).length,c={d:d,n:n,night:night,lv:lv,seen:seen},cand=[];
+  GVIS.forEach(function(v){var a=v[5](c);if(a===false||a===undefined||a===0||a===null)return;if(a===''&&!(v[3]>0))return;var w=v[3]===2?1:v[3]===1?2:(night&&(v[0]==='owl'||v[0]==='firefly')?8:5);for(var i=0;i<w;i++)cand.push({v:v,a:a})});
+  if(!cand.length)return null;var h=gvHash(id+'|'+sub+'|'+Learn.day()+'|'+(night?'n':'d'));
+  /* 大約 1/6 的日子沒人來，讓來訪有驚喜感（但第一次湊齊條件時一定會來） */
+  if(seen>0&&h%6===0)return null;
+  return cand[h%cand.length]}
+function gvMeet(el,v){var k=v[0],first=!gvSeen(who)[k],gift=v[3]===2?8:v[3]===1?5:2;gdSay(v[1]);gdFloat(el,v[1]+'・'+v[2]);
+  if(first){Store.mut(who,function(kd){var o=kd.vz&&typeof kd.vz==='object'?kd.vz:(kd.vz={});o.s=o.s&&typeof o.s==='object'?o.s:{};if(o.s[k])return;o.s[k]=Learn.day();kd.water=(kd.water||0)+gift});
+    sfx('win');confetti(el,v[3]?50:30);say((v[3]?'哇！稀有的':'新朋友！')+v[2]+'（'+v[1]+'）第一次來你的花園！送你 '+gift+' 💧，已經收進小動物圖鑑囉！','happy')}
+  else{sfx('ok');say(v[2]+'（'+v[1]+'）今天來你的花園玩！跟著唸唸看：'+v[1]+'！','happy')}}
+function gvBookHtml(id){var S=gvSeen(id),n=GVIS.filter(function(v){return S[v[0]]}).length;
+  return '<p class="gdtip" style="margin-top:0">放對裝飾，小動物就會自己來拜訪。點牠會唸英文，第一次遇到還會送 💧！已認識 '+n+' / '+GVIS.length+' 種。</p><div class="gvbook">'+GVIS.map(function(v){var on=!!S[v[0]];
+    return '<div class="gvcard'+(on?' on':'')+(v[3]?' rare':'')+'"><img src="'+gvImg(v[0])+'" alt="" loading="lazy">'+(on?'<b class="en">'+esc(v[1])+'</b><small>'+esc(v[2])+'</small>':'<b>？？？</b><small>'+esc(v[4])+'</small>')+(v[3]?'<i>'+(v[3]===2?'超稀有':'稀有')+'</i>':'')+'</div>'}).join('')+'</div>'}
 function renderGarden(){
   if(!gdnEl)return;var id=gdnV.id,sub=gdnV.sub,G=GROW[sub],P=gdnPlots(id,sub),x=P.x,own=isKid()&&who===id,kd=kidOf(id),tree=sub==='en',I=ISL[P.d.bg],TM=gdLight||gdTime(),W=isKid()?Learn.bal(who):0,nd=P.d.d.length,lk=Learn.likes(id,sub);
   var h='<div class="gdstage gdv theme-'+P.d.bg+' '+TM+'" id="gdStage"><div class="hab-world-sky" aria-hidden="true"></div>'+(TM==='night'?'<div class="gdstars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>':'')+
@@ -3125,15 +3226,19 @@ function renderGarden(){
   if(own&&!P.need&&((Store.kid(id).hv||{})[sub])!==Learn.day()){var cc=P.cells.indexOf(P.cells.filter(function(c){return c&&c.j===x.n})[0]);if(cc>=0){var hq=cellUV(cc),hp=isoXY(I,hq[0],hq[1]);h+='<button class="gdhv" id="gdHv" style="left:'+(hp[0]+10)+'%;top:'+(hp[1]-18)+'%" aria-label="收成">'+(tree?'🍎':'🌸')+'</button>'}}
   P.d.d.slice(0,GD_MAX).forEach(function(z,di){var D=GDK[gdKey(z)];if(!D)return;var uv=gdUV(z),pp=isoXY(I,uv[0],uv[1]),w=(D.sz*.72).toFixed(1);
     h+='<button class="gddeco hab-art c-'+D.c+' k-'+D.k+(D.mv?' mv-'+D.mv:'')+(TM==='night'&&(D.k==='lamp'||D.k==='lantern'||D.k==='star'||D.k==='mlamp')?' glow':'')+'" data-d="'+di+'" data-k="'+D.k+'" data-u="'+uv[0]+'" data-v="'+uv[1]+'" aria-label="'+D.zh+'" style="left:'+pp[0]+'%;top:'+pp[1]+'%;width:'+w+'%;z-index:'+(10+Math.round((uv[0]+uv[1])*100)+(D.c==='k'?300:0))+'"><span class="gdm" style="animation-delay:-'+(di*.7).toFixed(1)+'s"><img src="'+GDI[D.k]+'" alt="">'+(D.k==='windmill'&&window.HabitatView?'<img class="hab-rotor" src="'+HabitatView.art('windmill-rotor')+'" alt="">':'')+(D.k==='bee'?'<img class="gdw" src="'+GDI.bee_w+'" alt="">':'')+'</span></button>'});
+  var GV=own&&!gdEditing?gvPick(id,sub,P,TM==='night',x.i|0):null;
+  if(GV){var au=[.5,.55];if(GV.a){var az=P.d.d.filter(function(z){return gdKey(z)===GV.a})[0];if(az)au=gdUV(az)}
+    var gh=gvHash(GV.v[0]+Learn.day()),vu=[gclamp(au[0]+(gh%2?.09:-.09),.12,.88),gclamp(au[1]+.08,.12,.88)],vp=isoXY(I,vu[0],vu[1]),vnew=!gvSeen(id)[GV.v[0]];
+    h+='<button class="gdvis'+(vnew?' new':'')+(GV.v[0]==='firefly'?' glow':'')+'" data-vk="'+GV.v[0]+'" aria-label="'+esc(GV.v[2])+'來拜訪" style="left:'+vp[0]+'%;top:'+vp[1]+'%;z-index:'+(12+Math.round((vu[0]+vu[1])*100))+'"><img src="'+gvImg(GV.v[0])+'" alt="">'+(vnew?'<i class="gdvq">？</i>':'')+'</button>'}
   if(TM==='night')h+='<div class="gdnight"><b></b><b></b><b></b><b></b><b></b></div>';
   h+='</div></div>'+(own?'<span class="gdtrash" id="gdTrash" hidden>🗑️ 拖到島外面就會收起來</span>':'')+'</div>';
   h+='<div class="hab-breeze" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
   if(window.HabitatView)h+=HabitatView.ambient();
   h+='<div class="hab-tools">'+(own?'<button id="gdEdit" aria-pressed="'+gdEditing+'">'+(gdEditing?'✓ 完成佈置':'✥ 佈置庭園')+'</button>':'<span></span>')+'<button id="gdLight">'+(TM==='night'?'☀ 看白天':'☾ 看夜景')+'</button></div>';
-  h+='<div class="hab-caption">'+(gdEditing?'拖曳會對齊格點・空出一點距離更好看':'點點動物與裝飾，看看它們的反應')+'</div>';
+  h+=(own&&!gdEditing?'<button class="hab-caption gvbtn" data-pn="vis"'+(gdPanel==='vis'?' aria-pressed="true"':'')+'>🐾 小動物圖鑑 '+GVIS.filter(function(v){return gvSeen(id)[v[0]]}).length+' / '+GVIS.length+(GV?'・今天有'+esc(GV.v[2])+'來玩！':'')+'</button>':'<div class="hab-caption">'+(gdEditing?'拖曳會對齊格點・空出一點距離更好看':'點點動物與裝飾，看看它們的反應')+'</div>');
   /* 上方：關閉、名字、樹園／花園切換、看別人 */
   h+='<div class="gdtop"><button class="obx" id="gdX" aria-label="離開花園">✕</button><button class="gdwho" data-pn="who" aria-haspopup="dialog" aria-expanded="'+(gdPanel==='who')+'">'+kface(kd)+'<b>'+esc(kd.short)+(own?'':'')+'</b><small>'+esc(ISL_N[P.d.bg])+' ▾</small></button>'+
-    '<div class="gdsw"><button data-sub="en" aria-pressed="'+tree+'" aria-label="英文樹園">🌳 樹園</button><button data-sub="math" aria-pressed="'+!tree+'" aria-label="數學花園">🌻 花園</button></div></div>';
+    '<div class="gdsw"><button data-sub="en" aria-pressed="'+tree+'" aria-label="英文樹園">🌳<span class="gdsw-l">樹園</span></button><button data-sub="math" aria-pressed="'+!tree+'" aria-label="數學花園">🌻<span class="gdsw-l">花園</span></button></div></div>';
   var tip=own&&P.need?'🌰 有新'+(tree?'樹':'花')+'種子！點島上閃閃的「＋」種下去':P.need?esc(kd.short)+' 還沒種下這一輪的種子':gimg(x.lv[2])+' '+esc(x.lv[1])+'・'+x.cur+' 分・再 '+(x.nx[0]-x.cur)+' 分長成「'+esc(x.nx[1])+'」';
   h+='<div class="gdtip2'+(own&&P.need?' new':'')+'">'+tip+(lk?'　'+ic('like')+' '+lk:'')+'</div>';
   /* 下方工具列 */
@@ -3142,11 +3247,12 @@ function renderGarden(){
   else if(isKid())h+='<button class="go" id="gdLike"'+(Learn.canLike(id,sub)?'':' disabled')+'>'+ic('like')+'<small>'+(Learn.canLike(id,sub)?'按讚':'按過了')+'</small></button><button id="gdGift"'+(W<1?' disabled':'')+'>🎁<small>送 1💧</small></button><button id="gdHome">🏡<small>回我的島</small></button>';
   h+='</div>';
   /* 底部抽屜：商店／換島／看誰的花園 */
-  if(gdPanel){h+='<div class="gdsheet'+(gdPanel==='who'?' gdpeople-sheet':'')+'"><div class="gdsh"><b>'+(gdPanel==='shop'?'🛍️ 裝飾小店・你有 '+W+' 💧'+(nd>=GD_MAX?'（已放滿 '+GD_MAX+' 個）':'（'+nd+'/'+GD_MAX+'）'):gdPanel==='isl'?'🏝️ 換一座島':'👀 去誰的'+(tree?'樹園':'花園')+'？')+'</b><button id="gdShX" aria-label="關閉">✕</button></div>';
+  if(gdPanel){h+='<div class="gdsheet'+(gdPanel==='who'?' gdpeople-sheet':'')+'"><div class="gdsh"><b>'+(gdPanel==='shop'?'🛍️ 裝飾小店・你有 '+W+' 💧'+(nd>=GD_MAX?'（已放滿 '+GD_MAX+' 個）':'（'+nd+'/'+GD_MAX+'）'):gdPanel==='isl'?'🏝️ 換一座島':gdPanel==='vis'?'🐾 小動物圖鑑':'👀 去誰的'+(tree?'樹園':'花園')+'？')+'</b><button id="gdShX" aria-label="關閉">✕</button></div>';
     if(gdPanel==='shop')h+='<div class="gdtabs">'+Object.keys(GDC).map(function(c){return '<button data-tab="'+c+'" aria-pressed="'+(gdShop===c)+'">'+GDC[c][0]+'<small>'+(c==='m'?'自然獎勵':GDC[c][1]+' 💧')+'</small></button>'}).join('')+'</div><div class="gdshop">'+
-      GD.filter(function(x){return x[1]===gdShop}).map(function(x){var D=GDK[x[0]];if(D.c==='m'){var M=gdMagic(D.k,id,sub);return '<button data-deco="'+D.k+'" class="mg'+(M.ok?'':' lock')+'"'+(!M.ok||M.has||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+(M.has?'已經放了':M.ok?'免費':(D.k.indexOf('hw')===0?'🔒 集滿 7 顆萬聖節糖果':'🔒 全破'+(M.s?M.s.zh:'')))+'</small></button>'}
+      GD.filter(function(x){return x[1]===gdShop}).map(function(x){var D=GDK[x[0]];if(D.c==='m'){var M=gdMagic(D.k,id,sub);return '<button data-deco="'+D.k+'" class="mg'+(M.ok?'':' lock')+'"'+(!M.ok||M.has||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+(M.has?'已經放了':M.ok?'免費':(M.lock?'🔒 '+M.lock:D.k.indexOf('hw')===0?'🔒 集滿 7 顆萬聖節糖果':'🔒 全破'+(M.s?M.s.zh:'')))+'</small></button>'}
    var ownN=P.d.d.filter(function(z){return gdKey(z)===D.k}).length;return '<button data-deco="'+D.k+'"'+(W<D.p||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+D.p+' 💧'+(ownN?'・已放 '+ownN+' 個':'')+'</small></button>'}).join('')+(gdShop==='m'?'<p class="gdtip" style="grid-column:1/-1">到「自然探險島」把一站的 3 關都過關，就能免費得到那一站的魔法裝飾！</p>':'')+'</div><p class="gdtip">兌換後會找空位放好。開啟「佈置庭園」可拖曳對齊，拖到島外會收起。</p>';
     else if(gdPanel==='isl')h+='<div class="gdbg">'+ISL.map(function(u,k){return '<button data-bg="'+k+'" aria-pressed="'+(k===P.d.bg)+'"><img src="'+u.img+'" alt=""><span>'+ISL_N[k]+'</span></button>'}).join('')+'</div>';
+    else if(gdPanel==='vis')h+=gvBookHtml(id);
     else h+=gardenPeopleHtml(id,sub,G);
     h+='</div>'}
   gdnEl.innerHTML=h;var harvestButton=$('#gdHv');if(harvestButton){harvestButton.removeAttribute('style');harvestButton.innerHTML=(tree?'🍎':'🌸')+' 收成 +1💧';var tools=gdnEl.querySelector('.hab-tools');tools.insertBefore(harvestButton,tools.lastElementChild)}gdCamApply();
@@ -3160,6 +3266,7 @@ function renderGarden(){
   e1=$('#gdHome');if(e1)e1.addEventListener('click',function(){sfx('tap');gdnV.id=who;renderGarden()});
   e1=$('#gdWater');if(e1)e1.addEventListener('click',function(){if(!Learn.spend(1))return;sfx('ok');var cp=gdnEl.querySelector('.gdp.cur');if(cp){cp.classList.remove('watered');void cp.offsetWidth;cp.classList.add('watered')}confetti(cp,20);Store.award(who,50,tree?'water_en':'water_m');plusFx(50);say('澆水了！'+(tree?'小樹':'小花')+'喝飽飽，加 50 分！','happy')});
   e1=$('#gdBook');if(e1)e1.addEventListener('click',function(){sfx('tap');openBook(who)});
+  gdnEl.querySelectorAll('.gdvis').forEach(function(b){b.addEventListener('click',function(){var v=GVK[b.dataset.vk];if(!v)return;b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');var wasNew=b.classList.contains('new');gvMeet(b,v);if(wasNew){b.classList.remove('new');var q=b.querySelector('.gdvq');if(q)q.remove();var cb=gdnEl.querySelector('.gvbtn');if(cb)cb.innerHTML='🐾 小動物圖鑑 '+GVIS.filter(function(z){return gvSeen(who)[z[0]]}).length+' / '+GVIS.length+'・今天有'+esc(v[2])+'來玩！'}})});
   e1=$('#gdLike');if(e1)e1.addEventListener('click',function(){sfx('ok');confetti(e1,20);Learn.like(id,sub);say('幫 '+kd.short+' 按讚了！互相加油最棒了！','happy')});
   e1=$('#gdGift');if(e1)e1.addEventListener('click',function(){if(!Learn.gift(id))return;sfx('ok');confetti(e1,20);say('送給 '+kd.short+' 1 滴水！你真大方！','happy')});
   gdnEl.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){sfx('tap');gdShop=b.dataset.tab;renderGarden()})});
@@ -3172,7 +3279,7 @@ function renderGarden(){
   gdnEl.querySelectorAll('[data-bg]').forEach(function(b){b.addEventListener('click',function(){sfx('tap');gdCam={s:1.08,cx:.5,cy:.5};gdPanel='';Store.garden(id,sub,function(g){g.bg=+b.dataset.bg});say('搬到「'+ISL_N[+b.dataset.bg]+'」了！','happy')})});
   /* 鏡頭：在空白處一根手指拖曳＝移動，兩根手指＝縮放，滑鼠滾輪也可以縮放 */
   var pts={},pinch=null,panS=null;
-  stage.addEventListener('pointerdown',function(e){if(e.target.closest('.gdp,.gddeco,.gdhv'))return;pts[e.pointerId]={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(x){}
+  stage.addEventListener('pointerdown',function(e){if(e.target.closest('.gdp,.gddeco,.gdhv,.gdvis'))return;pts[e.pointerId]={x:e.clientX,y:e.clientY};try{stage.setPointerCapture(e.pointerId)}catch(x){}
     var k=Object.keys(pts);if(k.length===1)panS={x:e.clientX,y:e.clientY,cx:gdCam.cx,cy:gdCam.cy};else if(k.length===2){var a=pts[k[0]],b=pts[k[1]];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:gdCam.s};panS=null}});
   stage.addEventListener('pointermove',function(e){if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};var pan=$('#gdPan'),wb=+pan.dataset.wb,hb=+pan.dataset.hb,k=Object.keys(pts);
     if(pinch&&k.length>=2){var a=pts[k[0]],b=pts[k[1]];gdCam.s=pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(10,pinch.d);gdCamApply()}
@@ -3226,13 +3333,17 @@ var Learn=(function(){
   var SO_N={soc:'🏙️ 社會遊戲樂園的一課',socadv:'🦁 小石獅守護家鄉'};
   function socOK(id){try{return PGX&&PGX.grade(id)>=3}catch(e){return false}}
   function mix(x){x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;return x>>>0}
-  function quests(id,d){if(d<'2026-11-15')return questsV1(id,d);var h=mix(hash(id+d)),soc=socOK(id),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}),SO_G=soc?['soc','socadv']:[],all=EN_G.concat(MA_G,SC_G,SO_G),g1=all[h%all.length],
+  /* v147：12/25 起，新遊戲（城堡保衛戰、字母學院、收銀台、廚房實驗室、各數學冒險）也會被抽成「玩一局」任務；當天之前沿用舊清單，免得打亂已經做到一半的任務 */
+  var TDN={td_e:'🏰 魔法城堡保衛戰（英文）',td_m:'🏰 魔法城堡保衛戰（數學）',td_s:'🏰 魔法城堡保衛戰（自然）',td_so:'🏰 魔法城堡保衛戰（社會）'};
+  function quests(id,d){if(d<'2026-11-15')return questsV1(id,d);var NEWQ=d>='2026-12-25',EN_G=NEWQ?EN_G0.concat(['td_e','v2phonics']):EN_G0,MA_G=NEWQ?MA_G0.concat(['v2fraction','v2clock','v2measure','v2bricks','v2cash','td_m']):MA_G0,
+      h=mix(hash(id+d)),soc=socOK(id),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}).concat(NEWQ?['v2kitchen','td_s']:[]),SO_G=soc?(NEWQ?['soc','socadv','td_so']:['soc','socadv']):[],all=EN_G.concat(MA_G,SC_G,SO_G),g1=all[h%all.length],
       u1=MA_G.indexOf(g1)>=0?'math':SC_G.indexOf(g1)>=0?'sci':SO_G.indexOf(g1)>=0?'soc':'en',subs=soc?['en','math','sci','soc']:['en','math','sci'],s2=subs[(h>>>3)%subs.length];
     if(s2===u1)s2=subs[((h>>>3)+1)%subs.length];
     var oth=all.filter(function(g){return g!==g1&&(u1==='en'?EN_G:u1==='math'?MA_G:u1==='sci'?SC_G:SO_G).indexOf(g)<0}),g3=oth[(h>>>5)%oth.length],q3=(h>>>7)%4;
-    function pl(g){if(g==='meteor')g='shoot';return {t:'play',g:g,n:1,txt:SO_N[g]?'玩一局 '+SO_N[g]:'玩一局 '+gname(g)}}
+    function pl(g){if(g==='meteor')g='shoot';return {t:'play',g:g,n:1,txt:SO_N[g]?'玩一局 '+SO_N[g]:TDN[g]?'玩一局 '+TDN[g]:'玩一局 '+gname(g)}}
     var okT={en:'答對 10 題英文',math:'答對 10 題數學',sci:'在自然探險島做對 10 次',soc:'在社會遊戲樂園答對 10 題'};
     return [pl(g1),{t:'ok',s:s2,n:10,txt:okT[s2]},q3===0?{t:'vs',n:1,txt:'跟人連線或跟小機對決一場'}:q3===1&&u1!=='sci'?{t:'star',n:2,txt:'在自然探險島拿到 2 顆星'}:q3===2?{t:'town',n:1,txt:'到家鄉小鎮蓋或升級一棟建築'}:pl(g3)]}
+  var EN_G0=EN_G,MA_G0=MA_G;
   function questsV1(id,d){var h=hash(id+d),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}),all=EN_G1.concat(MA_G,SC_G),g1=all[h%all.length],u1=MA_G.indexOf(g1)>=0?'math':SC_G.indexOf(g1)>=0?'sci':'en',s2=['en','math','sci'][(h>>3)%3],
       oth=u1==='math'?EN_G1.concat(SC_G):u1==='sci'?EN_G1.concat(MA_G):MA_G.concat(SC_G),g3=oth[(h>>5)%oth.length],q3=(h>>7)%3;
     return [{t:'play',g:g1,n:1,txt:'玩一局 '+gname(g1)},{t:'ok',s:s2,n:10,txt:s2==='sci'?'在自然探險島做對 10 次':'答對 10 題'+(s2==='en'?'英文':'數學')},q3===0?{t:'vs',n:1,txt:'跟人連線或跟小機對決一場'}:q3===1&&u1!=='sci'?{t:'star',n:2,txt:'在自然探險島拿到 2 顆星'}:{t:'play',g:g3,n:1,txt:'玩一局 '+gname(g3)}]}
@@ -5455,7 +5566,7 @@ IMPL.diner=function(g,o){if(o.classic)return v3DinerClassic(g,o);var X=seeded(o)
   (window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:6000})}:function(f){setTimeout(f,2500)})(function(){(window.MiracleHalloweenPool||[]).forEach(function(w){v3Image('assets/v8/hw-'+w+'.svg')})});
   if(window.MiracleHalloweenWords&&window.MiracleHalloweenActive&&window.MiracleHalloweenActive())window.MiracleHalloweenWords.forEach(function(w){if(!WORDS.some(function(x){return x[0]===w[0]}))WORDS.push(w.slice())});
   /* v45 新年活動：活動期間把新年單字加進題庫 */
-  if(window.RTCny&&RTCny.active())RTCny.words.forEach(function(w){if(!WORDS.some(function(x){return x[0]===w[0]}))WORDS.push(w.slice())});
+  if(window.RTCny&&RTCny.active()){RTCny.words.forEach(function(w){if(!WORDS.some(function(x){return x[0]===w[0]}))WORDS.push(w.slice())});if(RTCny.art)RTCny.pool.forEach(function(w){V3_WORDS[w]=RTCny.img+'cny-'+w+'.webp'})}
   seeded=(function(orig){return function(o){var r=orig(o);if(window.RTCny&&RTCny.active()){var hv={};r.pool.forEach(function(w){hv[w[0]]=1});WORDS.forEach(function(w){if(RTCny.pool.indexOf(w[0])>=0&&!hv[w[0]])r.pool.push(w)})}return r}})(seeded);
   seeded=(function(orig){return function(o){var r=orig(o);if(window.MiracleHalloweenActive&&window.MiracleHalloweenActive()){var have={};r.pool.forEach(function(w){have[w[0]]=1});WORDS.forEach(function(w){if(window.MiracleHalloweenPool.indexOf(w[0])>=0&&!have[w[0]])r.pool.push(w)})}return r}})(seeded);
   /* v4 bridge: new implementations use the existing identity, curriculum and score services. */
@@ -5776,7 +5887,7 @@ function needExpert(kind,cb){if(window.EXPERT&&EXPERT[kind])return cb();if(EXL[k
   enXRun=function(si){needExpert('en',function(){en0(si)})};})();
 /* ========== 魔法城堡保衛戰（v43）：塔防。答對題目換魔法石、蓋魔法塔擋搗蛋怪。程式在 assets/v43/td.js，第一次玩才載入 ========== */
 (function(){
-  var TDV='1.3.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然'],['td_so','soc','社會']],ld=0,wait=[];
+  var TDV='1.5.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然'],['td_so','soc','社會']],ld=0,wait=[];
   PIC.td='assets/v43/cover-td.webp';MATH_IDS.td_m=1;SCI_IDS.td_s=1;
   TDG.forEach(function(x){GAMES.push({id:x[0],sub:x[1]==='en'?undefined:x[1],hide:x[1]==='soc'?1:undefined,cls:'gtd feat',img:'td',tag:'NEW',zh:'魔法城堡保衛戰',en:'Castle Defense',
     d:'答對'+x[2]+'題目換魔法石，蓋魔法塔擋住搗蛋怪，保護城堡！'});GAME_FN[x[0]]=function(g){tdOpen(g,x[1])}});
@@ -5814,7 +5925,7 @@ function needExpert(kind,cb){if(window.EXPERT&&EXPERT[kind])return cb();if(EXL[k
     award:function(n){if(s==='o'){var cg=curGame;curGame='soc';try{award(n)}finally{curGame=cg}}else award(n)},sfx:sfx,say:say,confetti:confetti,
     speak:function(w){try{if(muted||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},
     alive:function(){return curGame===g.id&&!gPlay.hidden},muted:function(){return muted},toggleMute:function(){sndBtn.click()},audio:function(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return actx},
-    finish:function(o){o.replay=function(){startGame(g)};if(o.win&&window.RTCny)RTCny.tdWin();finish(o)}}}
+    finish:function(o){o.replay=function(){startGame(g)};if(o.win&&window.RTCny)RTCny.tdWin();Learn.play(g.id);finish(o)}}}
 })();
 /* 九九乘法表：看表複習，點一下會用中文唸出來 */
 GAME_FN.ttab=function(g){
@@ -5836,9 +5947,9 @@ var V2=(function(){
   var PATH='assets/';
   var META={
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
-    v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
-    v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
-    v2kitchen:{id:'v2kitchen',zh:'魔法廚房實驗室',en:'Kitchen Lab',ico:'🧪',bg:'kitchen',sub:'sci',d:'三上「廚房裡的科學」：什麼會溶解、怎樣溶得快，再用紫高麗菜汁分辨酸和鹼。'},
+    v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',cover:'v45/cover-phonics',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
+    v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',cover:'v45/cover-cashier',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
+    v2kitchen:{id:'v2kitchen',zh:'魔法廚房實驗室',en:'Kitchen Lab',ico:'🧪',bg:'v45/scia-bg5',cover:'v45/scia-st_kitchen',sub:'sci',d:'三上「廚房裡的科學」：什麼會溶解、怎樣溶得快，再用紫高麗菜汁分辨酸和鹼。'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
     v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
@@ -5865,7 +5976,7 @@ var V2=(function(){
   function start(m,level){
     cleanupGame();shell(m.zh);Music.play(m.sub==='sci'?'sci':m.sub==='math'?'math':'en');Learn.round0();
     var s={meta:m,level:level||0,kid:who,token:++serial,index:0,total:m.station?5:8,right:0,wrong:0,first:0,tries:0,streak:0,bestCombo:0,done:false,review:[],seen:[],grade:EGRADES.indexOf(egrade)+2,started:Date.now()};active=s;
-    world(s,'<div class="v2intro"><img class="v2companion" src="'+PATH+companion(m)+'.webp" alt="探險夥伴"><span class="v2badge">'+(m.station?'第 '+(s.level+1)+' 關 · '+esc(m.levels[s.level][0]):'全新互動冒險')+'</span><h2>'+esc(m.zh)+'</h2><p>'+esc(m.d)+'</p><ul><li>每次挑戰 '+s.total+' 個任務，沒有倒數壓力。</li><li>答錯會有提示，可以再試；第一次答對比例決定星星。</li><li>做對任務 +10 分，完成後顯示學習摘要。</li></ul><button class="v2action" id="v2Begin">開始探險 ✦</button></div>');
+    world(s,'<div class="v2intro">'+(m.cover&&m.id!=='v2kitchen'?'<img class="v2cover" src="'+PATH+m.cover+'.webp" alt="">':'<img class="v2companion" src="'+PATH+companion(m)+'.webp" alt="探險夥伴">')+'<span class="v2badge">'+(m.station?'第 '+(s.level+1)+' 關 · '+esc(m.levels[s.level][0]):'全新互動冒險')+'</span><h2>'+esc(m.zh)+'</h2><p>'+esc(m.d)+'</p><ul><li>每次挑戰 '+s.total+' 個任務，沒有倒數壓力。</li><li>答錯會有提示，可以再試；第一次答對比例決定星星。</li><li>做對任務 +10 分，完成後顯示學習摘要。</li></ul><button class="v2action" id="v2Begin">開始探險 ✦</button></div>');
     bind(el('#v2Begin'),'click',function(){if(alive(s)){sfx('tap');next(s)}});say('準備好了嗎？這次一起探索「'+m.zh+'」！','happy');
   }
   function station(m){
@@ -5878,7 +5989,7 @@ var V2=(function(){
     world(s,'<div class="v2eyebrow"><span>任務 '+(s.index+1)+' / '+s.total+'</span><span>✦ 連續答對 '+s.streak+'</span></div><div class="v2progress"><i style="width:'+(s.index/s.total*100)+'%"></i></div><h2 class="v2question">'+esc(q.title)+'</h2><p class="v2hint">'+esc(q.hint||'觀察一下，再試試看。')+'</p><div id="v2Task"></div><div id="v2Feed" role="status" aria-live="polite"></div>');
   }
   function mark(s,ok){
-    if(s.meta.sub==='en'){if(ok)Learn.ok(s.q.word);else Learn.bad(s.q.word)}
+    if(s.meta.sub==='en'){if(s.q.word){if(ok)Learn.ok(s.q.word);else Learn.bad(s.q.word)}else if(ok)Learn.pt('en')}/* 字母魔法學院的大小寫、開頭字母題沒有單字，也要算進「答對英文」任務 */
     if(s.meta.sub==='sci')Learn.sci(s.q.key||('v2:'+s.meta.id+':'+s.level+':'+s.index),ok);
     if(s.meta.sub==='math'&&ok)Learn.mathok();
   }
@@ -6009,7 +6120,7 @@ var V2=(function(){
     return {kind:'spell',send:'完成拼字 ✨',title:'聽聽看，把字母拼成「'+w[2]+'」',hint:'先按「聽單字」，照聲音從第一個字母開始排。',word:w,why:w[0].split('').join(' - ')+'，合起來就是 '+w[0]+'。'}}
   /* ---- 魔法星餐廳收銀台（二年級錢幣 N-2-5、找錢）：數錢、付剛好、算找錢、親手找零。
      錢幣有圖（assets/v45/coin-*.webp）就用圖，沒有就用 CSS 畫的 Q 版硬幣與紙鈔 ---- */
-  var CASH_IMG=window.__cashImg||null,MENU=[['🍔','漢堡'],['🍟','薯條'],['🥤','果汁'],['🍦','冰淇淋'],['🍕','披薩'],['🌭','熱狗'],['🍩','甜甜圈'],['🥪','三明治'],['🍰','蛋糕'],['🍙','飯糰']];
+  var CASH_IMG={1:'assets/v45/coin-1.webp',5:'assets/v45/coin-5.webp',10:'assets/v45/coin-10.webp',50:'assets/v45/coin-50.webp',100:'assets/v45/bill-100.webp',500:'assets/v45/bill-500.webp',1000:'assets/v45/bill-1000.webp'},MENU=[['🍔','漢堡'],['🍟','薯條'],['🥤','果汁'],['🍦','冰淇淋'],['🍕','披薩'],['🌭','熱狗'],['🍩','甜甜圈'],['🥪','三明治'],['🍰','蛋糕'],['🍙','飯糰']];
   function coinH(v,small){if(CASH_IMG&&CASH_IMG[v])return '<img class="v2money'+(v>=100?' bill':'')+(small?' sm':'')+'" src="'+CASH_IMG[v]+'" alt="'+v+' 元">';
     return '<span class="v2money '+(v>=100?'bill b'+v:'coin c'+v)+(small?' sm':'')+'" aria-label="'+v+' 元"><b>'+v+'</b></span>'}
   function cashSet(g){return g<=2?[1,5,10,50,100]:[1,5,10,50,100,500]}
@@ -6027,7 +6138,7 @@ var V2=(function(){
     return {kind:'money',mode:'change',target:chg,set:set.filter(function(v){return v<paid}),paid:paid,price:price,title:'客人買'+it[1]+'（'+price+' 元），付了 '+paid+' 元。把要找的錢放進托盤！',hint:'先算算要找多少，再把錢放進托盤。',why:paid+' − '+price+' = '+chg+'，找 '+(payWith(chg,set)||[]).join(' + ')+' = '+chg+' 元。'}}
   /* ---- 魔法廚房實驗室（三上「廚房裡的科學」：溶解、加快溶解、飽和、紫高麗菜汁分辨酸鹼）。
      器材有圖（window.__labImg）就用圖，沒有就用表情符號 ---- */
-  var LABI=window.__labImg||{},LCOL={red:['#ff5c8a','粉紅色'],green:['#3cc79a','綠色'],purple:['#8a4fd6','紫色'],blue:['#4a7bff','藍色']};
+  var LABI={beaker:'assets/v45/lab-beaker.webp',sugar:'assets/v45/lab-sugar.webp',salt:'assets/v45/lab-salt.webp',spoon:'assets/v45/lab-spoon.webp',lemon:'assets/v45/lab-lemon.webp',vinegar:'assets/v45/lab-vinegar.webp',soda:'assets/v45/lab-soda.webp',cabbage:'assets/v45/lab-cabbage.webp',soap:'assets/v45/lab-soap.webp'},LCOL={red:['#ff5c8a','粉紅色'],green:['#3cc79a','綠色'],purple:['#8a4fd6','紫色'],blue:['#4a7bff','藍色']};
   function labIco(k,emo){return LABI[k]?'<img class="v2labimg" src="'+LABI[k]+'" alt="">':'<span class="v2labemo">'+emo+'</span>'}
   function labRow(){return '<div class="v2labrow">'+Array.prototype.join.call(arguments,'')+'</div>'}
   function beaker(col,inner){return '<div class="v2beaker"><div class="liq" style="background:'+col+'">'+(inner||'')+'</div></div>'}
@@ -6107,7 +6218,7 @@ var V2=(function(){
       el('#v2Task').querySelectorAll('[data-lit]').forEach(function(b){bind(b,'click',function(){if(s.locked||picked)return;picked=true;var it=q.items[+b.dataset.lit],liq=el('#v2Lit .liq');if(liq)liq.style.background=LCOL[it[3]][0];sfx('pop');
         setTimeout(function(){answer(s,it[3]===q.target,it[0]+'讓紫高麗菜汁變成'+LCOL[it[3]][1]+'。'+q.why,b);if(it[3]!==q.target)setTimeout(function(){picked=false;var l=el('#v2Lit .liq');if(l)l.style.background=LCOL.purple[0]},900)},650)})});return}
     if(q.kind==='money'){var tray=[];
-      t.innerHTML='<div class="v2visual"><div class="v2pile">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
+      t.innerHTML='<div class="v2visual"><div class="v2pile"><img class="v2register" src="assets/v45/register.webp" alt="收銀機">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
       function draw(){var sum=tray.reduce(function(a,b){return a+b},0);el('#v2Tray').innerHTML=tray.length?tray.map(function(v,j){return '<button data-tr="'+j+'" aria-label="拿回 '+v+' 元">'+coinH(v,1)+'</button>'}).join(''):'<span class="v2empty">托盤是空的</span>';
         el('#v2Sum').textContent='托盤裡：'+sum+' 元';el('#v2Send').disabled=!tray.length;
         el('#v2Tray').querySelectorAll('[data-tr]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;tray.splice(+b.dataset.tr,1);sfx('tap');draw()})})}
@@ -6192,7 +6303,8 @@ var V2=(function(){
   }
   function install(){
     Object.keys(META).forEach(function(id){var m=META[id];if(m.sub==='math')MATH_IDS[id]=1;if(m.sub==='sci')SCI_IDS[id]=1;
-      GAMES.push({id:id,hide:m.hide?1:undefined,sub:m.sub==='en'?undefined:m.sub,cls:'v2new feat',ico:m.ico,tag:'新冒險',zh:m.zh,en:m.en,d:m.d});
+      if(m.cover)PIC[id]=PATH+m.cover+'.webp';
+      GAMES.push({id:id,hide:m.hide?1:undefined,sub:m.sub==='en'?undefined:m.sub,cls:'v2new feat'+(m.cover?' v2cov':''),ico:m.ico,img:m.cover?id:undefined,tag:'新冒險',zh:m.zh,en:m.en,d:m.d});
       GAME_FN[id]=function(){if(m.station)station(m);else start(m,0)};
       if(m.station){var s=STK[m.station];s.on=1;s.gz=m.zh;s.lv=m.levels;s.rz='自然印章與 5 💧';s.v2=true}
     });
@@ -6378,7 +6490,7 @@ if(window.SocialFactory)try{(function(){
   if(window.AdvFactory){var ADV=window.AdvFactory({SOC:SOCX,Store:Store,Net:Net,isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,kidName:function(){return nm()},
     award:function(n){var g0=curGame;curGame='soc';try{award(n)}finally{curGame=g0}},finishBonus:function(score,total){var x=Store.finishGame(who,'soc',{score:score,total:total,roundPts:0,eg:egrade});Learn.play('socadv');return x},
     refresh:function(){try{if(gOpen==='soc'&&!curGame)renderGameHome();updatePill()}catch(e){}}});ADV.css();window.__socAdv=ADV}
-  if(window.TownFactory){window.__town=window.TownFactory({SOC:SOCX,Store:Store,isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,
+  if(window.TownFactory){window.__town=window.TownFactory({SOC:SOCX,Store:Store,isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,kids:function(){return who==='parent'&&PARENT&&PARENT.active()?PARENT.kids():KIDS},kface:kface,like:function(to,sub){Learn.like(to,sub)},canLike:function(to,sub){return Learn.canLike(to,sub)},likes:function(id,sub){return Learn.likes(id,sub)},gift:function(to){return Learn.gift(to)},
     sciLv:function(id){return scLevel(subPts(Store.kid(id),'sci')).i},sciPts:function(id){return subPts(Store.kid(id),'sci')},onBuild:function(){Learn.town()},sciStamp:function(id,k){return scStampAny(id,k)},sciStars:function(id){var n=0;STN.forEach(function(st){[2,3,4].forEach(function(g){var r=scRowG(id,st.k,g);n+=r[0]+r[1]+r[2]})});return n},
     refresh:function(){try{if((gOpen==='soc'||gOpen==='sci')&&!curGame)renderGameHome();updatePill()}catch(e){}}})}
   var up0=updatePill;updatePill=function(){up0.apply(this,arguments);try{if(!isKid())return;var t=SOCX.town(who),el=$('#starNum');if(el&&!el.querySelector('.sp.so')){var sp=document.createElement('span');sp.className='sp so';sp.title='社會累計分數';sp.innerHTML='<em class="sl">社</em><img class="gi" src="'+SOCX.img(t.icon)+'" alt="" style="border-radius:50%;object-fit:cover"><i>'+t.pts+'</i>';el.appendChild(sp)}}catch(e){}};
@@ -6538,7 +6650,7 @@ if(window.PolishUI){
     var rec={};try{var rw=Store.kid(who).rw;if(rw&&rw.d===today()&&rw.rec)rec=rw.rec}catch(e){}
     var box=document.createElement('div');box.className='rt-next';
     box.innerHTML='<div class="rt-row">'+
-      '<button type="button" class="rt-main'+(rec.main?' rt-done':'')+'" id="rtMain" aria-label="推薦：'+esc(main?main.zh:'')+(rec.main?'，今天 +100 已拿到':'，完成 +100 分')+'">⭐ 推薦 '+(main?esc(main.zh):'')+'<span class="rt-plus">'+(rec.main?'✓ +100':'+100')+'</span></button>'+
+      '<button type="button" class="rt-main'+(rec.main?' rt-done':'')+'" id="rtMain" aria-label="推薦：'+esc(main?main.zh:'')+(rec.main?'，今天 +100 已拿到':'，完成 +100 分')+'">⭐ <span class="rt-lab"><small>今日推薦</small><b>'+(main?esc(main.zh):'')+'</b></span><span class="rt-plus">'+(rec.main?'✓ +100':'+100')+'</span></button>'+
       (rev&&rev.g?'<button type="button" class="rt-review'+(rec.review?' rt-done':'')+'" id="rtReview" aria-label="錯題複習'+(rec.review?'，今天 +100 已拿到':'，完成 +100 分')+'">🩹 錯題<span class="rt-plus">'+(rec.review?'✓ +100':'+100')+'</span></button>'
           :'<button type="button" class="rt-review rt-done" disabled>🩹 錯題<span class="rt-plus">✓</span></button>')+
       '</div>';
@@ -6571,11 +6683,7 @@ if(window.PolishUI){
         row.addEventListener('click',go);
         row.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
       });
-      if(!el.querySelector('.rt-currency')){
-        var note=document.createElement('p');note.className='rt-currency';
-        note.textContent='分數換獎勵・💧 澆花園・⭐ 星星是熟練度・金幣蓋小鎮｜英・數是這一輪分數，自然・社會是累計分數';
-        el.appendChild(note);
-      }
+      var oldNote=el.querySelector('.rt-currency');if(oldNote)oldNote.remove();
     }catch(e){}
   };
   /* 今日任務＋推薦區：雲端每同步一次（登入後常常連續好幾次）就會整塊重畫，圖片重新載入看起來一直閃。
