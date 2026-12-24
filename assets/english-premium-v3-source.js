@@ -2,7 +2,9 @@
 var V3_IMAGES={};
 function v3Image(src){if(!V3_IMAGES[src]){var im=new Image();im.src=src;V3_IMAGES[src]=im}return V3_IMAGES[src]}
 var V3_WORDS={};
-['cat','dog','pig','fish','bird','cow','duck','bee','egg','cake','book','bag','hat','car','ball','cup'].forEach(function(w){V3_WORDS[w]='assets/word-'+w+'.webp';v3Image(V3_WORDS[w])});
+['cat','dog','pig','fish','bird','cow','duck','bee','egg','cake','book','bag','hat','car','ball','cup'].forEach(function(w){V3_WORDS[w]='assets/word-'+w+'.webp'});
+/* v40：單字圖等首頁畫好、瀏覽器有空時再預先載入，不跟封面搶網路；遊戲裡用到時 v3Image() 也會自己載 */
+(window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:6000})}:function(f){setTimeout(f,2500)})(function(){Object.keys(V3_WORDS).forEach(function(w){v3Image(V3_WORDS[w])})});
 var v3Sign0=signTex;
 signTex=function(txt,emo,bg){
   if(!emo)return v3Sign0(txt,emo,bg);

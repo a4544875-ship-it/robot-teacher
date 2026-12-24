@@ -5200,7 +5200,9 @@ var OB=(function(){
 var V3_IMAGES={};
 function v3Image(src){if(!V3_IMAGES[src]){var im=new Image();im.src=src;V3_IMAGES[src]=im}return V3_IMAGES[src]}
 var V3_WORDS={};
-['cat','dog','pig','fish','bird','cow','duck','bee','egg','cake','book','bag','hat','car','ball','cup'].forEach(function(w){V3_WORDS[w]='assets/word-'+w+'.webp';v3Image(V3_WORDS[w])});
+['cat','dog','pig','fish','bird','cow','duck','bee','egg','cake','book','bag','hat','car','ball','cup'].forEach(function(w){V3_WORDS[w]='assets/word-'+w+'.webp'});
+/* v40：單字圖等首頁畫好、瀏覽器有空時再預先載入，不跟封面搶網路；遊戲裡用到時 v3Image() 也會自己載 */
+(window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:6000})}:function(f){setTimeout(f,2500)})(function(){Object.keys(V3_WORDS).forEach(function(w){v3Image(V3_WORDS[w])})});
 var v3Sign0=signTex;
 signTex=function(txt,emo,bg){
   if(!emo)return v3Sign0(txt,emo,bg);
@@ -5391,7 +5393,8 @@ IMPL.diner=function(g,o){if(o.classic)return v3DinerClassic(g,o);var X=seeded(o)
 
 
   /* v8 萬聖節：活動期間把萬聖節單字加進題庫（每個年級都會出現）；圖片一直可用 */
-  window.MiracleHalloweenPool&&window.MiracleHalloweenPool.forEach(function(w){V3_WORDS[w]='assets/v8/hw-'+w+'.svg';v3Image(V3_WORDS[w])});
+  window.MiracleHalloweenPool&&window.MiracleHalloweenPool.forEach(function(w){V3_WORDS[w]='assets/v8/hw-'+w+'.svg'});
+  (window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:6000})}:function(f){setTimeout(f,2500)})(function(){(window.MiracleHalloweenPool||[]).forEach(function(w){v3Image('assets/v8/hw-'+w+'.svg')})});
   if(window.MiracleHalloweenWords&&window.MiracleHalloweenActive&&window.MiracleHalloweenActive())window.MiracleHalloweenWords.forEach(function(w){if(!WORDS.some(function(x){return x[0]===w[0]}))WORDS.push(w.slice())});
   seeded=(function(orig){return function(o){var r=orig(o);if(window.MiracleHalloweenActive&&window.MiracleHalloweenActive()){var have={};r.pool.forEach(function(w){have[w[0]]=1});WORDS.forEach(function(w){if(window.MiracleHalloweenPool.indexOf(w[0])>=0&&!have[w[0]])r.pool.push(w)})}return r}})(seeded);
   /* v4 bridge: new implementations use the existing identity, curriculum and score services. */

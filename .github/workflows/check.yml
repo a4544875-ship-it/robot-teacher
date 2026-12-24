@@ -7,7 +7,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 離線快取清單
         run: node tools/check-sw.cjs
       - name: 單檔版（robot-teacher.html）有沒有跟著重新建置
