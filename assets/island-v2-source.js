@@ -6,6 +6,7 @@ var V2=(function(){
   var META={
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
+    v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
     v2clock:{id:'v2clock',zh:'時鐘修理師',en:'Clock Workshop',ico:'🕰️',bg:'clock',sub:'math',d:'修好時鐘、安排出發時間，練習讀鐘與時間計算。'},
     smoon:{id:'smoon',zh:'月相觀測站',en:'Moon Observatory',ico:'🌙',bg:'moon',sub:'sci',station:'moon',d:'月亮不會自己發光！觀察亮面、月相與變化。',levels:[['月亮觀察員','辨認月亮的亮面與月相'],['月相時間軸','排出月相變化的順序'],['月亮小偵探','理解月相與觀察方法']]},
     ssound:{id:'ssound',zh:'聲音魔法工坊',en:'Sound Studio',ico:'🎵',bg:'sound',sub:'sci',station:'sound',d:'操作振動實驗，分清音量與音高。',levels:[['看見振動','觀察物體振動與聲音'],['音量調音師','比較振動幅度與音量'],['音高實驗室','比較振動快慢與音高']]},
@@ -21,7 +22,7 @@ var V2=(function(){
   function give(n){if(!isKid())return;roundPts+=n*10;Store.award(who,n*10,curGame);plusFx(n*10)}
   function talk(t,lang){if(muted||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=lang||'zh-TW';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
   function stop(){serial++;if(active){active.done=true;active=null}try{window.speechSynthesis.cancel()}catch(e){}}
-  function companion(m){return m.id==='v2post'?'owl':m.id==='v2fraction'?'fox':m.id==='v2clock'?'robot':'frog'}
+  function companion(m){return m.id==='v2post'?'owl':m.id==='v2fraction'?'fox':m.id==='v2clock'||m.id==='v2measure'?'robot':'frog'}
   function world(s,body){
     s.root=gBody;gBody.innerHTML='<section class="v2world'+(s.meta.id==='swind'?' a23-science':'')+'" style="background-image:url('+PATH+s.meta.bg+'.webp)"><div class="v2hud"><span>'+s.meta.ico+' '+esc(s.meta.zh)+' · '+egrade+'年級</span><button id="v2Leave" aria-label="離開新版遊戲">← '+(s.meta.station?'回小島':'回選單')+'</button></div><div class="v2glass">'+body+'</div></section>';
     bind(el('#v2Leave'),'click',function(){var m=s.meta;stop();if(m.station)station(m);else backGameHome()});
@@ -74,6 +75,55 @@ var V2=(function(){
   }
   function windSVG(speed){return window.Adventure23.windScene(speed)}
   function soundVisual(amp,rate){return '<div class="v2soundwave" role="img" aria-label="振動示意，非實際聲波測量" style="--amp:'+amp+'px;--rate:'+rate+'s">'+Array.from({length:16},function(_,i){return '<i style="--i:'+i+'"></i>'}).join('')+'</div>'}
+  /* ---- v42 測量工坊：長度（公分、毫米）、角、面積、容量（公升、毫升），對齊康軒二上、三上 ---- */
+  function rulerSVG(mm,unit,label,fix){var cm=fix||Math.max(5,Math.ceil(mm/10)+1),W=cm*40+40,ticks='';
+    for(var k=0;k<=cm*10;k++){var x=20+k*4,big=k%10===0,mid=k%5===0;if(unit==='cm'&&!big)continue;ticks+='<line x1="'+x+'" y1="58" x2="'+x+'" y2="'+(big?34:mid?42:48)+'" stroke="#3b4a66" stroke-width="'+(big?2:1)+'"/>'+(big?'<text x="'+x+'" y="28" font-size="13" text-anchor="middle" fill="#253753">'+(k/10)+'</text>':'')}
+    return '<svg viewBox="0 0 '+W+' 96" style="width:min(100%,'+Math.min(W*1.6,560)+'px)" role="img" aria-label="'+esc(label||'尺')+'"><rect x="20" y="62" width="'+(mm*4)+'" height="20" rx="4" fill="#ff9f43" stroke="#c46f1c"/><rect x="8" y="10" width="'+(W-16)+'" height="50" rx="8" fill="#fff4d0" stroke="#d7b45a" stroke-width="2"/>'+ticks+'<text x="'+(W-14)+'" y="22" font-size="11" text-anchor="end" fill="#7a6a3a">公分</text></svg>'}
+  function angleSVG(deg,arm,tag){var r=deg*Math.PI/180,L=arm||90,x=24+L*Math.cos(r),y=120-L*Math.sin(r),a=26,ax=24+a*Math.cos(r),ay=120-a*Math.sin(r);
+    return '<svg viewBox="0 0 150 140" style="width:130px" role="img" aria-label="角 '+esc(tag||'')+'"><path d="M'+(24+a)+' 120 A'+a+' '+a+' 0 '+(deg>180?1:0)+' 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'" fill="none" stroke="#ff6a5c" stroke-width="3"/>'+(deg===90?'<rect x="24" y="106" width="14" height="14" fill="none" stroke="#ff6a5c" stroke-width="2"/>':'')+
+      '<line x1="24" y1="120" x2="'+(24+L)+'" y2="120" stroke="#253753" stroke-width="5" stroke-linecap="round"/><line x1="24" y1="120" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#253753" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="120" r="5" fill="#253753"/>'+(tag?'<text x="120" y="24" font-size="22" font-weight="700" fill="#2b6fe0">'+tag+'</text>':'')+'</svg>'}
+  function gridSVG(cells,w,h,fill){var s=22,o='';for(var y=0;y<h;y++)for(var x=0;x<w;x++){var on=cells.some(function(c){return c[0]===x&&c[1]===y});o+='<rect x="'+(4+x*s)+'" y="'+(4+y*s)+'" width="'+s+'" height="'+s+'" fill="'+(on?(fill||'#7fc8ff'):'#fff')+'" stroke="'+(on?'#1f5fae':'#c3d2ee')+'" stroke-width="'+(on?1.6:1)+'"/>'}
+    return '<svg viewBox="0 0 '+(8+w*s)+' '+(8+h*s)+'" style="width:min(100%,'+(w*s*1.5)+'px)" role="img" aria-label="方格">'+o+'</svg>'}
+  function rectSVG(a,b){var W=Math.min(220,a*22),H=Math.min(140,b*22);return '<svg viewBox="0 0 280 200" style="width:min(100%,300px)" role="img" aria-label="長方形 長 '+a+' 公分 寬 '+b+' 公分"><rect x="'+(140-W/2)+'" y="'+(95-H/2)+'" width="'+W+'" height="'+H+'" fill="#bfe3ff" stroke="#2b6fe0" stroke-width="3"/><text x="140" y="'+(95+H/2+26)+'" text-anchor="middle" font-size="18" fill="#253753">'+a+' 公分</text><text x="'+(140+W/2+10)+'" y="100" font-size="18" fill="#253753">'+b+' 公分</text></svg>'}
+  function cupSVG(ml,max){max=max||1000;var H=180,lv=Math.max(0,Math.min(1,ml/max))*H,ticks='';for(var v=100;v<=max;v+=100){var y=200-v/max*H;ticks+='<line x1="70" y1="'+y+'" x2="'+(v%500===0?96:86)+'" y2="'+y+'" stroke="#3b4a66" stroke-width="'+(v%500===0?2:1)+'"/><text x="102" y="'+(y+5)+'" font-size="12" fill="#253753">'+v+'</text>'}
+    return '<svg viewBox="0 0 220 214" style="width:min(100%,230px)" role="img" aria-label="量杯，單位毫升"><path d="M60 16 L60 200 Q60 206 66 206 L154 206 Q160 206 160 200 L160 16" fill="#f4fbff" stroke="#7fa7d9" stroke-width="3"/><rect x="62" y="'+(200-lv)+'" width="96" height="'+lv+'" fill="#5ab4ff" opacity=".8"/>'+ticks+'<text x="168" y="30" font-size="12" fill="#5b6b8c">毫升</text></svg>'}
+  function nearOpts(ans,steps,fmt,min){var o=[ans];mix(steps).forEach(function(d){var v=ans+d;if(o.length<4&&v>=(min||1)&&o.indexOf(v)<0)o.push(v)});return o.map(function(v){return fmt(v)})}
+  function measureQ(i,g){var topic=i%4;
+    /* 長度 */
+    if(topic===0){
+      if(g<=2){var n=2+rand(8);if(i%8===4)return {kind:'len',unit:'cm',target:n*10,title:'拉動滑桿，量出一條 '+n+' 公分的緞帶。',why:'從 0 開始量，緞帶的尾巴對齊 '+n+'，就是 '+n+' 公分。'};
+        var o=nearOpts(n,[1,-1,2,-2],function(v){return v+' 公分'});return choices('這條緞帶有多長？',o[0],o.slice(1),'緞帶從 0 開始，尾巴對到 '+n+'，所以是 '+n+' 公分。',rulerSVG(n*10,'cm','尺和緞帶'),'m:len')}
+      var c=1+rand(g>=4?11:7),mm=1+rand(9),tot=c*10+mm;
+      if(i%8===4)return {kind:'len',unit:'mm',target:tot,title:'拉動滑桿，畫出 '+c+' 公分 '+mm+' 毫米 長的線。',why:c+' 公分 '+mm+' 毫米 = '+tot+' 毫米。1 公分 = 10 毫米，每一小格是 1 毫米。'};
+      if(g>=4&&i%8===0){var c2=1+rand(5),m2=1+rand(9),sum=tot+c2*10+m2,o2=nearOpts(sum,[10,-10,1,-1,9],function(v){return v+' 毫米'});return choices(c+' 公分 '+mm+' 毫米 + '+c2+' 公分 '+m2+' 毫米 = 幾毫米？',o2[0],o2.slice(1),'先都換成毫米：'+tot+' + '+(c2*10+m2)+' = '+sum+' 毫米。',null,'m:len+')}
+      var asMM=i%8===0,o3=asMM?nearOpts(tot,[10,-10,1,-1],function(v){return v+' 毫米'}):nearOpts(tot,[10,-10,1,-1],function(v){return Math.floor(v/10)+' 公分 '+(v%10)+' 毫米'});
+      return choices(asMM?'這根鉛筆是幾毫米？':'這根鉛筆是幾公分幾毫米？',o3[0],o3.slice(1),'從 0 開始數：'+c+' 個大格是 '+c+' 公分，再多 '+mm+' 小格是 '+mm+' 毫米，合起來 '+tot+' 毫米。',rulerSVG(tot,'mm','尺和鉛筆'),'m:mm')}
+    /* 角（二年級改成容量比較） */
+    if(topic===1){
+      if(g<=2){var a=3+rand(5),b=a-1-rand(2),names=mix([['水壺','🫖'],['水瓶','🍶'],['臉盆','🪣']]).slice(0,2);
+        return choices(names[0][0]+'裝的水倒了 '+a+' 杯，'+names[1][0]+'裝的水倒了 '+b+' 杯（同一種杯子）。哪一個裝得比較多？',names[0][1]+' '+names[0][0],[names[1][1]+' '+names[1][0],'一樣多'],'用同樣大小的杯子量，倒出的杯數越多，裝的水就越多：'+a+' 杯比 '+b+' 杯多。',null,'m:cap2')}
+      if(g>=4&&i%8===5){var d=pick([30,45,60,90,120,150]),od=nearOpts(d,[30,-30,15,-15,60],function(v){return v+' 度'},10);return choices('用量角器量，這個角是幾度？',od[0],od.slice(1),'把量角器的中心對準角的頂點、0 度線對齊一邊，另一邊指到 '+d+' 度。直角是 90 度。',angleSVG(d,100),'m:deg')}
+      if(i%8===1){var right=pick(['甲','乙','丙']),tags=['甲','乙','丙'],other=mix([40,55,130,145]);var vis='<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">'+tags.map(function(t,k){return angleSVG(t===right?90:other[k],70+rand(30),t)}).join('')+'</div>';
+        return choices('哪一個角是「直角」？',right,tags.filter(function(t){return t!==right}),'直角的兩邊互相垂直，就像書本的角；可以用三角板的直角去比一比。',vis,'m:right')}
+      var big=55+rand(80),small=big-20-rand(25),bigTag=pick(['甲','乙']),smallTag=bigTag==='甲'?'乙':'甲',v2='<div style="display:flex;justify-content:center;gap:10px">'+(bigTag==='甲'?angleSVG(big,60,'甲')+angleSVG(small,110,'乙'):angleSVG(small,110,'甲')+angleSVG(big,60,'乙'))+'</div>';
+      return choices('哪一個角比較大？',bigTag,[smallTag,'一樣大'],'角的大小看兩邊「張開」多少，跟邊畫得長或短沒有關係。'+bigTag+'張開得比較大。',v2,'m:angle')}
+    /* 面積 */
+    if(topic===2){
+      if(g<=2){var n1=4+rand(6),n2=n1+(rand(2)?1:-1)*(1+rand(2));function blob(n){var c=[];for(var k=0;k<n;k++)c.push([k%4,Math.floor(k/4)]);return c}
+        var tg=n1>n2?'甲':'乙';return choices('甲和乙哪一個比較大（面積比較大）？',tg,[tg==='甲'?'乙':'甲','一樣大'],'數一數格子：甲有 '+n1+' 格、乙有 '+n2+' 格，格子多的面積比較大。','<div style="display:flex;gap:16px;justify-content:center;align-items:flex-start"><div style="text-align:center"><b>甲</b>'+gridSVG(blob(n1),4,3,'#7fc8ff')+'</div><div style="text-align:center"><b>乙</b>'+gridSVG(blob(n2),4,3,'#ffb27f')+'</div></div>','m:area2')}
+      if(g>=4&&i%8===6){var L=3+rand(8),W=2+rand(6),oa=nearOpts(L*W,[L,-L,W,-W,L+W],function(v){return v+' 平方公分'});return choices('這個長方形的面積是幾平方公分？',oa[0],oa.slice(1),'長方形面積 = 長 × 寬 = '+L+' × '+W+' = '+(L*W)+' 平方公分。',rectSVG(L,W),'m:areaF')}
+      var w=3+rand(3),h=2+rand(3),cells=[];for(var y=0;y<h;y++)for(var x=0;x<w;x++)cells.push([x,y]);
+      if(i%8===6&&g>=3){var cut=1+rand(Math.min(w,h)-1);cells=cells.filter(function(c){return !(c[0]>=w-cut&&c[1]<cut)})}
+      var oc=nearOpts(cells.length,[1,-1,2,-2,w],function(v){return v+' 平方公分'});
+      return choices('每一小格是 1 平方公分。藍色圖形的面積是多少？',oc[0],oc.slice(1),'數一數藍色有 '+cells.length+' 格，每格 1 平方公分，所以面積是 '+cells.length+' 平方公分。',gridSVG(cells,w,h),'m:area')}
+    /* 容量 */
+    if(g<=2){var p=2+rand(6),qn=p+1+rand(3);return choices('大瓶的水可以倒滿 '+qn+' 杯，小瓶可以倒滿 '+p+' 杯。大瓶比小瓶多幾杯？',(qn-p)+' 杯',[(qn-p+1)+' 杯',(qn+p)+' 杯'],'用同樣的杯子比：'+qn+' − '+p+' = '+(qn-p)+' 杯。',null,'m:cap2b')}
+    var ml=(2+rand(8))*100;
+    if(i%8===3)return {kind:'pour',target:ml,max:1000,title:'倒水到 '+ml+' 毫升，讓魔法藥水剛剛好。',why:'量杯上每一條短線是 100 毫升，對齊 '+ml+' 的刻度就是 '+ml+' 毫升。'};
+    if(g>=4||i%8===7){var Lt=1+rand(g>=4?4:2),rest=(1+rand(9))*100,tot2=Lt*1000+rest,oL=nearOpts(tot2,[100,-100,900,-900,1000],function(v){return v+' 毫升'},100);
+      return choices(Lt+' 公升 '+rest+' 毫升 = 幾毫升？',oL[0],oL.slice(1),'1 公升 = 1000 毫升，所以 '+Lt+' 公升 = '+(Lt*1000)+' 毫升，再加 '+rest+' 毫升 = '+tot2+' 毫升。',null,'m:L')}
+    var om=nearOpts(ml,[100,-100,200,-200],function(v){return v+' 毫升'},100);
+    return choices('量杯裡有多少毫升的水？',om[0],om.slice(1),'看水面對齊的刻度：'+ml+' 毫升。每一條短線是 100 毫升。',cupSVG(ml,1000),'m:mL')}
   function make(s){var m=s.meta,g=s.grade,i=s.index,lv=s.level,csub=m.station?null:m.id==='v2post'?'e':m.sub==='math'?'m':null,CL=csub&&isKid()&&PGX&&PGX.chal?PGX.chal(who,csub):0;g=Math.min(6,g+CL);/* 挑戰等級越高，題目照高年級出 */
     if(m.id==='v2post'){
       var list=Learn.boost(poolW(),false),remaining=list.filter(function(w){return s.seen.indexOf(w[0])<0}),w=Learn.pick(remaining.length?remaining:list);s.seen.push(w[0]);var stage=g>=3&&(CL>=2?i%3!==0:i%2===1)?'spell':'delivery';
@@ -93,6 +143,7 @@ var V2=(function(){
       if(g>=5&&i%4===3){var times=2+rand(3),duration=pick([15,20,25,30]);end=(h*60+minute+times*duration)%720;txt='從 '+h+' 點 '+minute+' 分開始，完成 '+times+' 項任務，每項 '+duration+' 分鐘，結束時是幾點？';why='總共 '+times+' × '+duration+' = '+(times*duration)+' 分鐘，加到起始時間，再把每 60 分鐘換成 1 小時。結束是 '+(Math.floor(end/60)%12||12)+' 點 '+end%60+' 分。'}
       return {kind:'clock',title:txt,hint:'使用小時與分鐘選單調整時鐘，再按「完成修理」。',h:Math.floor(end/60)%12||12,m:end%60,why:why};
     }
+    if(m.id==='v2measure')return measureQ(i,g);
     if(m.id==='smoon')return moonQuestion(lv,i,g);
     if(m.id==='ssound')return soundQuestion(lv,i,g);
     if(m.id==='swind'){if(!s.windPlan)s.windPlan={force:mix([0,1,2,3]),dirs:mix([0,1,2,3]),offset:rand(8)};return windQuestion(lv,i,g,s.windPlan)}
@@ -138,8 +189,23 @@ var V2=(function(){
     }
     if(q.kind==='fraction'){
       var on=[];t.innerHTML='<div class="v2visual"><div class="v2pie" id="v2Pie"></div></div><div class="v2slices">'+Array.from({length:q.den},function(_,j){return '<button class="v2slice" data-slice="'+j+'" aria-label="第 '+(j+1)+' 片" aria-pressed="false">'+(j+1)+'</button>'}).join('')+'</div><div class="v2fraction" id="v2FracCount"></div><button class="v2action" id="v2Serve">上菜 ✦</button>';
-      function draw(){var grad=Array.from({length:q.den},function(_,j){return (on.indexOf(j)>=0?'#f59e61':'#f7e8a9')+' '+(j*360/q.den)+'deg '+((j+1)*360/q.den-.8)+'deg, #cc9c57 '+((j+1)*360/q.den-.8)+'deg '+((j+1)*360/q.den)+'deg'}).join(',');el('#v2Pie').style.background='conic-gradient('+grad+')';el('#v2FracCount').textContent=on.length+' / '+q.den+' 個派';t.querySelectorAll('[data-slice]').forEach(function(b){var yes=on.indexOf(+b.dataset.slice)>=0;b.classList.toggle('on',yes);b.setAttribute('aria-pressed',String(yes))})}
+      function draw(){var grad=Array.from({length:q.den},function(_,j){return (on.indexOf(j)>=0?'#f59e61':'#f7e8a9')+' '+(j*360/q.den)+'deg '+((j+1)*360/q.den-.8)+'deg, #cc9c57 '+((j+1)*360/q.den-.8)+'deg '+((j+1)*360/q.den)+'deg'}).join(',');el('#v2Pie').style.background='conic-gradient('+grad+')';el('#v2FracCount').textContent='已選 '+on.length+' / '+q.den+' 片（就是 '+on.length+'/'+q.den+' 個派）';el('#v2Serve').disabled=on.length===0;el('#v2Serve').textContent=on.length===0?'先點派片，再上菜':'上菜 ✦';t.querySelectorAll('[data-slice]').forEach(function(b){var yes=on.indexOf(+b.dataset.slice)>=0;b.classList.toggle('on',yes);b.setAttribute('aria-pressed',String(yes))})}
       t.querySelectorAll('[data-slice]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;var n=+b.dataset.slice,j=on.indexOf(n);if(j<0)on.push(n);else on.splice(j,1);sfx('tap');draw()})});bind(el('#v2Serve'),'click',function(){answer(s,on.length===q.num,q.why)});draw();return;
+    }
+    if(q.kind==='len'){
+      var fixCm=q.unit==='cm'?12:15,stepV=q.unit==='cm'?10:1;
+      t.innerHTML='<div class="v2visual" id="v2Ruler"></div><label class="v2lablabel" for="v2Slider"><span>拉到的長度</span><b id="v2SliderValue"></b></label><input class="v2range" id="v2Slider" type="range" min="0" max="'+(fixCm*10)+'" step="'+stepV+'" value="0"><div class="v2options"><button id="v2Minus">－ 1 '+(q.unit==='cm'?'公分':'毫米')+'</button><button id="v2Plus">＋ 1 '+(q.unit==='cm'?'公分':'毫米')+'</button></div><button class="v2action" id="v2Done">量好了 ✦</button>';
+      function fmtL(v){return q.unit==='cm'?(v/10)+' 公分':Math.floor(v/10)+' 公分 '+(v%10)+' 毫米'}
+      function drawL(){var v=+el('#v2Slider').value;el('#v2Ruler').innerHTML=rulerSVG(v,q.unit,'尺',fixCm);el('#v2SliderValue').textContent=fmtL(v)}
+      function nudge(d){if(s.locked)return;var sl=el('#v2Slider');sl.value=Math.max(0,Math.min(fixCm*10,+sl.value+d*stepV));sfx('tap');drawL()}
+      bind(el('#v2Slider'),'input',drawL);bind(el('#v2Minus'),'click',function(){nudge(-1)});bind(el('#v2Plus'),'click',function(){nudge(1)});
+      bind(el('#v2Done'),'click',function(){answer(s,+el('#v2Slider').value===q.target,q.why,el('#v2Done'))});drawL();return;
+    }
+    if(q.kind==='pour'){
+      var amt=0;t.innerHTML='<div class="v2visual" id="v2Cup"></div><div class="v2options"><button id="v2Less">倒掉 100 毫升</button><button id="v2More">＋ 倒入 100 毫升</button></div><p class="v2hint">看量杯上的刻度，倒到剛剛好再按完成。</p><button class="v2action" id="v2Done">完成 ✦</button>';
+      function drawP(){el('#v2Cup').innerHTML=cupSVG(amt,q.max)}
+      bind(el('#v2More'),'click',function(){if(s.locked||amt>=q.max)return;amt+=100;sfx('tap');drawP()});bind(el('#v2Less'),'click',function(){if(s.locked||amt<=0)return;amt-=100;sfx('tap');drawP()});
+      bind(el('#v2Done'),'click',function(){answer(s,amt===q.target,q.why,el('#v2Done'))});drawP();return;
     }
     if(q.kind==='clock'){
       t.innerHTML='<div class="v2visual" id="v2ClockFace"></div><div class="v2controls"><label>小時<select id="v2Hour" aria-label="小時">'+Array.from({length:12},function(_,j){return '<option value="'+(j+1)+'">'+(j+1)+' 點</option>'}).join('')+'</select></label><label>分鐘<select id="v2Minute" aria-label="分鐘">'+Array.from({length:60},function(_,j){return '<option value="'+j+'">'+j+' 分</option>'}).join('')+'</select></label></div><button class="v2action" id="v2Repair">完成修理 ✦</button>';
