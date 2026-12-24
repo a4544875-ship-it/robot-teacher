@@ -289,7 +289,7 @@ function pause(on){var s=S;if(!s||s.over)return;s.paused=on;var old=s.stage.quer
   s.stage.appendChild(m)}
 function end(win,quit){var s=S;if(s.over)return;s.over=true;closeMenu();
   mus(false);if(win){s.api.award(5);jin('win','win');banner('🏆 城堡守住了！','')}else if(!quit){jin('lose');banner('城堡被攻破了…','')}
-  var o={score:s.right,total:s.asked,icon:win?'🏆':quit?'🏰':'💥',
+  var o={win:!!win,score:s.right,total:s.asked,icon:win?'🏆':quit?'🏰':'💥',
     title:win?'城堡守住了！':quit?'先休息一下':'城堡被攻破了！',
     text:(win?'你打倒了混亂大魔王，':'你撐到了第 '+Math.min(NW,s.wave+1)+' 波，')+'答對 '+s.right+' 題、打倒 '+s.kills+' 隻搗蛋怪。'+(win?'剩下 '+s.hp+' 顆心！':'多答題、多蓋塔，下次一定守得住！'),
     say:win?'太厲害了！城堡守住了！':'再挑戰一次，一定可以！'};
