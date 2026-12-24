@@ -377,7 +377,19 @@ global.ProgressFactory=function(C){
     return '<span class="lab">🎒 '+g+'年級・跟著學校進度</span>'+(where!=='en'&&m?'<span class="chip pgchip">🔢 '+esc(m.U[1])+'</span>':'')+(where!=='math'&&e?'<span class="chip pgchip">🔤 '+esc(e.U[1].replace(/^Unit \d+ /,''))+'</span>':'')+
       '<span class="chip pgchip chl'+cl+'" title="答對 9 成以上連續幾局就會升級"><i class="tstar t'+cl+'">★</i> '+CHN[cl]+'・答對 '+[10,15,20][cl]+' 分</span>'}
 
-  return {chal:chal,CHN:CHN,chObj:chObj,onTier:function(f){tierCB.push(f)},hardQ:hardQ,sciOpen:sciOpen,sciWhen:sciWhen,sciCur:sciCur,sciCheck:sciCheck,sciBanner:sciBanner,sciTopics:sciTopics,setStars:function(f){starsFn=f},setNames:function(f){nameFn=f},sem:sem,grade:grade,gradeStr:gradeStr,state:state,skills:skillsAll,gen:gen,pool:pool,others:others,hook:hook,mbHook:mbHook,round0:r0,finish:finish,
+  /* ---- v42 複習寶箱：列出今天到期的錯題（數學、英文），答完再照 1、3、7、14 天的間隔排下一次 ---- */
+  function dueReview(id,max){if(!C.isKid())return [];var out=[],t=dayN();
+    ['m','e'].forEach(function(sub){if(!state(id,sub))return;var rv=rvList(id,sub);Object.keys(rv).forEach(function(key){var it=rv[key];if(!Array.isArray(it)||+it[1]>t)return;
+      if(sub==='e'){var w=WI[key];if(!w)return;var ws=shufM(WORDS.filter(function(x){return x[0]!==w[0]&&Math.abs((+x[3]||1)-(+w[3]||1))<=1})).slice(0,3).map(function(x){return x[0]});if(ws.length<3)return;
+        out.push({sub:'e',key:key,due:+it[1],q:'「'+w[2]+'」的英文是哪一個？',emo:w[1],a:w[0],opts:ws})}
+      else{var a=String(it[3]);if(!a||a==='undefined')return;var ds=Array.isArray(it[4])?it[4].map(String).filter(function(x){return x&&x!==a}):[];
+        if(/^\d+$/.test(a)){var n=+a;[n+1,n-1,n+10,n-10,n+2,n+100].forEach(function(v){if(v>=0&&ds.length<3&&ds.indexOf(String(v))<0&&String(v)!==a)ds.push(String(v))})}
+        if(ds.length<2)return;out.push({sub:'m',key:key,due:+it[1],q:key,a:a,opts:ds.slice(0,3)})}})});
+    out.sort(function(x,y){return x.due-y.due});return out.slice(0,max||3)}
+  function rvAnswer(id,sub,key,ok){try{if(!C.isKid())return;var S=state(id,sub);if(!S)return;mutP(id,function(P){var D=subD(P,sub,S.sk),it=D.rv[key],t=dayN();if(!Array.isArray(it))return;
+      if(ok){it[0]=(+it[0]||0)+1;if(it[0]>4)delete D.rv[key];else it[1]=t+IV[it[0]]}else{it[0]=0;it[1]=t+1;it[2]=(+it[2]||0)+1}})}catch(e){}}
+
+  return {dueReview:dueReview,rvAnswer:rvAnswer,chal:chal,CHN:CHN,chObj:chObj,onTier:function(f){tierCB.push(f)},hardQ:hardQ,sciOpen:sciOpen,sciWhen:sciWhen,sciCur:sciCur,sciCheck:sciCheck,sciBanner:sciBanner,sciTopics:sciTopics,setStars:function(f){starsFn=f},setNames:function(f){nameFn=f},sem:sem,grade:grade,gradeStr:gradeStr,state:state,skills:skillsAll,gen:gen,pool:pool,others:others,hook:hook,mbHook:mbHook,round0:r0,finish:finish,
     mbLV:mbLV,mbGenLv:mbGenLv,mbState:mbState,unitById:unitById,parentHtml:parentHtml,parentWire:parentWire,kidChip:kidChip,
     _SK:SK,_MATH:MATH,_EN:EN,_dayN:dayN};
 };

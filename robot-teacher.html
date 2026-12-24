@@ -735,6 +735,22 @@ body{background-image:url(assets/img/css-x-68d164e09c.webp);background-size:cove
 /* 進入畫面：星空背景＋半透明角色卡 */
 #gate{background:#e9e4fb url(assets/img/css-x-99abc49ab2.webp) center/cover no-repeat}
 /* 程式還沒載完前，先顯示封面城堡圖（程式畫好封面後 #gate 就不是空的，這條自動失效） */
+#chestBtn{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 34vh);z-index:8800;display:flex;align-items:center;gap:8px;border:0;border-radius:18px;padding:8px 14px 8px 10px;background:linear-gradient(#fff6d8,#ffd36b);color:#5a3a00;box-shadow:0 6px 18px #c98a0055,0 0 0 3px #fff;font:inherit;text-align:left;cursor:pointer;transform:translateX(30px);opacity:0;transition:transform .3s,opacity .3s}
+#chestBtn.on{transform:none;opacity:1}#chestBtn .ci{font-size:30px;animation:chwob 1.6s ease-in-out infinite}#chestBtn b{display:block;font-size:15px}#chestBtn small{font-size:12px}
+@keyframes chwob{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(0)}}
+#chestMod{position:fixed;inset:0;z-index:9400;background:#0b1e3d99;display:grid;place-items:center;padding:16px}
+#chestMod .chc{width:min(100%,400px);background:#fffdf6;border-radius:24px;padding:18px;box-shadow:0 18px 40px #0007;display:grid;gap:10px;text-align:center;color:#17306b}
+#chestMod .chh{display:flex;justify-content:space-between;align-items:center;font-weight:800}#chestMod .chx{border:0;background:#eef2f7;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer}
+#chestMod .chs{margin:0;color:#5b6b8c;font-size:14px;line-height:1.6}#chestMod .che{font-size:52px;line-height:1}#chestMod .chq{font-size:24px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+#chestMod .cho{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#chestMod .cho button{min-height:54px;border:0;border-radius:16px;background:#fff;box-shadow:0 3px 0 #c9d6f2,0 4px 12px #1b3f8f1a;font:inherit;font-size:19px;color:#17306b;cursor:pointer;overflow-wrap:anywhere}
+#chestMod .cho button.ok{background:#d9f7e6;box-shadow:0 3px 0 #33b06a}#chestMod .cho button.no{background:#ffe1de;box-shadow:0 3px 0 #e2574c;opacity:.7}
+#chestMod .chf{margin:0;min-height:22px;font-weight:700}#chestMod .chbig{font-size:64px}#chestMod h3{margin:0;font-size:22px}
+#chestMod .chok{justify-self:center;min-height:48px;padding:0 40px;border:0;border-radius:999px;background:linear-gradient(#ffd36b,#f5a623);color:#5a3a00;font:inherit;font-weight:800;font-size:18px;box-shadow:0 4px 0 #c98a00;cursor:pointer}
+@media (max-width:600px){#chestBtn{padding:6px 10px 6px 8px;gap:4px;border-radius:16px}#chestBtn .ci{font-size:24px}#chestBtn b{font-size:13px}#chestBtn small{display:none}}
+@media (prefers-reduced-motion:reduce){#chestBtn,#chestBtn .ci{animation:none;transition:none}}
+#feelToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-10px);z-index:9500;pointer-events:none;opacity:0;background:linear-gradient(#ffcf4d,#ff8a2b);color:#5a2a00;font-weight:800;font-size:18px;padding:8px 18px;border-radius:999px;box-shadow:0 6px 18px #c8540066;transition:opacity .2s,transform .25s}
+#feelToast.on{opacity:1;transform:translate(-50%,0)}#feelToast.big{font-size:22px;padding:10px 22px}
+@media (prefers-reduced-motion:reduce){#feelToast{transition:none}}
 #gate.boot:empty{background:#7fb8f2 url(assets/v17/cover/bg.webp) center/cover no-repeat}
 #gate h1{color:#fff;text-shadow:0 2px 10px rgba(80,60,160,.55);font-size:30px}#gate .sub{color:#2a2d5a;font-weight:700}
 .kidcard,.kidcard.ren,.kidcard.de{background:rgba(255,255,255,.8);border-radius:20px;box-shadow:0 10px 20px rgba(0,0,0,.1);border-left:8px solid var(--kc,var(--sky));padding:12px 14px;gap:12px;transition:transform .12s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -1580,7 +1596,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/v9/lab-bank-g4.js?v=9.2.0"></script>
 <script src="assets/v9/lab-studio.js?v=23.0.0"></script>
 <script src="assets/v9/lab.js?v=23.1.0"></script>
-<script src="assets/v10/progress.js?v=16.6.0"></script>
+<script src="assets/v10/progress.js?v=16.7.0"></script>
 <script src="assets/v11/esk.js?v=11.2.0"></script>
 <script src="assets/v12/tutor.js?v=12.1.0"></script>
 <script src="assets/v13/parent.js?v=16.5.0"></script>
@@ -1641,9 +1657,20 @@ function tone(f,t0,dur,type,vol){if(muted)return;
     var o=actx.createOscillator(),g=actx.createGain();o.type=type||'sine';o.frequency.value=f;
     var t=actx.currentTime+t0;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.12,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+dur+0.05);}catch(e){}}
+/* v42 手感升級：連續答對時音高一路往上升，5、10、15… 題跳出連擊提示；答錯換成柔和的提示音並歸零。
+   只在孩子玩遊戲時計算（家長頁、密碼鍵盤不算）。 */
+var FEEL={n:0,t:0,g:''};
+function feelOn(){try{var gp=document.getElementById('gamePanel');return isKid()&&curGame&&gp&&!gp.hidden}catch(e){return false}}
+function feelToast(n){var d=document.getElementById('feelToast');if(!d){d=document.createElement('div');d.id='feelToast';d.setAttribute('role','status');document.body.appendChild(d)}
+  d.textContent='🔥 連續答對 '+n+' 題！';d.className='';void d.offsetWidth;d.className='on'+(n>=10?' big':'');clearTimeout(d._t);d._t=setTimeout(function(){d.className=''},1500)}
 function sfx(k){
-  if(k==='ok'){tone(660,0,.14,'triangle');tone(880,.12,.22,'triangle')}
-  else if(k==='no'){tone(220,0,.2,'sawtooth',.06);tone(170,.16,.24,'sawtooth',.06)}
+  if(k==='ok'){var on=feelOn(),now=Date.now();
+    if(on){if(FEEL.g!==curGame||now-FEEL.t>20000)FEEL.n=0;FEEL.g=curGame;FEEL.t=now;FEEL.n++}else FEEL.n=0;
+    var up=Math.pow(2,Math.min(Math.max(FEEL.n-1,0),8)/12);
+    tone(660*up,0,.14,'triangle');tone(880*up,.12,.22,'triangle');
+    if(on&&FEEL.n>=5&&FEEL.n%5===0){tone(1047*up,.26,.12,'sine',.07);tone(1319*up,.36,.2,'sine',.07);feelToast(FEEL.n)}
+    if(on&&navigator.vibrate&&!muted)try{navigator.vibrate(12)}catch(e){}}
+  else if(k==='no'){FEEL.n=0;tone(392,0,.16,'triangle',.08);tone(311,.14,.24,'triangle',.07)}
   else if(k==='pop'){tone(520,0,.08,'square',.08);tone(780,.05,.1,'square',.06)}
   else if(k==='win'){tone(523,0,.15,'triangle');tone(659,.14,.15,'triangle');tone(784,.28,.15,'triangle');tone(1047,.42,.35,'triangle')}
   else if(k==='tap'){tone(440,0,.06,'sine',.07)}}
@@ -5701,6 +5728,7 @@ var V2=(function(){
   var META={
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
+    v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
     v2clock:{id:'v2clock',zh:'時鐘修理師',en:'Clock Workshop',ico:'🕰️',bg:'clock',sub:'math',d:'修好時鐘、安排出發時間，練習讀鐘與時間計算。'},
     smoon:{id:'smoon',zh:'月相觀測站',en:'Moon Observatory',ico:'🌙',bg:'moon',sub:'sci',station:'moon',d:'月亮不會自己發光！觀察亮面、月相與變化。',levels:[['月亮觀察員','辨認月亮的亮面與月相'],['月相時間軸','排出月相變化的順序'],['月亮小偵探','理解月相與觀察方法']]},
@@ -5717,7 +5745,7 @@ var V2=(function(){
   function give(n){if(!isKid())return;roundPts+=n*10;Store.award(who,n*10,curGame);plusFx(n*10)}
   function talk(t,lang){if(muted||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=lang||'zh-TW';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
   function stop(){serial++;if(active){active.done=true;active=null}try{window.speechSynthesis.cancel()}catch(e){}}
-  function companion(m){return m.id==='v2post'?'owl':m.id==='v2fraction'?'fox':m.id==='v2clock'||m.id==='v2measure'?'robot':'frog'}
+  function companion(m){return m.id==='v2post'?'owl':m.id==='v2fraction'?'fox':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
   function world(s,body){
     s.root=gBody;gBody.innerHTML='<section class="v2world'+(s.meta.id==='swind'?' a23-science':'')+'" style="background-image:url('+PATH+s.meta.bg+'.webp)"><div class="v2hud"><span>'+s.meta.ico+' '+esc(s.meta.zh)+' · '+egrade+'年級</span><button id="v2Leave" aria-label="離開新版遊戲">← '+(s.meta.station?'回小島':'回選單')+'</button></div><div class="v2glass">'+body+'</div></section>';
     bind(el('#v2Leave'),'click',function(){var m=s.meta;stop();if(m.station)station(m);else backGameHome()});
@@ -5819,6 +5847,34 @@ var V2=(function(){
       return choices(Lt+' 公升 '+rest+' 毫升 = 幾毫升？',oL[0],oL.slice(1),'1 公升 = 1000 毫升，所以 '+Lt+' 公升 = '+(Lt*1000)+' 毫升，再加 '+rest+' 毫升 = '+tot2+' 毫升。',null,'m:L')}
     var om=nearOpts(ml,[100,-100,200,-200],function(v){return v+' 毫升'},100);
     return choices('量杯裡有多少毫升的水？',om[0],om.slice(1),'看水面對齊的刻度：'+ml+' 毫升。每一條短線是 100 毫升。',cupSVG(ml,1000),'m:mL')}
+  /* ---- v42 數字魔法磚：用千、百、十、一的積木拼數（位值），用排列做乘法與除法；對齊康軒二上、三上 ---- */
+  var ZHD=['零','一','二','三','四','五','六','七','八','九'];
+  function zhNum(n){if(n===0)return '零';var u=['','十','百','千'],d=String(n).split('').map(Number),L=d.length,o='',zero=false;
+    for(var k=0;k<L;k++){var v=d[k],p=L-1-k;if(v===0){zero=true;continue}if(zero&&o)o+='零';zero=false;o+=(v===1&&p===1&&k===0&&L===2?'':ZHD[v])+u[p]}return o}
+  function brickSVG(c){/* c=[千,百,十,一]：每一位一組，會自動換行，數量多也看得清楚 */
+    var K=[['千','width:46px;height:46px;border-radius:6px;background-color:#8d6cf2;background-image:linear-gradient(90deg,#ffffff40 1px,transparent 1px),linear-gradient(#ffffff40 1px,transparent 1px);background-size:15.3px 15.3px;box-shadow:inset 0 -4px 0 #4b2fb0'],
+      ['百','width:36px;height:36px;border-radius:5px;background-color:#2b8af0;background-image:linear-gradient(90deg,#ffffff40 1px,transparent 1px),linear-gradient(#ffffff40 1px,transparent 1px);background-size:12px 12px;box-shadow:inset 0 -3px 0 #1a5aa8'],
+      ['十','width:11px;height:46px;border-radius:3px;background-color:#33b06a;background-image:linear-gradient(#ffffff55 1px,transparent 1px);background-size:11px 9.2px;box-shadow:inset 0 -3px 0 #1f7a46'],
+      ['一','width:13px;height:13px;border-radius:3px;background:#f29a00;box-shadow:inset 0 -2px 0 #b86f00']];
+    var groups=K.map(function(k,i){if(!c[i])return '';var b='';for(var n=0;n<c[i];n++)b+='<i style="display:block;'+k[1]+'"></i>';
+      return '<div style="display:grid;gap:4px;justify-items:center;min-width:0"><div style="display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;justify-content:center;max-width:'+(i===0?150:i===1?124:i===2?110:90)+'px">'+b+'</div><small style="color:#5b6b8c;font-weight:700">'+c[i]+' 個'+k[0]+'</small></div>'}).join('');
+    return '<div role="img" aria-label="積木：'+c[0]+' 個千、'+c[1]+' 個百、'+c[2]+' 個十、'+c[3]+' 個一" style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-end;min-height:70px">'+(groups||'<small style="color:#8a97b5">還沒有放魔法磚</small>')+'</div>'}
+  function arraySVG(r,c,emoji){var s=26,W=Math.max(1,c)*s+12,Hh=Math.max(1,r)*s+12,o='';for(var y=0;y<r;y++)for(var x=0;x<c;x++)o+='<circle cx="'+(6+x*s+s/2)+'" cy="'+(6+y*s+s/2)+'" r="10" fill="'+(emoji==='cookie'?'#e0a050':'#ff6a8c')+'" stroke="#00000022"/><circle cx="'+(3+x*s+s/2)+'" cy="'+(3+y*s+s/2)+'" r="3" fill="#ffffff88"/>';
+    return '<svg viewBox="0 0 '+W+' '+Hh+'" style="width:min(100%,'+Math.min(520,W*1.6)+'px);max-height:260px" role="img" aria-label="'+r+' 排，每排 '+c+' 個">'+o+'</svg>'}
+  function bricksQ(i,g){var kind=i%4;
+    if(kind===0||kind===2){/* 位值：拼出指定的數 */
+      var n=g<=2?100+rand(101):g===3?1000+rand(9000):1000+rand(9000),useZh=g>=3&&kind===2,digits=String(n).padStart(4,'0').split('').map(Number);
+      if(g<=2&&n<=200&&kind===2){var ones=rand(10),tens=rand(10);n=100+tens*10+ones;digits=[0,1,tens,ones]}
+      return {kind:'place',target:digits,cols:g<=2?[1,2,3]:[0,1,2,3],title:'用魔法磚拼出 '+(useZh?'「'+zhNum(n)+'」':n)+'。',why:n+' = '+(digits[0]?digits[0]+' 個千、':'')+digits[1]+' 個百、'+digits[2]+' 個十、'+digits[3]+' 個一。'+(digits.indexOf(0)>0?'某一位是 0，那一種磚就放 0 個。':'')}}
+    if(kind===1){/* 看積木說數字 */
+      var c=g<=2?[0,1+rand(1),rand(10),rand(10)]:[1+rand(9),rand(10),rand(10),rand(10)];if(g>=3&&rand(3)===0)c[1+rand(3)]=0;
+      var v=c[0]*1000+c[1]*100+c[2]*10+c[3],swap=String(v).split('').reverse().join(''),wrong=[v+(c[2]?-10:10),v+(c[1]?-100:100),+swap!==v?+swap:v+1].filter(function(x,k,a){return x>0&&x!==v&&a.indexOf(x)===k});
+      while(wrong.length<3)wrong.push(v+wrong.length*11+1);
+      return choices('這些魔法磚合起來是多少？',String(v),wrong.slice(0,3).map(String),'數一數：'+(c[0]?c[0]+' 個千是 '+c[0]*1000+'，':'')+c[1]+' 個百是 '+c[1]*100+'，'+c[2]+' 個十是 '+c[2]*10+'，'+c[3]+' 個一是 '+c[3]+'，合起來 '+v+'。',brickSVG(c),'m:place-read')}
+    /* 排列：乘法（二年級起）與除法（三年級起） */
+    var a=g<=2?2+rand(8):2+rand(8),b=g<=2?pick([2,3,4,5,8]):2+rand(8);
+    if(g>=3&&i%8===7)return {kind:'array',mode:'div',total:a*b,cols:b,target:[a,b],title:'有 '+(a*b)+' 顆糖果，每排放 '+b+' 顆，可以排成幾排？把糖果排好。',why:(a*b)+' ÷ '+b+' = '+a+'，排成 '+a+' 排、每排 '+b+' 顆，剛好排完。'};
+    return {kind:'array',mode:'mul',target:[a,b],title:'排出 '+a+' 排、每排 '+b+' 顆糖果，一共有幾顆？',why:a+' 排、每排 '+b+' 顆，就是 '+a+' × '+b+' = '+(a*b)+' 顆。'}}
   function make(s){var m=s.meta,g=s.grade,i=s.index,lv=s.level,csub=m.station?null:m.id==='v2post'?'e':m.sub==='math'?'m':null,CL=csub&&isKid()&&PGX&&PGX.chal?PGX.chal(who,csub):0;g=Math.min(6,g+CL);/* 挑戰等級越高，題目照高年級出 */
     if(m.id==='v2post'){
       var list=Learn.boost(poolW(),false),remaining=list.filter(function(w){return s.seen.indexOf(w[0])<0}),w=Learn.pick(remaining.length?remaining:list);s.seen.push(w[0]);var stage=g>=3&&(CL>=2?i%3!==0:i%2===1)?'spell':'delivery';
@@ -5839,6 +5895,7 @@ var V2=(function(){
       return {kind:'clock',title:txt,hint:'使用小時與分鐘選單調整時鐘，再按「完成修理」。',h:Math.floor(end/60)%12||12,m:end%60,why:why};
     }
     if(m.id==='v2measure')return measureQ(i,g);
+    if(m.id==='v2bricks')return bricksQ(i,g);
     if(m.id==='smoon')return moonQuestion(lv,i,g);
     if(m.id==='ssound')return soundQuestion(lv,i,g);
     if(m.id==='swind'){if(!s.windPlan)s.windPlan={force:mix([0,1,2,3]),dirs:mix([0,1,2,3]),offset:rand(8)};return windQuestion(lv,i,g,s.windPlan)}
@@ -5886,6 +5943,20 @@ var V2=(function(){
       var on=[];t.innerHTML='<div class="v2visual"><div class="v2pie" id="v2Pie"></div></div><div class="v2slices">'+Array.from({length:q.den},function(_,j){return '<button class="v2slice" data-slice="'+j+'" aria-label="第 '+(j+1)+' 片" aria-pressed="false">'+(j+1)+'</button>'}).join('')+'</div><div class="v2fraction" id="v2FracCount"></div><button class="v2action" id="v2Serve">上菜 ✦</button>';
       function draw(){var grad=Array.from({length:q.den},function(_,j){return (on.indexOf(j)>=0?'#f59e61':'#f7e8a9')+' '+(j*360/q.den)+'deg '+((j+1)*360/q.den-.8)+'deg, #cc9c57 '+((j+1)*360/q.den-.8)+'deg '+((j+1)*360/q.den)+'deg'}).join(',');el('#v2Pie').style.background='conic-gradient('+grad+')';el('#v2FracCount').textContent='已選 '+on.length+' / '+q.den+' 片（就是 '+on.length+'/'+q.den+' 個派）';el('#v2Serve').disabled=on.length===0;el('#v2Serve').textContent=on.length===0?'先點派片，再上菜':'上菜 ✦';t.querySelectorAll('[data-slice]').forEach(function(b){var yes=on.indexOf(+b.dataset.slice)>=0;b.classList.toggle('on',yes);b.setAttribute('aria-pressed',String(yes))})}
       t.querySelectorAll('[data-slice]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;var n=+b.dataset.slice,j=on.indexOf(n);if(j<0)on.push(n);else on.splice(j,1);sfx('tap');draw()})});bind(el('#v2Serve'),'click',function(){answer(s,on.length===q.num,q.why)});draw();return;
+    }
+    if(q.kind==='place'){
+      var cnt=[0,0,0,0],NM=['千','百','十','一'];
+      t.innerHTML='<div class="v2visual" id="v2Bricks"></div><div class="v2options" style="grid-template-columns:repeat('+q.cols.length+',minmax(0,1fr))">'+q.cols.map(function(c){return '<div style="display:grid;gap:6px;text-align:center"><b style="font-size:17px">'+NM[c]+'</b><button data-pl="'+c+'" data-d="1" aria-label="加一個'+NM[c]+'">＋</button><span class="v2fraction" id="v2Cnt'+c+'" style="margin:0">0</span><button data-pl="'+c+'" data-d="-1" aria-label="拿掉一個'+NM[c]+'">－</button></div>'}).join('')+'</div><button class="v2action" id="v2Done">拼好了 ✦</button>';
+      function drawB(){el('#v2Bricks').innerHTML=brickSVG(cnt);q.cols.forEach(function(c){el('#v2Cnt'+c).textContent=cnt[c]+' 個'})}
+      t.querySelectorAll('[data-pl]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;var c=+b.dataset.pl,v=cnt[c]+ +b.dataset.d;if(v<0||v>9)return;cnt[c]=v;sfx('tap');drawB()})});
+      bind(el('#v2Done'),'click',function(){answer(s,q.cols.every(function(c){return cnt[c]===q.target[c]}),q.why,el('#v2Done'))});drawB();return;
+    }
+    if(q.kind==='array'){
+      var rows=1,cols=q.mode==='div'?q.cols:1;
+      t.innerHTML='<div class="v2visual" id="v2Arr"></div><p class="v2hint" id="v2ArrInfo"></p><div class="v2options">'+(q.mode==='div'?'':'<button data-ar="c" data-d="-1">每排少 1 顆</button><button data-ar="c" data-d="1">每排多 1 顆</button>')+'<button data-ar="r" data-d="-1">少 1 排</button><button data-ar="r" data-d="1">多 1 排</button></div><button class="v2action" id="v2Done">排好了 ✦</button>';
+      function drawA(){el('#v2Arr').innerHTML=arraySVG(rows,cols);el('#v2ArrInfo').textContent=q.mode==='div'?(q.total-rows*cols>0?'還有 '+(q.total-rows*cols)+' 顆糖果沒排。':q.total-rows*cols<0?'糖果不夠排這麼多排囉！':'糖果剛好排完！'):'現在排了 '+rows+' 排，每排 '+cols+' 顆。'}
+      t.querySelectorAll('[data-ar]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;var d=+b.dataset.d;if(b.dataset.ar==='r')rows=Math.max(1,Math.min(10,rows+d));else cols=Math.max(1,Math.min(10,cols+d));sfx('tap');drawA()})});
+      bind(el('#v2Done'),'click',function(){answer(s,rows===q.target[0]&&cols===q.target[1],q.why,el('#v2Done'))});drawA();return;
     }
     if(q.kind==='len'){
       var fixCm=q.unit==='cm'?12:15,stepV=q.unit==='cm'?10:1;
@@ -6044,6 +6115,32 @@ if(window.ProgressFactory)try{(function(){
     gb.querySelectorAll('.sxmap [data-st]').forEach(function(b){var k=b.dataset.st,sm=b.querySelector('small');if(!pgOpenK(k)){b.classList.add('lock','pglock');if(sm)sm.textContent='🔒 還沒教到'}else if(cur.indexOf(k)>=0){b.classList.add('pgnowst');if(sm)sm.innerHTML='📍 '+sm.innerHTML}});
     var bn=document.createElement('div');bn.innerHTML=PGX.sciBanner(who,esc,STNAME);if(bn.firstChild)map.parentNode.insertBefore(bn.firstChild,map)};
   var fg2=Store.finishGame;Store.finishGame=function(id){var r=fg2.apply(Store,arguments);try{if(isKid())PGX.sciCheck(id)}catch(e){}return r};
+  /* v42 複習寶箱：每局結束後，如果有到期的錯題（數學、英文），右下角出現寶箱；最多 3 題，答對開寶箱加分 */
+  var CH={busy:false};
+  function chestBtnOff(){var b=document.getElementById('chestBtn');if(b)b.remove()}
+  function chestOffer(){try{if(!isKid()||Store.sandboxed()||CH.busy||!PGX.dueReview)return;var due=PGX.dueReview(who,3);chestBtnOff();if(!due.length)return;
+    var b=document.createElement('button');b.id='chestBtn';b.type='button';b.setAttribute('aria-label','打開複習寶箱，有 '+due.length+' 題');
+    b.innerHTML='<span class="ci">🎁</span><span><b>複習寶箱 ×'+due.length+'</b><small>到期錯題・答對加分</small></span>';
+    b.addEventListener('click',function(){chestBtnOff();chestOpen()});document.body.appendChild(b);setTimeout(function(){if(b.isConnected)b.classList.add('on')},30)}catch(e){}}
+  function chestOpen(){if(!isKid()||CH.busy)return;var items=PGX.dueReview(who,3);if(!items.length)return;CH.busy=true;var i=-1,got=0,pts=0;
+    var m=document.createElement('div');m.id='chestMod';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label','複習寶箱');document.body.appendChild(m);
+    function close(){m.remove();CH.busy=false}
+    function next(){i++;if(i>=items.length)return done();var it=items[i],opts=shuffle([it.a].concat(it.opts)),tries=0;
+      m.innerHTML='<div class="chc"><div class="chh"><span>🎁 複習寶箱 '+(i+1)+' / '+items.length+'</span><button class="chx" aria-label="關閉">×</button></div>'+
+        '<p class="chs">'+(it.sub==='m'?'🔢 數學・之前答錯的題目':'🔤 英文・之前答錯的單字')+'</p>'+(it.emo?'<div class="che">'+it.emo+'</div>':'')+
+        '<div class="chq">'+esc(it.sub==='m'?it.q+(/[=？?]$/.test(it.q)?'':' = ？'):it.q)+'</div><div class="cho">'+opts.map(function(o,j){return '<button data-j="'+j+'">'+esc(o)+'</button>'}).join('')+'</div><p class="chf" id="chF"></p></div>';
+      m.querySelector('.chx').onclick=function(){sfx('tap');close()};
+      m.querySelectorAll('.cho button').forEach(function(bt){bt.onclick=function(){if(bt.disabled)return;var ok=opts[+bt.dataset.j]===it.a;
+        if(ok){bt.classList.add('ok');m.querySelectorAll('.cho button').forEach(function(x){x.disabled=true});if(tries===0)PGX.rvAnswer(who,it.sub,it.key,true);
+          if(tries===0){got++;pts+=20;Store.award(who,20,'chest')}sfx('ok');confetti(bt,14);if(it.sub==='e')speakWord(it.a);
+          $('#chF').textContent=tries===0?'答對了！寶箱 +20 分':'答對了！這題過幾天會再出現。';setTimeout(next,1100)}
+        else{tries++;bt.classList.add('no');bt.disabled=true;sfx('no');$('#chF').textContent='再想一想！';if(tries===1)PGX.rvAnswer(who,it.sub,it.key,false)}}})}
+    function done(){m.innerHTML='<div class="chc"><div class="chbig">'+(got?'🎉':'💪')+'</div><h3>'+(got?'寶箱打開了！':'下次一定可以！')+'</h3><p class="chs">'+(got?'第一次就答對 '+got+' 題，得到 '+pts+' 分。':'這些題目過幾天會再出現，多練習就會記住。')+'<br>答對的題目會隔更久才再複習。</p><button class="chok">好</button></div>';
+      if(got){sfx('win');confetti(m.querySelector('.chbig'),40)}m.querySelector('.chok').onclick=function(){sfx('tap');close()}}
+    next()}
+  function speakWord(w){try{if(muted||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+  var fg3=Store.finishGame;Store.finishGame=function(id){var r=fg3.apply(Store,arguments);if(isKid()&&id===who)setTimeout(chestOffer,1800);return r};
+  var cbh=renderGameHome;renderGameHome=function(){var r=cbh.apply(this,arguments);if(!document.getElementById('chestMod'))chestBtnOff();return r};
 })()}catch(e){console.error('progress',e)}
 
 /* v11 英文聽說寫教室 */
