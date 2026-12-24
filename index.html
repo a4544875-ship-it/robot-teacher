@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 // 可安裝的網頁 App：註冊離線快取。只在 https 網站上啟用，直接開檔案時不會動作。
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||sessionStorage.getItem('rt-sw-reloaded-146'))return;var g=document.getElementById('gate');/* 新版就緒：還停在封面才重新整理（孩子還沒開始操作）；已經進去了就等下次打開再用新版，不把人彈回封面 */if(g&&!g.hidden&&(g.classList.contains('cover')||!g.firstElementChild)){sessionStorage.setItem('rt-sw-reloaded-146','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||sessionStorage.getItem('rt-sw-reloaded-147'))return;var g=document.getElementById('gate');/* 新版就緒：還停在封面才重新整理（孩子還沒開始操作）；已經進去了就等下次打開再用新版，不把人彈回封面 */if(g&&!g.hidden&&(g.classList.contains('cover')||!g.firstElementChild)){sessionStorage.setItem('rt-sw-reloaded-147','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
 </script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <script>
@@ -754,7 +754,8 @@ body{background-image:url(assets/img/css-x-68d164e09c.webp);background-size:cove
 
 /* 魔法星餐廳 */
 .g22{background:linear-gradient(135deg,#ffe0a3,#ffb3a8)}
-.gtd{background:linear-gradient(135deg,#b9d8ff,#d9c6ff)}.tdload{padding:40px 10px;text-align:center;font-size:18px;font-weight:700;color:#6a5bc0}.gtd .ico .pic{border-radius:14px}
+.gtd{background:linear-gradient(135deg,#b9d8ff,#d9c6ff)}
+.sxmap.ext{border-radius:26px 26px 0 0}.sxmap2{position:relative;z-index:1;width:100%;max-width:520px;margin:-34px auto 0;border-radius:0 0 26px 26px;overflow:hidden;box-shadow:var(--shadow-lg)}.sxmap2>img{display:block;width:100%;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 15%);mask-image:linear-gradient(to bottom,transparent 0,#000 15%);pointer-events:none}.tdload{padding:40px 10px;text-align:center;font-size:18px;font-weight:700;color:#6a5bc0}.gtd .ico .pic{border-radius:14px}
 .dn{width:100%;height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
 .dnscene{position:relative;flex:1 1 34%;min-height:150px;border-radius:20px;overflow:hidden;background-size:cover;background-position:center 30%;border:3px solid #14173a;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .dnscene.fever{animation:dnfever .7s linear infinite;border-color:#ff5a3c}@keyframes dnfever{0%,100%{box-shadow:0 0 0 4px #ffc531,0 5px 0 rgba(0,0,0,.2)}50%{box-shadow:0 0 0 7px #ff5a3c,0 5px 0 rgba(0,0,0,.2)}}
@@ -1539,7 +1540,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 .rt-next button.rt-done .rt-plus{background:linear-gradient(180deg,#2fbf8f,#149a6c)}
 @media (prefers-reduced-motion:reduce){.rt-exit,.rt-next button{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="assets/island-v2.css?v=2.3.0">
+<link rel="stylesheet" href="assets/island-v2.css?v=2.4.0">
 <link rel="stylesheet" href="assets/english-premium-v3.css?v=3.0.0"><link rel="stylesheet" href="assets/v35/diner.css?v=35.0.0">
 <link rel="stylesheet" href="assets/mobile-magic/theme.css?v=4.4.0">
 <link rel="stylesheet" href="assets/habitat/scene.css?v=1.2.0">
@@ -1650,7 +1651,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/v13/parent.js?v=16.5.0"></script>
 <script src="assets/v14/care.js?v=14.1.0"></script>
 <script src="assets/v44/sfx.js?v=1.0.0"></script>
-<script src="assets/v45/cny.js?v=1.0.0"></script>
+<script src="assets/v45/cny.js?v=1.1.0"></script>
 <script src="assets/v15/social.js?v=27.6.0"></script>
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
@@ -2953,7 +2954,12 @@ function renderGameHome(){
   var mbo=document.querySelector('.mbk');if(mbo)mbo.remove();if(gsub==='math'&&!lobby)mbHome(gb);
   if(gsub==='sci'&&!lobby)sciHome();
   /* 自然樂園是地圖，不列一般遊戲卡；魔法城堡保衛戰、魔法廚房實驗室另外放在地圖下面 */
-  if(gsub==='sci'&&!lobby)['v2kitchen','td_s'].forEach(function(gid){var tg=GAMES.filter(function(x){return x.id===gid})[0];if(tg){var tb=document.createElement('button'),tbest=isKid()?(Store.kid(who).byGame[tg.id]||{}).best:0;tb.className='gcard '+tg.cls+' sxtd';tb.dataset.gameId=tg.id;
+  /* 魔法廚房實驗室：接在自然地圖下方的延伸小島（地圖圖片只有原本 10 座島，新島是另一張圖接在下面） */
+  if(gsub==='sci'&&!lobby){var sm=gb.querySelector('.sxmap'),kg=GAMES.filter(function(x){return x.id==='v2kitchen'})[0];
+    if(sm&&kg&&!gb.querySelector('.sxmap2')){var kplay=isKid()&&(((Store.kid(who).byGame||{}).v2kitchen)||{}).plays>0,ex=document.createElement('div');ex.className='sxmap2';sm.classList.add('ext');
+      ex.innerHTML='<img src="assets/v45/scia-map-kitchen.webp" alt="魔法廚房實驗室小島"><button class="sxs" style="left:50%;top:50%" aria-label="魔法廚房實驗室"><span class="ring"></span>'+(kplay?'':'<span class="flag">✨ 新開幕</span>')+'</button>';
+      ex.querySelector('button').addEventListener('click',function(){sfx('win');confetti(this,16);GAME_FN.v2kitchen(kg)});sm.insertAdjacentElement('afterend',ex)}}
+  if(gsub==='sci'&&!lobby)['td_s'].forEach(function(gid){var tg=GAMES.filter(function(x){return x.id===gid})[0];if(tg){var tb=document.createElement('button'),tbest=isKid()?(Store.kid(who).byGame[tg.id]||{}).best:0;tb.className='gcard '+tg.cls+' sxtd';tb.dataset.gameId=tg.id;
     tb.innerHTML='<span class="new">'+tg.tag+'</span>'+(tbest?'<span class="best" title="單局最高分，不是累計分數">單局最高 '+tbest+' 分</span>':'')+'<span class="ico">'+(tg.img?pic(tg.img):tg.ico)+'</span><span class="ft"><b>'+tg.zh+'</b><span class="sub">'+tg.en+'</span><small>'+tg.d+'</small></span>';
     tb.addEventListener('click',function(){sfx('tap');startGame(tg)});gb.insertBefore(tb,gb.querySelector('.sxbook'))}});
   var exo=document.querySelector('.enxk');if(exo)exo.remove();if(gOpen==='en'&&!lobby)enXHome(gb);
@@ -3112,8 +3118,8 @@ var GDC={a:['🐾 小動物',3],s:['🏠 建築',10],g:['🌼 地面',3],k:['�
 var GD=[['butterfly','a','蝴蝶',8,'fly'],['bee','a','蜜蜂',8,'fly'],['ladybug','a','瓢蟲',7,'walk'],['rabbit','a','兔子',9,'hop'],['squirrel','a','松鼠',9,'hop'],['hedgehog','a','刺蝟',8,'walk'],['bird','a','小鳥',8,'fly'],['frog','a','青蛙',9,'hop'],
   ['cabin','s','小木屋',20],['windmill','s','風車',18],['gazebo','s','涼亭',18],['fountain','s','噴水池',17],['treehouse','s','樹屋',20],['swing','s','鞦韆',16],['slide','s','溜滑梯',16],['scarecrow','s','稻草人',13],
   ['mushroom','g','蘑菇',11],['pond','g','池塘',15],['path','g','石頭小路',15],['fence','g','柵欄',13],['bench','g','長椅',13],['lamp','g','路燈',10],['mailbox','g','信箱',11],['flowerpot','g','花盆',11],
-  ['mtrain','m','磁鐵小火車',17,'walk'],['mlamp','m','魔法路燈',11],['mcloud','m','小雨雲',14,'fly'],['msun','m','神奇向日葵',13],['mdeer','m','小鹿',11,'walk'],['hwpumpkin','m','南瓜燈',13],['hwghost','m','小幽靈',12,'fly'],['rainbow','k','彩虹',17],['balloon_hot','k','熱氣球',13],['balloon','k','氣球',11],['kite','k','風箏',12],['lantern','k','燈籠',11],['cloud','k','雲朵',13],['star','k','星星',10],['sun','k','太陽',12]];
-GDI.mtrain=SCIA.rw_train;GDI.mlamp=SCIA.rw_lamp;GDI.mcloud=SCIA.rw_cloud;GDI.msun=SCIA.rw_sun;GDI.mdeer=SCIA.rw_deer;GDI.hwpumpkin='assets/v8/hw-pumpkin.svg';GDI.hwghost='assets/v8/hw-ghost.svg';var GDEN={balloon_hot:'hot air balloon',mtrain:'magnet train',mlamp:'magic lamp',mcloud:'rain cloud',msun:'sunflower',mdeer:'deer',hwpumpkin:'jack-o-lantern',hwghost:'little ghost'};
+  ['mtrain','m','磁鐵小火車',17,'walk'],['mlamp','m','魔法路燈',11],['mcloud','m','小雨雲',14,'fly'],['msun','m','神奇向日葵',13],['mdeer','m','小鹿',11,'walk'],['hwpumpkin','m','南瓜燈',13],['hwghost','m','小幽靈',12,'fly'],['kpot','m','魔法泡泡鍋',12],['cnylantern','m','新年燈籠',13],['cnylion','m','小舞獅',11,'hop'],['cnytree','m','紅包橘子樹',13],['rainbow','k','彩虹',17],['balloon_hot','k','熱氣球',13],['balloon','k','氣球',11],['kite','k','風箏',12],['lantern','k','燈籠',11],['cloud','k','雲朵',13],['star','k','星星',10],['sun','k','太陽',12]];
+GDI.mtrain=SCIA.rw_train;GDI.mlamp=SCIA.rw_lamp;GDI.mcloud=SCIA.rw_cloud;GDI.msun=SCIA.rw_sun;GDI.mdeer=SCIA.rw_deer;GDI.hwpumpkin='assets/v8/hw-pumpkin.svg';GDI.hwghost='assets/v8/hw-ghost.svg';GDI.kpot='assets/v45/rw_kitchen.webp';GDI.cnylantern='assets/v45/gdi-cny-lantern.webp';GDI.cnylion='assets/v45/gdi-cny-lion.webp';GDI.cnytree='assets/v45/gdi-cny-tree.webp';var GDEN={kpot:'magic pot',cnylantern:'lantern',cnylion:'lion dance',cnytree:'tangerine tree',balloon_hot:'hot air balloon',mtrain:'magnet train',mlamp:'magic lamp',mcloud:'rain cloud',msun:'sunflower',mdeer:'deer',hwpumpkin:'jack-o-lantern',hwghost:'little ghost'};
 var GDK={};GD.forEach(function(x){GDK[x[0]]={k:x[0],c:x[1],zh:x[2],sz:x[3],mv:x[4]||'',en:GDEN[x[0]]||x[0],p:GDC[x[1]][1]}});
 /* New artwork keeps every original item key, price and ownership record. */
 if(window.HabitatView){
@@ -3125,7 +3131,11 @@ function gdObstacles(P){return P.d.d.map(function(z){return {uv:gdUV(z),def:GDK[
 function gdPlantSpots(P){return P.cells.map(function(c,i){return c?cellUV(i):null}).filter(Boolean)}
 function gdFits(uv,D,P,skip){return !window.HabitatView||HabitatView.fits(uv,D,gdObstacles(P),gdPlantSpots(P),skip)}
 /* 魔法裝飾：對應的自然站全破才解鎖；每座島各放一個 */
-function gdMagic(k,id,sub){var has=gdnData(id,sub).d.some(function(z){return gdKey(z)===k});if(k.indexOf('hw')===0){var hw=(Store.kid(id)||{}).hw||{};return {s:{zh:'萬聖節糖果'},ok:isKid()&&(+hw.c||0)>=7,has:has}}var s=STN.filter(function(x){return x.rw===k})[0],ok=!!s&&isKid()&&scStampAny(id,s.k);return {s:s,ok:ok,has:has}}
+function gdMagic(k,id,sub){var has=gdnData(id,sub).d.some(function(z){return gdKey(z)===k});
+  /* v147：玩完一次魔法廚房實驗室 → 魔法泡泡鍋；新年慶典集到 4／8／12 個紅包 → 新年燈籠、小舞獅、紅包橘子樹 */
+  if(k==='kpot'){var kg=((Store.kid(id)||{}).byGame||{}).v2kitchen||{};return {s:{zh:'魔法廚房實驗室'},ok:isKid()&&(+kg.plays||0)>0,has:has,lock:'玩一次「魔法廚房實驗室」'}}
+  if(k.indexOf('cny')===0){var need={cnylantern:4,cnylion:8,cnytree:12}[k],cc=+(((Store.kid(id)||{}).cny||{}).c)||0;return {s:{zh:'新年紅包'},ok:isKid()&&cc>=need,has:has,lock:'新年慶典集 '+need+' 個紅包（'+cc+'/'+need+'）'}}
+  if(k.indexOf('hw')===0){var hw=(Store.kid(id)||{}).hw||{};return {s:{zh:'萬聖節糖果'},ok:isKid()&&(+hw.c||0)>=7,has:has}}var s=STN.filter(function(x){return x.rw===k})[0],ok=!!s&&isKid()&&scStampAny(id,s.k);return {s:s,ok:ok,has:has}}
 var GD_LEG=['butterfly','bee','ladybug','rabbit','squirrel','hedgehog','mushroom','fountain','lantern','balloon','kite','rainbow'],GD_MAX=40,gdShop='a';
 function gdKey(z){return typeof z[0]==='number'?GD_LEG[z[0]]:z[0]}
 function gdTime(){var h=new Date().getHours();return h>=19||h<5?'night':h<7?'dawn':h>=17?'dusk':'day'}
@@ -3190,7 +3200,7 @@ function renderGarden(){
   /* 底部抽屜：商店／換島／看誰的花園 */
   if(gdPanel){h+='<div class="gdsheet'+(gdPanel==='who'?' gdpeople-sheet':'')+'"><div class="gdsh"><b>'+(gdPanel==='shop'?'🛍️ 裝飾小店・你有 '+W+' 💧'+(nd>=GD_MAX?'（已放滿 '+GD_MAX+' 個）':'（'+nd+'/'+GD_MAX+'）'):gdPanel==='isl'?'🏝️ 換一座島':'👀 去誰的'+(tree?'樹園':'花園')+'？')+'</b><button id="gdShX" aria-label="關閉">✕</button></div>';
     if(gdPanel==='shop')h+='<div class="gdtabs">'+Object.keys(GDC).map(function(c){return '<button data-tab="'+c+'" aria-pressed="'+(gdShop===c)+'">'+GDC[c][0]+'<small>'+(c==='m'?'自然獎勵':GDC[c][1]+' 💧')+'</small></button>'}).join('')+'</div><div class="gdshop">'+
-      GD.filter(function(x){return x[1]===gdShop}).map(function(x){var D=GDK[x[0]];if(D.c==='m'){var M=gdMagic(D.k,id,sub);return '<button data-deco="'+D.k+'" class="mg'+(M.ok?'':' lock')+'"'+(!M.ok||M.has||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+(M.has?'已經放了':M.ok?'免費':(D.k.indexOf('hw')===0?'🔒 集滿 7 顆萬聖節糖果':'🔒 全破'+(M.s?M.s.zh:'')))+'</small></button>'}
+      GD.filter(function(x){return x[1]===gdShop}).map(function(x){var D=GDK[x[0]];if(D.c==='m'){var M=gdMagic(D.k,id,sub);return '<button data-deco="'+D.k+'" class="mg'+(M.ok?'':' lock')+'"'+(!M.ok||M.has||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+(M.has?'已經放了':M.ok?'免費':(M.lock?'🔒 '+M.lock:D.k.indexOf('hw')===0?'🔒 集滿 7 顆萬聖節糖果':'🔒 全破'+(M.s?M.s.zh:'')))+'</small></button>'}
    var ownN=P.d.d.filter(function(z){return gdKey(z)===D.k}).length;return '<button data-deco="'+D.k+'"'+(W<D.p||nd>=GD_MAX?' disabled':'')+'><img src="'+GDI[D.k]+'" alt=""><b class="en">'+esc(D.en)+'</b><small>'+D.zh+'・'+D.p+' 💧'+(ownN?'・已放 '+ownN+' 個':'')+'</small></button>'}).join('')+(gdShop==='m'?'<p class="gdtip" style="grid-column:1/-1">到「自然探險島」把一站的 3 關都過關，就能免費得到那一站的魔法裝飾！</p>':'')+'</div><p class="gdtip">兌換後會找空位放好。開啟「佈置庭園」可拖曳對齊，拖到島外會收起。</p>';
     else if(gdPanel==='isl')h+='<div class="gdbg">'+ISL.map(function(u,k){return '<button data-bg="'+k+'" aria-pressed="'+(k===P.d.bg)+'"><img src="'+u.img+'" alt=""><span>'+ISL_N[k]+'</span></button>'}).join('')+'</div>';
     else h+=gardenPeopleHtml(id,sub,G);
@@ -5501,7 +5511,7 @@ IMPL.diner=function(g,o){if(o.classic)return v3DinerClassic(g,o);var X=seeded(o)
   (window.requestIdleCallback?function(f){requestIdleCallback(f,{timeout:6000})}:function(f){setTimeout(f,2500)})(function(){(window.MiracleHalloweenPool||[]).forEach(function(w){v3Image('assets/v8/hw-'+w+'.svg')})});
   if(window.MiracleHalloweenWords&&window.MiracleHalloweenActive&&window.MiracleHalloweenActive())window.MiracleHalloweenWords.forEach(function(w){if(!WORDS.some(function(x){return x[0]===w[0]}))WORDS.push(w.slice())});
   /* v45 新年活動：活動期間把新年單字加進題庫 */
-  if(window.RTCny&&RTCny.active())RTCny.words.forEach(function(w){if(!WORDS.some(function(x){return x[0]===w[0]}))WORDS.push(w.slice())});
+  if(window.RTCny&&RTCny.active()){RTCny.words.forEach(function(w){if(!WORDS.some(function(x){return x[0]===w[0]}))WORDS.push(w.slice())});if(RTCny.art)RTCny.pool.forEach(function(w){V3_WORDS[w]=RTCny.img+'cny-'+w+'.webp'})}
   seeded=(function(orig){return function(o){var r=orig(o);if(window.RTCny&&RTCny.active()){var hv={};r.pool.forEach(function(w){hv[w[0]]=1});WORDS.forEach(function(w){if(RTCny.pool.indexOf(w[0])>=0&&!hv[w[0]])r.pool.push(w)})}return r}})(seeded);
   seeded=(function(orig){return function(o){var r=orig(o);if(window.MiracleHalloweenActive&&window.MiracleHalloweenActive()){var have={};r.pool.forEach(function(w){have[w[0]]=1});WORDS.forEach(function(w){if(window.MiracleHalloweenPool.indexOf(w[0])>=0&&!have[w[0]])r.pool.push(w)})}return r}})(seeded);
   /* v4 bridge: new implementations use the existing identity, curriculum and score services. */
@@ -5790,7 +5800,7 @@ function needExpert(kind,cb){if(window.EXPERT&&EXPERT[kind])return cb();if(EXL[k
   enXRun=function(si){needExpert('en',function(){en0(si)})};})();
 /* ========== 魔法城堡保衛戰（v43）：塔防。答對題目換魔法石、蓋魔法塔擋搗蛋怪。程式在 assets/v43/td.js，第一次玩才載入 ========== */
 (function(){
-  var TDV='1.3.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然'],['td_so','soc','社會']],ld=0,wait=[];
+  var TDV='1.4.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然'],['td_so','soc','社會']],ld=0,wait=[];
   PIC.td='assets/v43/cover-td.webp';MATH_IDS.td_m=1;SCI_IDS.td_s=1;
   TDG.forEach(function(x){GAMES.push({id:x[0],sub:x[1]==='en'?undefined:x[1],hide:x[1]==='soc'?1:undefined,cls:'gtd feat',img:'td',tag:'NEW',zh:'魔法城堡保衛戰',en:'Castle Defense',
     d:'答對'+x[2]+'題目換魔法石，蓋魔法塔擋住搗蛋怪，保護城堡！'});GAME_FN[x[0]]=function(g){tdOpen(g,x[1])}});
@@ -5850,9 +5860,9 @@ var V2=(function(){
   var PATH='assets/';
   var META={
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
-    v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
-    v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
-    v2kitchen:{id:'v2kitchen',zh:'魔法廚房實驗室',en:'Kitchen Lab',ico:'🧪',bg:'kitchen',sub:'sci',d:'三上「廚房裡的科學」：什麼會溶解、怎樣溶得快，再用紫高麗菜汁分辨酸和鹼。'},
+    v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',cover:'v45/cover-phonics',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
+    v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',cover:'v45/cover-cashier',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
+    v2kitchen:{id:'v2kitchen',zh:'魔法廚房實驗室',en:'Kitchen Lab',ico:'🧪',bg:'v45/scia-bg5',cover:'v45/scia-st_kitchen',sub:'sci',d:'三上「廚房裡的科學」：什麼會溶解、怎樣溶得快，再用紫高麗菜汁分辨酸和鹼。'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
     v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
@@ -5879,7 +5889,7 @@ var V2=(function(){
   function start(m,level){
     cleanupGame();shell(m.zh);Music.play(m.sub==='sci'?'sci':m.sub==='math'?'math':'en');Learn.round0();
     var s={meta:m,level:level||0,kid:who,token:++serial,index:0,total:m.station?5:8,right:0,wrong:0,first:0,tries:0,streak:0,bestCombo:0,done:false,review:[],seen:[],grade:EGRADES.indexOf(egrade)+2,started:Date.now()};active=s;
-    world(s,'<div class="v2intro"><img class="v2companion" src="'+PATH+companion(m)+'.webp" alt="探險夥伴"><span class="v2badge">'+(m.station?'第 '+(s.level+1)+' 關 · '+esc(m.levels[s.level][0]):'全新互動冒險')+'</span><h2>'+esc(m.zh)+'</h2><p>'+esc(m.d)+'</p><ul><li>每次挑戰 '+s.total+' 個任務，沒有倒數壓力。</li><li>答錯會有提示，可以再試；第一次答對比例決定星星。</li><li>做對任務 +10 分，完成後顯示學習摘要。</li></ul><button class="v2action" id="v2Begin">開始探險 ✦</button></div>');
+    world(s,'<div class="v2intro">'+(m.cover&&m.id!=='v2kitchen'?'<img class="v2cover" src="'+PATH+m.cover+'.webp" alt="">':'<img class="v2companion" src="'+PATH+companion(m)+'.webp" alt="探險夥伴">')+'<span class="v2badge">'+(m.station?'第 '+(s.level+1)+' 關 · '+esc(m.levels[s.level][0]):'全新互動冒險')+'</span><h2>'+esc(m.zh)+'</h2><p>'+esc(m.d)+'</p><ul><li>每次挑戰 '+s.total+' 個任務，沒有倒數壓力。</li><li>答錯會有提示，可以再試；第一次答對比例決定星星。</li><li>做對任務 +10 分，完成後顯示學習摘要。</li></ul><button class="v2action" id="v2Begin">開始探險 ✦</button></div>');
     bind(el('#v2Begin'),'click',function(){if(alive(s)){sfx('tap');next(s)}});say('準備好了嗎？這次一起探索「'+m.zh+'」！','happy');
   }
   function station(m){
@@ -6023,7 +6033,7 @@ var V2=(function(){
     return {kind:'spell',send:'完成拼字 ✨',title:'聽聽看，把字母拼成「'+w[2]+'」',hint:'先按「聽單字」，照聲音從第一個字母開始排。',word:w,why:w[0].split('').join(' - ')+'，合起來就是 '+w[0]+'。'}}
   /* ---- 魔法星餐廳收銀台（二年級錢幣 N-2-5、找錢）：數錢、付剛好、算找錢、親手找零。
      錢幣有圖（assets/v45/coin-*.webp）就用圖，沒有就用 CSS 畫的 Q 版硬幣與紙鈔 ---- */
-  var CASH_IMG=window.__cashImg||null,MENU=[['🍔','漢堡'],['🍟','薯條'],['🥤','果汁'],['🍦','冰淇淋'],['🍕','披薩'],['🌭','熱狗'],['🍩','甜甜圈'],['🥪','三明治'],['🍰','蛋糕'],['🍙','飯糰']];
+  var CASH_IMG={1:'assets/v45/coin-1.webp',5:'assets/v45/coin-5.webp',10:'assets/v45/coin-10.webp',50:'assets/v45/coin-50.webp',100:'assets/v45/bill-100.webp',500:'assets/v45/bill-500.webp',1000:'assets/v45/bill-1000.webp'},MENU=[['🍔','漢堡'],['🍟','薯條'],['🥤','果汁'],['🍦','冰淇淋'],['🍕','披薩'],['🌭','熱狗'],['🍩','甜甜圈'],['🥪','三明治'],['🍰','蛋糕'],['🍙','飯糰']];
   function coinH(v,small){if(CASH_IMG&&CASH_IMG[v])return '<img class="v2money'+(v>=100?' bill':'')+(small?' sm':'')+'" src="'+CASH_IMG[v]+'" alt="'+v+' 元">';
     return '<span class="v2money '+(v>=100?'bill b'+v:'coin c'+v)+(small?' sm':'')+'" aria-label="'+v+' 元"><b>'+v+'</b></span>'}
   function cashSet(g){return g<=2?[1,5,10,50,100]:[1,5,10,50,100,500]}
@@ -6041,7 +6051,7 @@ var V2=(function(){
     return {kind:'money',mode:'change',target:chg,set:set.filter(function(v){return v<paid}),paid:paid,price:price,title:'客人買'+it[1]+'（'+price+' 元），付了 '+paid+' 元。把要找的錢放進托盤！',hint:'先算算要找多少，再把錢放進托盤。',why:paid+' − '+price+' = '+chg+'，找 '+(payWith(chg,set)||[]).join(' + ')+' = '+chg+' 元。'}}
   /* ---- 魔法廚房實驗室（三上「廚房裡的科學」：溶解、加快溶解、飽和、紫高麗菜汁分辨酸鹼）。
      器材有圖（window.__labImg）就用圖，沒有就用表情符號 ---- */
-  var LABI=window.__labImg||{},LCOL={red:['#ff5c8a','粉紅色'],green:['#3cc79a','綠色'],purple:['#8a4fd6','紫色'],blue:['#4a7bff','藍色']};
+  var LABI={beaker:'assets/v45/lab-beaker.webp',sugar:'assets/v45/lab-sugar.webp',salt:'assets/v45/lab-salt.webp',spoon:'assets/v45/lab-spoon.webp',lemon:'assets/v45/lab-lemon.webp',vinegar:'assets/v45/lab-vinegar.webp',soda:'assets/v45/lab-soda.webp',cabbage:'assets/v45/lab-cabbage.webp',soap:'assets/v45/lab-soap.webp'},LCOL={red:['#ff5c8a','粉紅色'],green:['#3cc79a','綠色'],purple:['#8a4fd6','紫色'],blue:['#4a7bff','藍色']};
   function labIco(k,emo){return LABI[k]?'<img class="v2labimg" src="'+LABI[k]+'" alt="">':'<span class="v2labemo">'+emo+'</span>'}
   function labRow(){return '<div class="v2labrow">'+Array.prototype.join.call(arguments,'')+'</div>'}
   function beaker(col,inner){return '<div class="v2beaker"><div class="liq" style="background:'+col+'">'+(inner||'')+'</div></div>'}
@@ -6121,7 +6131,7 @@ var V2=(function(){
       el('#v2Task').querySelectorAll('[data-lit]').forEach(function(b){bind(b,'click',function(){if(s.locked||picked)return;picked=true;var it=q.items[+b.dataset.lit],liq=el('#v2Lit .liq');if(liq)liq.style.background=LCOL[it[3]][0];sfx('pop');
         setTimeout(function(){answer(s,it[3]===q.target,it[0]+'讓紫高麗菜汁變成'+LCOL[it[3]][1]+'。'+q.why,b);if(it[3]!==q.target)setTimeout(function(){picked=false;var l=el('#v2Lit .liq');if(l)l.style.background=LCOL.purple[0]},900)},650)})});return}
     if(q.kind==='money'){var tray=[];
-      t.innerHTML='<div class="v2visual"><div class="v2pile">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
+      t.innerHTML='<div class="v2visual"><div class="v2pile"><img class="v2register" src="assets/v45/register.webp" alt="收銀機">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
       function draw(){var sum=tray.reduce(function(a,b){return a+b},0);el('#v2Tray').innerHTML=tray.length?tray.map(function(v,j){return '<button data-tr="'+j+'" aria-label="拿回 '+v+' 元">'+coinH(v,1)+'</button>'}).join(''):'<span class="v2empty">托盤是空的</span>';
         el('#v2Sum').textContent='托盤裡：'+sum+' 元';el('#v2Send').disabled=!tray.length;
         el('#v2Tray').querySelectorAll('[data-tr]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;tray.splice(+b.dataset.tr,1);sfx('tap');draw()})})}
@@ -6206,7 +6216,8 @@ var V2=(function(){
   }
   function install(){
     Object.keys(META).forEach(function(id){var m=META[id];if(m.sub==='math')MATH_IDS[id]=1;if(m.sub==='sci')SCI_IDS[id]=1;
-      GAMES.push({id:id,hide:m.hide?1:undefined,sub:m.sub==='en'?undefined:m.sub,cls:'v2new feat',ico:m.ico,tag:'新冒險',zh:m.zh,en:m.en,d:m.d});
+      if(m.cover)PIC[id]=PATH+m.cover+'.webp';
+      GAMES.push({id:id,hide:m.hide?1:undefined,sub:m.sub==='en'?undefined:m.sub,cls:'v2new feat'+(m.cover?' v2cov':''),ico:m.ico,img:m.cover?id:undefined,tag:'新冒險',zh:m.zh,en:m.en,d:m.d});
       GAME_FN[id]=function(){if(m.station)station(m);else start(m,0)};
       if(m.station){var s=STK[m.station];s.on=1;s.gz=m.zh;s.lv=m.levels;s.rz='自然印章與 5 💧';s.v2=true}
     });

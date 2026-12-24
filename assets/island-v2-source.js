@@ -5,9 +5,9 @@ var V2=(function(){
   var PATH='assets/';
   var META={
     v2post:{id:'v2post',hide:1,zh:'天空快遞',en:'Sky Post',ico:'📮',bg:'sky',sub:'en',d:'聽懂包裹、拼出單字，讓飛船完成送貨！'},
-    v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
-    v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
-    v2kitchen:{id:'v2kitchen',zh:'魔法廚房實驗室',en:'Kitchen Lab',ico:'🧪',bg:'kitchen',sub:'sci',d:'三上「廚房裡的科學」：什麼會溶解、怎樣溶得快，再用紫高麗菜汁分辨酸和鹼。'},
+    v2phonics:{id:'v2phonics',zh:'字母魔法學院',en:'Phonics Academy',ico:'🔤',bg:'sky',cover:'v45/cover-phonics',sub:'en',d:'大小寫配對、聽單字找開頭字母、找中間的母音，再把字母拼成單字。'},
+    v2cash:{id:'v2cash',zh:'魔法星餐廳收銀台',en:'Diner Cashier',ico:'🪙',bg:'kitchen',cover:'v45/cover-cashier',sub:'math',d:'當餐廳收銀員：數錢、付剛好的錢、算算要找多少，再把零錢找給客人。'},
+    v2kitchen:{id:'v2kitchen',zh:'魔法廚房實驗室',en:'Kitchen Lab',ico:'🧪',bg:'v45/scia-bg5',cover:'v45/scia-st_kitchen',sub:'sci',d:'三上「廚房裡的科學」：什麼會溶解、怎樣溶得快，再用紫高麗菜汁分辨酸和鹼。'},
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
     v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
@@ -34,7 +34,7 @@ var V2=(function(){
   function start(m,level){
     cleanupGame();shell(m.zh);Music.play(m.sub==='sci'?'sci':m.sub==='math'?'math':'en');Learn.round0();
     var s={meta:m,level:level||0,kid:who,token:++serial,index:0,total:m.station?5:8,right:0,wrong:0,first:0,tries:0,streak:0,bestCombo:0,done:false,review:[],seen:[],grade:EGRADES.indexOf(egrade)+2,started:Date.now()};active=s;
-    world(s,'<div class="v2intro"><img class="v2companion" src="'+PATH+companion(m)+'.webp" alt="探險夥伴"><span class="v2badge">'+(m.station?'第 '+(s.level+1)+' 關 · '+esc(m.levels[s.level][0]):'全新互動冒險')+'</span><h2>'+esc(m.zh)+'</h2><p>'+esc(m.d)+'</p><ul><li>每次挑戰 '+s.total+' 個任務，沒有倒數壓力。</li><li>答錯會有提示，可以再試；第一次答對比例決定星星。</li><li>做對任務 +10 分，完成後顯示學習摘要。</li></ul><button class="v2action" id="v2Begin">開始探險 ✦</button></div>');
+    world(s,'<div class="v2intro">'+(m.cover&&m.id!=='v2kitchen'?'<img class="v2cover" src="'+PATH+m.cover+'.webp" alt="">':'<img class="v2companion" src="'+PATH+companion(m)+'.webp" alt="探險夥伴">')+'<span class="v2badge">'+(m.station?'第 '+(s.level+1)+' 關 · '+esc(m.levels[s.level][0]):'全新互動冒險')+'</span><h2>'+esc(m.zh)+'</h2><p>'+esc(m.d)+'</p><ul><li>每次挑戰 '+s.total+' 個任務，沒有倒數壓力。</li><li>答錯會有提示，可以再試；第一次答對比例決定星星。</li><li>做對任務 +10 分，完成後顯示學習摘要。</li></ul><button class="v2action" id="v2Begin">開始探險 ✦</button></div>');
     bind(el('#v2Begin'),'click',function(){if(alive(s)){sfx('tap');next(s)}});say('準備好了嗎？這次一起探索「'+m.zh+'」！','happy');
   }
   function station(m){
@@ -178,7 +178,7 @@ var V2=(function(){
     return {kind:'spell',send:'完成拼字 ✨',title:'聽聽看，把字母拼成「'+w[2]+'」',hint:'先按「聽單字」，照聲音從第一個字母開始排。',word:w,why:w[0].split('').join(' - ')+'，合起來就是 '+w[0]+'。'}}
   /* ---- 魔法星餐廳收銀台（二年級錢幣 N-2-5、找錢）：數錢、付剛好、算找錢、親手找零。
      錢幣有圖（assets/v45/coin-*.webp）就用圖，沒有就用 CSS 畫的 Q 版硬幣與紙鈔 ---- */
-  var CASH_IMG=window.__cashImg||null,MENU=[['🍔','漢堡'],['🍟','薯條'],['🥤','果汁'],['🍦','冰淇淋'],['🍕','披薩'],['🌭','熱狗'],['🍩','甜甜圈'],['🥪','三明治'],['🍰','蛋糕'],['🍙','飯糰']];
+  var CASH_IMG={1:'assets/v45/coin-1.webp',5:'assets/v45/coin-5.webp',10:'assets/v45/coin-10.webp',50:'assets/v45/coin-50.webp',100:'assets/v45/bill-100.webp',500:'assets/v45/bill-500.webp',1000:'assets/v45/bill-1000.webp'},MENU=[['🍔','漢堡'],['🍟','薯條'],['🥤','果汁'],['🍦','冰淇淋'],['🍕','披薩'],['🌭','熱狗'],['🍩','甜甜圈'],['🥪','三明治'],['🍰','蛋糕'],['🍙','飯糰']];
   function coinH(v,small){if(CASH_IMG&&CASH_IMG[v])return '<img class="v2money'+(v>=100?' bill':'')+(small?' sm':'')+'" src="'+CASH_IMG[v]+'" alt="'+v+' 元">';
     return '<span class="v2money '+(v>=100?'bill b'+v:'coin c'+v)+(small?' sm':'')+'" aria-label="'+v+' 元"><b>'+v+'</b></span>'}
   function cashSet(g){return g<=2?[1,5,10,50,100]:[1,5,10,50,100,500]}
@@ -196,7 +196,7 @@ var V2=(function(){
     return {kind:'money',mode:'change',target:chg,set:set.filter(function(v){return v<paid}),paid:paid,price:price,title:'客人買'+it[1]+'（'+price+' 元），付了 '+paid+' 元。把要找的錢放進托盤！',hint:'先算算要找多少，再把錢放進托盤。',why:paid+' − '+price+' = '+chg+'，找 '+(payWith(chg,set)||[]).join(' + ')+' = '+chg+' 元。'}}
   /* ---- 魔法廚房實驗室（三上「廚房裡的科學」：溶解、加快溶解、飽和、紫高麗菜汁分辨酸鹼）。
      器材有圖（window.__labImg）就用圖，沒有就用表情符號 ---- */
-  var LABI=window.__labImg||{},LCOL={red:['#ff5c8a','粉紅色'],green:['#3cc79a','綠色'],purple:['#8a4fd6','紫色'],blue:['#4a7bff','藍色']};
+  var LABI={beaker:'assets/v45/lab-beaker.webp',sugar:'assets/v45/lab-sugar.webp',salt:'assets/v45/lab-salt.webp',spoon:'assets/v45/lab-spoon.webp',lemon:'assets/v45/lab-lemon.webp',vinegar:'assets/v45/lab-vinegar.webp',soda:'assets/v45/lab-soda.webp',cabbage:'assets/v45/lab-cabbage.webp',soap:'assets/v45/lab-soap.webp'},LCOL={red:['#ff5c8a','粉紅色'],green:['#3cc79a','綠色'],purple:['#8a4fd6','紫色'],blue:['#4a7bff','藍色']};
   function labIco(k,emo){return LABI[k]?'<img class="v2labimg" src="'+LABI[k]+'" alt="">':'<span class="v2labemo">'+emo+'</span>'}
   function labRow(){return '<div class="v2labrow">'+Array.prototype.join.call(arguments,'')+'</div>'}
   function beaker(col,inner){return '<div class="v2beaker"><div class="liq" style="background:'+col+'">'+(inner||'')+'</div></div>'}
@@ -276,7 +276,7 @@ var V2=(function(){
       el('#v2Task').querySelectorAll('[data-lit]').forEach(function(b){bind(b,'click',function(){if(s.locked||picked)return;picked=true;var it=q.items[+b.dataset.lit],liq=el('#v2Lit .liq');if(liq)liq.style.background=LCOL[it[3]][0];sfx('pop');
         setTimeout(function(){answer(s,it[3]===q.target,it[0]+'讓紫高麗菜汁變成'+LCOL[it[3]][1]+'。'+q.why,b);if(it[3]!==q.target)setTimeout(function(){picked=false;var l=el('#v2Lit .liq');if(l)l.style.background=LCOL.purple[0]},900)},650)})});return}
     if(q.kind==='money'){var tray=[];
-      t.innerHTML='<div class="v2visual"><div class="v2pile">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
+      t.innerHTML='<div class="v2visual"><div class="v2pile"><img class="v2register" src="assets/v45/register.webp" alt="收銀機">'+(q.mode==='change'?'<span class="v2menu">💰<small>收到 '+q.paid+' 元</small></span>':'')+'<div class="v2tray" id="v2Tray" aria-label="托盤"></div></div><p class="v2sum" id="v2Sum"></p></div><div class="v2wallet" id="v2Wallet">'+q.set.map(function(v){return '<button data-mv="'+v+'" aria-label="放 '+v+' 元">'+coinH(v,1)+'</button>'}).join('')+'</div><button class="v2action" id="v2Send">'+(q.mode==='pay'?'付錢 ✨':'找錢給客人 ✨')+'</button>';
       function draw(){var sum=tray.reduce(function(a,b){return a+b},0);el('#v2Tray').innerHTML=tray.length?tray.map(function(v,j){return '<button data-tr="'+j+'" aria-label="拿回 '+v+' 元">'+coinH(v,1)+'</button>'}).join(''):'<span class="v2empty">托盤是空的</span>';
         el('#v2Sum').textContent='托盤裡：'+sum+' 元';el('#v2Send').disabled=!tray.length;
         el('#v2Tray').querySelectorAll('[data-tr]').forEach(function(b){bind(b,'click',function(){if(s.locked)return;tray.splice(+b.dataset.tr,1);sfx('tap');draw()})})}
@@ -361,7 +361,8 @@ var V2=(function(){
   }
   function install(){
     Object.keys(META).forEach(function(id){var m=META[id];if(m.sub==='math')MATH_IDS[id]=1;if(m.sub==='sci')SCI_IDS[id]=1;
-      GAMES.push({id:id,hide:m.hide?1:undefined,sub:m.sub==='en'?undefined:m.sub,cls:'v2new feat',ico:m.ico,tag:'新冒險',zh:m.zh,en:m.en,d:m.d});
+      if(m.cover)PIC[id]=PATH+m.cover+'.webp';
+      GAMES.push({id:id,hide:m.hide?1:undefined,sub:m.sub==='en'?undefined:m.sub,cls:'v2new feat'+(m.cover?' v2cov':''),ico:m.ico,img:m.cover?id:undefined,tag:'新冒險',zh:m.zh,en:m.en,d:m.d});
       GAME_FN[id]=function(){if(m.station)station(m);else start(m,0)};
       if(m.station){var s=STK[m.station];s.on=1;s.gz=m.zh;s.lv=m.levels;s.rz='自然印章與 5 💧';s.v2=true}
     });
