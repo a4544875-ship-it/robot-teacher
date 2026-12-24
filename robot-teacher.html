@@ -1582,7 +1582,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/v29/community-core.js?v=31.0.0"></script>
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
 <script src="assets/v41/frame-budget.js?v=41.0.0"></script>
-<script src="assets/v15/adv.js?v=41.2.0"></script>
+<script src="assets/v15/adv.js?v=42.0.0"></script>
 <script src="assets/v15/town.js?v=40.0.0"></script>
 <script src="assets/v16/expert-sci.js?v=16.3.0"></script>
 <script src="assets/v16/expert-soc.js?v=16.3.0"></script>
@@ -2822,7 +2822,7 @@ var GAMES=[
  {id:'mbingo',sub:'math',cls:'g17 feat',ico:'🟦',tag:'對決',zh:'九九賓果搶地盤',en:'Times Table Bingo',d:'算對九九乘法就佔一格，先連成 4 格一條線的人贏！',how:'看上面的乘法題，在格子裡找到答案點下去，那一格就是你的。先把 4 格連成一條線（直、橫、斜都可以）的人獲勝；點錯會暫停一下。',duel:1},
  {id:'msnake',casual:1,sub:'math',cls:'g18 feat',ico:'🐍',tag:'NEW',zh:'數字貪吃蛇',en:'Number Snake',d:'把蛇開去吃正確答案，越吃越長！',how:'場上有 3 個數字，只有一個是正確答案。手機手指往哪裡滑，小蛇就往哪裡走（也可以點小蛇要去的那一邊），電腦按方向鍵。吃到小光點會變長，吃錯或撞到自己會少一顆愛心，90 秒內吃越多越好。'},
  {id:'mbond',sub:'math',cls:'g19 feat',ico:'🫧',tag:'NEW',zh:'泡泡湊數',en:'Bubble Bonds',d:'點兩個泡泡，加起來或乘起來剛好等於目標！',how:'上面會給一個目標數字。點兩個泡泡，讓它們加起來（三年級以上有時是乘起來）剛好等於目標。60 秒內湊越多組越好，點錯扣 2 秒。'},
- {id:'mboss',sub:'math',impl:'boss',math:'mix',cls:'g21 feat',ico:'🐲',tag:'合作',zh:'數學打魔王',en:'Math Boss',d:'不比輸贏！兩個人一起算數學，合力打敗魔王！',how:'魔王有很多血，90 秒內每算對一題就打魔王一下；算錯魔王會休息一下。題目會照自己的年級出，所以年級不同也能公平合作。打贏了兩個人都加 30 分！',coop:1},
+ {id:'mboss',sub:'math',impl:'boss',math:'mix',hide:1,cls:'g21 feat',ico:'🐲',tag:'合作',zh:'數學打魔王',en:'Math Boss',d:'不比輸贏！兩個人一起算數學，合力打敗魔王！',how:'魔王有很多血，90 秒內每算對一題就打魔王一下；算錯魔王會休息一下。題目會照自己的年級出，所以年級不同也能公平合作。打贏了兩個人都加 30 分！',coop:1},
  {id:'ttab',sub:'math',hide:1,cls:'g14 feat',ico:'📋',tag:'複習',zh:'九九乘法表',en:'Times Table Chart',d:'忘記了？先來看表複習，點一下會唸給你聽。',noscore:1}
 ,
  {id:'smag',sub:'sci',st:1,cls:'g23',ico:'🧲',zh:'磁鐵大探險',en:'Magnets',d:'猜一猜、沙堆尋寶、N 極和 S 極'},
@@ -2944,7 +2944,7 @@ function renderRank(){
     });
     var a1=arr[1]||{g:{tot:0,n:0}},diff=arr[0].g.tot-a1.g.tot;
     h+='</div><p class="gap">'+(arr[0].g.tot===0?'還沒有分數，快去玩'+G.name+'遊戲吧！':diff===0?'目前平手，繼續加油！':arr[0].g.n>a1.g.n?esc(arr[0].k.short)+' 多了 '+(arr[0].g.n-a1.g.n)+' '+G.cnt+G.bigName+'！':esc(arr[0].k.short)+' 領先 '+diff+' 分')+'</p>';
-    GAMES.filter(function(g){return !g.noscore&&(g.sub||'en')===sub}).forEach(function(g){var v=KIDS.map(function(k){var x=Store.kid(k.id).byGame[g.id]||{pts:0,plays:0,best:0};return {k:k,x:x}});
+    GAMES.filter(function(g){return !g.noscore&&!g.hide&&(g.sub||'en')===sub}).forEach(function(g){var v=KIDS.map(function(k){var x=Store.kid(k.id).byGame[g.id]||{pts:0,plays:0,best:0};return {k:k,x:x}});
       var top=Math.max.apply(null,v.map(function(r){return r.x.pts})),mx=Math.max(1,top);
       h+='<div class="grow"><div class="gname">'+g.ico+' '+esc(g.zh)+'</div>';
       v.forEach(function(r){h+='<div class="bar"><span>'+esc(r.k.short)+(top>0&&r.x.pts===top?' 👑':'')+'</span><span class="trk"><i style="width:'+Math.round(r.x.pts/mx*100)+'%;background:var('+r.k.c+')"></i></span><span class="v">'+r.x.pts+'</span></div>';});
@@ -3168,7 +3168,7 @@ $('#starPill').addEventListener('click',function(){if(isKid()){sfx('tap');openGa
    k.day   ：今天的任務進度；k.streak：連續完成天數；k.water：水滴（任務獎勵，可在花園澆水或換裝飾）
    k.wk    ：這一週開始時的分數，用來算「本週進步」 */
 var Learn=(function(){
-  var NEED=3,EN_G=['obby','kart','tower','shoot','meteor','diner'],EN_G1=['obby','kart','tower','shoot','meteor','boss','diner'],MA_G=['mbingo','msnake','mbond','mboss'];
+  var NEED=3,EN_G=['obby','kart','tower','shoot','meteor','diner'],EN_G1=['obby','kart','tower','shoot','meteor','boss','diner'],MA_G=['mbingo','msnake','mbond'];
   function pad2(n){return (n<10?'0':'')+n}
   function dstr(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
   function day(off){var d=new Date();d.setDate(d.getDate()+(off||0));return dstr(d)}
@@ -5663,7 +5663,7 @@ if(window.English25){
 /* ENGLISH_V25_END */
   return {map:map,stop:stop,STG:STG,WORLDS:WORLDS,ft:ft,menu:menu,st:stPlay,mb:mbPlay,MB_G:MB_G,mbQs:mbQs};
 })();
-GAME_FN.obby=function(g){OB.map(g)};STN.forEach(function(s){GAME_FN[s.id]=function(g){stMenu(g)}});['kart','shoot','meteor','tug','tower','boss','diner','mbingo','msnake','mbond','mcmp','mboss','scisprint','scisort','sciorder','scimatch'].forEach(function(id){GAME_FN[id]=function(g){OB.menu(g)}});
+GAME_FN.obby=function(g){OB.map(g)};STN.forEach(function(s){GAME_FN[s.id]=function(g){stMenu(g)}});['kart','shoot','meteor','tug','tower','boss','diner','mbingo','msnake','mbond','mcmp','scisprint','scisort','sciorder','scimatch'].forEach(function(id){GAME_FN[id]=function(g){OB.menu(g)}});
 /* 九九乘法表：看表複習，點一下會用中文唸出來 */
 GAME_FN.ttab=function(g){
   var n=2;shell(g.zh);$('#gTitle').textContent=g.zh;

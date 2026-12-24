@@ -8,6 +8,7 @@
 'use strict';
 var C=null,SOC=null,T=null,G=null,css=false;
 var DEMO=false; /* 測試版時設 true：還沒通過的區也先開放試玩 */
+var PREVIEW=false; /* v42：還沒拿到徽章的區可以「試玩一次」，不拿星星、寶物、家鄉幣和分數 */
 var ZONES=[
  {k:'3a3',n:'班級廣場',g:3,boss:'m_purple',bn:'吵架怪',tr:['sc_award','班級榮譽獎盃'],sky:0x9fd8ff,top:0x7fd06f,side:0xb07a4a,path:0xf1d9a6,built:1,deco:['sc_group','l_school','sc_relay','sc_tug','sc_friends','sc_award'],foes:['s_slime','s_ghost','s_flame']},
  {k:'3a1',n:'溫馨家園',g:3,boss:'m_bucket',bn:'懶惰怪',tr:['fam_three','全家福相框'],deco:['fam_three','fam_big','k_hug','k_sweep','k_dish','fam_grand'],foes:['s_slime','s_light','s_ghost'],sky:0xffe3c2,top:0x9bd46c,side:0xc48a58,path:0xf7d9b5,built:1},
@@ -111,14 +112,19 @@ function lobby(){try{global.Music.play('adv')}catch(e){}var id=C.who(),s=sa(id),
   h+='<div class="sav-me"><img src="assets/v30/lion-front.webp" alt=""><div class="t"><b>'+(C.isKid()?esc(C.kidName())+' 的小石獅':'小石獅')+'・Lv.'+lv+'</b><div class="sav-xp"><i style="width:'+Math.min(100,Math.round((xp-pv)/Math.max(1,nx-pv)*100))+'%"></i></div><small>經驗 '+xp+(lv<LV.length?' / '+nx:'')+'・家鄉幣 '+(+s.c||0)+'・愛心 '+(4+Math.min(3,Math.floor(lv/3)))+' 顆・吼聲範圍 '+(4.5+lv*.2).toFixed(1)+'</small></div></div>';
   h+='<p class="sav-note">搗蛋怪把家鄉的寶物偷走了！外面的站拿到家鄉徽章，冒險裡那一區就會開放。跳躍闖關、衝刺與吼聲解題，打倒魔王取回家鄉寶物。'+(DEMO?'<b>測試版：還沒通過的區也先開放試玩。</b>':'')+'</p>';
   h+='<div class="sav-zs">';ZONES.forEach(function(z,i){var st=zoneOpen(id,z),stars=+(s.z||{})[z.k]||0;
-    h+='<button class="sav-z '+st+'" data-z="'+i+'">'+(st==='open'?'<span class="tag">已解鎖</span>':st==='demo'?'<span class="tag d">試玩</span>':'')+'<img class="b" src="'+img(z.boss)+'" alt=""><b>'+esc(z.n)+'</b><small>'+(st==='build'?'建造中':st==='lock'?'外面的站拿到徽章才開放':'魔王：'+esc(z.bn))+'</small><span class="st">'+[0,1,2].map(function(j){return j<stars?'★':'☆'}).join('')+'</span></button>'});
+    h+='<button class="sav-z '+st+'" data-z="'+i+'">'+(st==='open'?'<span class="tag">已解鎖</span>':st==='demo'?'<span class="tag d">試玩</span>':'')+'<img class="b" src="'+img(z.boss)+'" alt=""><b>'+esc(z.n)+'</b><small>'+(st==='build'?'建造中':st==='lock'?'🔒 可以先試玩一次':'魔王：'+esc(z.bn))+'</small><span class="st">'+[0,1,2].map(function(j){return j<stars?'★':'☆'}).join('')+'</span></button>'});
   h+='</div><h3 style="margin:4px 0 0">寶物館</h3><div class="sav-trs">'+ZONES.map(function(z){var on=(s.t||{})[z.k];return '<span class="'+(on?'':'off')+'"><img src="'+img(z.tr[0])+'" alt="">'+esc(on?z.tr[1]:'？？？')+'</span>'}).join('')+'</div></div>';
   ROOT.innerHTML=h;
   ROOT.querySelector('[data-x]').addEventListener('click',function(){C.sfx('tap');close()});
   ROOT.querySelectorAll('[data-z]').forEach(function(b){b.addEventListener('click',function(){var z=ZONES[+b.dataset.z],st=zoneOpen(id,z);
     if(st==='build'){C.sfx('no');C.say('「'+z.n+'」還在建造中！','oops');return}
-    if(st==='lock'){C.sfx('no');C.say('先在外面的站拿到「'+(SOC._units[z.k]||{}).n+'」的家鄉徽章！','oops');return}
-    C.sfx('tap');pickMode(z)})})}
+    if(st==='lock'){C.sfx('tap');previewAsk(z);return}
+    C.sfx('tap');PREVIEW=false;pickMode(z)})})}
+function previewAsk(z){var un=(SOC._units[z.k]||{}).n||'';var m=document.createElement('div');m.className='sav-mod';
+  m.innerHTML='<div class="sav-card sav-pick"><div class="who"><img src="'+img(z.boss)+'" alt=""><h3>'+esc(z.n)+'<br><small style="font-size:15px;color:#b05a1d">還沒拿到家鄉徽章</small></h3></div>'+
+    '<p class="sav-note">可以先試玩一次，看看這一區長什麼樣子！試玩<b>不會</b>拿到星星、寶物、家鄉幣和分數。'+(un?'到外面的社會站拿到「'+esc(un)+'」的家鄉徽章，就能正式挑戰。':'')+'</p>'+
+    '<div class="row"><button class="sav-go" data-p="1">🎮 試玩一次</button><button class="sav-go s" data-p="0">返回</button></div></div>';
+  ROOT.appendChild(m);m.querySelectorAll('[data-p]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');m.remove();if(b.dataset.p==='1'){PREVIEW=true;start(z,null)}})})}
 function pickMode(z){var h='<div class="sav-mod"><div class="sav-card sav-pick"><div class="who"><img src="'+img(z.boss)+'" alt=""><h3>'+esc(z.n)+'<br><small style="font-size:15px;color:#b05a1d">魔王：'+esc(z.bn)+'</small></h3></div><p class="sav-note">'+'約 5 分鐘：跑酷 → 跳對的平台 → 吼開對的門 → 送東西 → 搬東西分類 → 打倒魔王。'+'</p><div class="row"><button class="sav-go" data-m="1">一個人玩</button><button class="sav-go g" data-m="2">兩人連線</button><button class="sav-go s" data-m="0">返回</button></div></div></div>';
   var d=document.createElement('div');d.innerHTML=h;var m=d.firstChild;ROOT.appendChild(m);
   m.querySelectorAll('[data-m]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');m.remove();var v=b.dataset.m;if(v==='1')start(z,null);else if(v==='2')coopLobby(z)})})}
@@ -149,7 +155,7 @@ function opts(q,R,n){var o=shufR([q.a].concat(shufR(q.o,R).slice(0,(n||3)-1)),R)
 function optLabel(q,v){return q.t==='mi'?cap(v):v}
 
 function start(z,net){if(!ROOT)return;ROOT.innerHTML='<div class="sav-mod"><div class="sav-card"><h3>載入 3D 冒險中…</h3></div></div>';
-  loadThree().then(function(TH){T=TH;if(!ROOT)return;G=new Game(z,net);G.run()},function(){ROOT.innerHTML='<div class="sav-mod"><div class="sav-card"><h3>3D 載入失敗</h3><p>請確認網路後再試一次。</p><button class="sav-go" id="savBack">回大廳</button></div></div>';ROOT.querySelector('#savBack').onclick=lobby})}
+  loadThree().then(function(TH){T=TH;if(!ROOT)return;G=new Game(z,net);G.preview=!!PREVIEW&&!net;G.run()},function(){ROOT.innerHTML='<div class="sav-mod"><div class="sav-card"><h3>3D 載入失敗</h3><p>請確認網路後再試一次。</p><button class="sav-go" id="savBack">回大廳</button></div></div>';ROOT.querySelector('#savBack').onclick=lobby})}
 
 function Game(z,net){this.z=z;this.net=net;this.seed=net?net.seed:Math.floor(Math.random()*1e9);this.R=rng(this.seed);this.Q=pickQs(z,this.R)}
 Game.prototype.run=function(){var g=this,z=g.z,id=C.who(),s=sa(id),lv=lvOf(+s.xp||0);
@@ -387,7 +393,7 @@ Game.prototype.fail=function(why){var g=this;if(g.ended)return;g.ended=true;g.pa
   m.querySelectorAll('[data-a]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');var again=b.dataset.a==='1',zz=g.z;g.stop();G=null;if(again)start(zz,null);else lobby()})})};
 Game.prototype.wrongQ=function(q){if(C.isKid()&&q)try{SOC.markQ(C.who(),q,false)}catch(e){}};
 Game.prototype.solve=function(kind,first,remote){var g=this;if(g.solved[kind])return;g.solved[kind]=1;var q=g.Q[kind];
-  if(!remote){if(C.isKid()&&q&&first)try{SOC.markQ(C.who(),q,true)}catch(e){}C.award(first?2:1);g.xpAdd(20)}
+  if(!remote&&!g.preview){if(C.isKid()&&q&&first)try{SOC.markQ(C.who(),q,true)}catch(e){}C.award(first?2:1);g.xpAdd(20)}
   C.sfx('win');try{C.confetti(null,24)}catch(e){}g.tip(remote?'夥伴答對了！一起前進！':'答對了！路打開了！',2);ROOT.querySelector('.sav-q').hidden=true;
   if(kind==='plat'){g.bridge.on=true;g.bridge.m.visible=true;var cb=g.plat.filter(function(b){return b.ans===q.a})[0];if(cb){g.bridge.x=cb.x;g.bridge.m.position.x=cb.x;cb.m.material.color.set(0x46b37a)}g.plat.forEach(function(b){if(b.ans!==q.a&&!b.fall){b.fall=true;b.fv=0}})}
   if(kind==='door'){g.doors.forEach(function(d){if(d.ans===q.a){d.on=false;d.m.visible=false;if(d.cardM)d.cardM.visible=false}})}
@@ -413,7 +419,7 @@ Game.prototype.bossQ=function(){var g=this,b=g.boss,q=g.Q.boss[b.qi++];if(!q)ret
   var m=document.createElement('div');m.className='sav-mod';m.innerHTML='<div class="sav-card"><div class="who"><img src="'+img(g.z.boss)+'" alt=""><h3>'+esc(g.z.bn)+'暈倒了！答對就放大絕招！</h3></div><h3>'+esc(q.q)+'</h3>'+(q.p?'<img class="pic" src="'+img(q.p)+'" alt="">':'')+'<div class="sav-ops">'+o.map(function(v,i){return '<button class="sav-op" data-i="'+i+'">'+(q.t==='mi'?'<img src="'+img(v)+'" alt="">'+esc(cap(v)):q.t==='tf'?(v?'○ 對':'✕ 錯'):esc(v))+'</button>'}).join('')+'</div><div class="sav-fb"></div></div>';
   ROOT.appendChild(m);
   m.querySelectorAll('.sav-op').forEach(function(btn){btn.addEventListener('click',function(){var v=o[+btn.dataset.i],ok=v===q.a;m.querySelectorAll('.sav-op').forEach(function(x){x.disabled=true;if(o[+x.dataset.i]===q.a)x.classList.add('ok')});if(!ok)btn.classList.add('no');
-    if(C.isKid())try{SOC.markQ(C.who(),q,ok)}catch(e){}if(ok){C.award(2);g.xpAdd(20)}else g.miss++;
+    if(C.isKid()&&!g.preview)try{SOC.markQ(C.who(),q,ok)}catch(e){}if(ok){if(!g.preview){C.award(2);g.xpAdd(20)}}else g.miss++;
     var ans=ok?'':'答案是「'+(q.t==='mi'?cap(q.a):q.t==='tf'?(q.a?'對':'錯'):q.a)+'」。';
     m.querySelector('.sav-fb').innerHTML='<p style="margin:0;font-size:16px;line-height:1.55"><b>'+(ok?'答對了！小石獅放出超級吼聲！':'可惜！魔王恢復了一點力氣。')+'</b><br>'+esc(ans+(q.e||''))+'</p><button class="sav-go" style="margin-top:10px">繼續戰鬥！</button>';C.sfx(ok?'ok':'no');
     m.querySelector('.sav-go').addEventListener('click',function(){m.remove();g.paused=false;C.sfx('tap');if(ok){g.ringT=.9;g.bossHit(3)}else{b.hp=Math.min(b.max,b.hp+1);g.bossBar()}})})})};
@@ -452,10 +458,17 @@ Game.prototype.prog=function(){var g=this,p=Math.max(0,Math.min(1,-g.P.z/190));i
 Game.prototype.ask=function(t,btns){var g=this;g.paused=true;var m=document.createElement('div');m.className='sav-mod';m.innerHTML='<div class="sav-card"><h3>'+esc(t)+'</h3><div style="display:flex;gap:10px;justify-content:center">'+btns.map(function(b,i){return '<button class="sav-go'+(i?' s':'')+'" data-i="'+i+'">'+esc(b[0])+'</button>'}).join('')+'</div></div>';ROOT.appendChild(m);
   m.querySelectorAll('[data-i]').forEach(function(b){b.addEventListener('click',function(){m.remove();g.paused=false;var f=btns[+b.dataset.i][1];if(f)f()})})};
 /* ---------- 結算 ---------- */
-function completeZone(z,g){var id=C.who(),st=g.miss===0&&g.hurt<=2?3:g.miss<=2?2:1,xp=(g.xp||0)+st*30,coins=(g.coins||0)+st*10,first=false,lv0=lvOf(+sa(id).xp||0),bonus=0;
+function completeZone(z,g){if(g.preview)return {stars:g.miss===0&&g.hurt<=2?3:g.miss<=2?2:1,xp:0,coins:0,first:false,lv0:0,lv1:0,bonus:0,social:0,preview:true};var id=C.who(),st=g.miss===0&&g.hurt<=2?3:g.miss<=2?2:1,xp=(g.xp||0)+st*30,coins=(g.coins||0)+st*10,first=false,lv0=lvOf(+sa(id).xp||0),bonus=0;
   if(C.isKid()){saMut(id,function(o){o.xp=(+o.xp||0)+xp;o.c=(+o.c||0)+coins;o.z[z.k]=Math.max(+o.z[z.k]||0,st);if(!o.t[z.k]){o.t[z.k]=1;first=true}o.n=(+o.n||0)+1});C.award(3);bonus=C.finishBonus(Math.max(0,8-g.miss),8)||0}
   return {stars:st,xp:xp,coins:coins,first:first,lv0:lv0,lv1:lvOf(+sa(id).xp||0),bonus:bonus,social:30+bonus}}
-Game.prototype.finish=function(){var g=this;if(g.ended)return;g.ended=true;g.paused=true;var id=C.who(),z=g.z,r=completeZone(z,g),st=r.stars,xp=r.xp,coins=r.coins,first=r.first,lv0=r.lv0,bonus=r.bonus,lv1=r.lv1;
+Game.prototype.finish=function(){var g=this;if(g.ended)return;g.ended=true;g.paused=true;var id=C.who(),z=g.z,r=completeZone(z,g);
+  if(r.preview){var pm=document.createElement('div');pm.className='sav-mod';var un=(SOC._units[z.k]||{}).n||'';
+    pm.innerHTML='<div class="sav-card sav-end"><h3 style="text-align:center">試玩完成！「'+esc(z.n)+'」</h3><div class="sav-stars">'+[0,1,2].map(function(j){return '<i class="'+(j<r.stars?'on':'')+'">★</i>'}).join('')+'</div>'+
+      '<p class="sav-note" style="text-align:center">這是試玩，星星、寶物和分數不會留下來。'+(un?'<br>到外面的社會站拿到「'+esc(un)+'」的家鄉徽章，就能正式挑戰、拿回<b>'+esc(z.tr[1])+'</b>！':'')+'</p>'+
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="sav-go" data-a="1">再試玩一次</button><button class="sav-go s" data-a="0">回冒險大廳</button></div></div>';
+    ROOT.appendChild(pm);C.sfx('win');try{C.confetti(null,40)}catch(e){}C.say('試玩完成！拿到徽章就能正式挑戰！','happy');
+    pm.querySelectorAll('[data-a]').forEach(function(b){b.addEventListener('click',function(){C.sfx('tap');var again=b.dataset.a==='1',zz=g.z;g.stop();G=null;if(again){PREVIEW=true;start(zz,null)}else{PREVIEW=false;lobby()}})});return}
+  var st=r.stars,xp=r.xp,coins=r.coins,first=r.first,lv0=r.lv0,bonus=r.bonus,lv1=r.lv1;
   var m=document.createElement('div');m.className='sav-mod';m.innerHTML='<div class="sav-card sav-end"><h3 style="text-align:center">「'+esc(z.n)+'」守護成功！</h3><div class="sav-stars">'+[0,1,2].map(function(j){return '<i class="'+(j<st?'on':'')+'">★</i>'}).join('')+'</div>'+
     (first?'<div class="tr"><img src="'+img(z.tr[0])+'" alt="">拿回寶物：'+esc(z.tr[1])+'</div>':'')+
     '<div class="rw"><span>經驗 +'+xp+'</span><span>家鄉幣 +'+coins+'</span><span>社會分 +'+(30+bonus)+'</span>'+(lv1>lv0?'<span style="background:#e3f6ea">升級到 Lv.'+lv1+'！</span>':'')+'</div>'+
