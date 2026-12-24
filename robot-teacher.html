@@ -707,6 +707,7 @@ body{background-image:url(assets/img/css-x-68d164e09c.webp);background-size:cove
 
 /* 魔法星餐廳 */
 .g22{background:linear-gradient(135deg,#ffe0a3,#ffb3a8)}
+.gtd{background:linear-gradient(135deg,#b9d8ff,#d9c6ff)}.tdload{padding:40px 10px;text-align:center;font-size:18px;font-weight:700;color:#6a5bc0}.gtd .ico .pic{border-radius:14px}
 .dn{width:100%;height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
 .dnscene{position:relative;flex:1 1 34%;min-height:150px;border-radius:20px;overflow:hidden;background-size:cover;background-position:center 30%;border:3px solid #14173a;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .dnscene.fever{animation:dnfever .7s linear infinite;border-color:#ff5a3c}@keyframes dnfever{0%,100%{box-shadow:0 0 0 4px #ffc531,0 5px 0 rgba(0,0,0,.2)}50%{box-shadow:0 0 0 7px #ff5a3c,0 5px 0 rgba(0,0,0,.2)}}
@@ -746,7 +747,7 @@ body{background-image:url(assets/img/css-x-68d164e09c.webp);background-size:cove
 #chestMod .cho button.ok{background:#d9f7e6;box-shadow:0 3px 0 #33b06a}#chestMod .cho button.no{background:#ffe1de;box-shadow:0 3px 0 #e2574c;opacity:.7}
 #chestMod .chf{margin:0;min-height:22px;font-weight:700}#chestMod .chbig{font-size:64px}#chestMod h3{margin:0;font-size:22px}
 #chestMod .chok{justify-self:center;min-height:48px;padding:0 40px;border:0;border-radius:999px;background:linear-gradient(#ffd36b,#f5a623);color:#5a3a00;font:inherit;font-weight:800;font-size:18px;box-shadow:0 4px 0 #c98a00;cursor:pointer}
-@media (max-width:600px){#chestBtn{padding:6px 10px 6px 8px;gap:4px;border-radius:16px}#chestBtn .ci{font-size:24px}#chestBtn b{font-size:13px}#chestBtn small{display:none}}
+@media (max-width:600px){#chestBtn{padding:6px 10px 6px 8px;gap:4px;border-radius:16px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}#chestBtn .ci{font-size:24px}#chestBtn b{font-size:13px}#chestBtn small{display:none}}
 @media (prefers-reduced-motion:reduce){#chestBtn,#chestBtn .ci{animation:none;transition:none}}
 #feelToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-10px);z-index:9500;pointer-events:none;opacity:0;background:linear-gradient(#ffcf4d,#ff8a2b);color:#5a2a00;font-weight:800;font-size:18px;padding:8px 18px;border-radius:999px;box-shadow:0 6px 18px #c8540066;transition:opacity .2s,transform .25s}
 #feelToast.on{opacity:1;transform:translate(-50%,0)}#feelToast.big{font-size:22px;padding:10px 22px}
@@ -2878,7 +2879,7 @@ var GAME_FN={},gOpen='',gOpenWho=null;
 var gHome=$('#gHome'),gPlay=$('#gPlay'),gBody=$('#gBody');
 var timers=[],curGame='',roundPts=0;
 function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
-function cleanupGame(){timers.forEach(clearTimeout);timers=[];if(typeof OB!=='undefined'&&OB)OB.stop()}
+function cleanupGame(){timers.forEach(clearTimeout);timers=[];if(window.TD)TD.stop();if(typeof OB!=='undefined'&&OB)OB.stop()}
 var musPrev='';
 function renderGameHome(){
   renderDay();
@@ -2903,6 +2904,10 @@ function renderGameHome(){
   if(casualList.childElementCount)gb.appendChild(casual);
   var mbo=document.querySelector('.mbk');if(mbo)mbo.remove();if(gsub==='math'&&!lobby)mbHome(gb);
   if(gsub==='sci'&&!lobby)sciHome();
+  /* 自然樂園是地圖，不列一般遊戲卡；魔法城堡保衛戰另外放在地圖下面 */
+  if(gsub==='sci'&&!lobby){var tg=GAMES.filter(function(x){return x.id==='td_s'})[0];if(tg){var tb=document.createElement('button'),tbest=isKid()?(Store.kid(who).byGame[tg.id]||{}).best:0;tb.className='gcard '+tg.cls+' sxtd';tb.dataset.gameId=tg.id;
+    tb.innerHTML='<span class="new">'+tg.tag+'</span>'+(tbest?'<span class="best" title="單局最高分，不是累計分數">單局最高 '+tbest+' 分</span>':'')+'<span class="ico">'+pic(tg.img)+'</span><span class="ft"><b>'+tg.zh+'</b><span class="sub">'+tg.en+'</span><small>'+tg.d+'</small></span>';
+    tb.addEventListener('click',function(){sfx('tap');startGame(tg)});gb.insertBefore(tb,gb.querySelector('.sxbook'))}}
   var exo=document.querySelector('.enxk');if(exo)exo.remove();if(gOpen==='en'&&!lobby)enXHome(gb);
   if(!curGame)Music.play(({en:'en',math:'math',sci:'sci',soc:'soc'})[gOpen]||'lobby');
 }
@@ -4293,6 +4298,23 @@ var OB=(function(){
   /* ---------- 自然樂園：搶答、分類快手、排排看、配對連連看（都用 pad 外殼，所以積分、連線、錯題都共用） ----------
      題庫在最上面的 SCI；sciSel 是選的探索站（連線對戰時固定用全部，兩邊題目才會一樣）。
      畫面自己排版：上面是單元標籤＋進度，中間是題目，下面是可以用拇指點的答案。 */
+  /* 魔法城堡保衛戰（assets/v43/td.js）用的題目：英文、數學、自然都用原本的題庫，答對答錯也照原本記錄（錯題會進複習） */
+  function tdQ(sub,seen){seen=seen||{};var t=0,q;
+    do{q=tdQ1(sub);t++}while(seen[q.key]&&t<8);seen[q.key]=1;return q}
+  function tdQ1(sub){
+    if(sub==='m'){var w=mq(Math.random,'mix',tier(),0,4);
+      var ex=String(w[2]),sh=ex.length<=16&&!/[\u4e00-\u9fff]/.test(ex);
+      return {sub:'m',key:'m'+w[2],ask:sh?'<b class="en tdbig">'+esc(ex)+' = ?</b>':'<span class="tdqt">'+esc(ex)+(/[=＝？?]\s*$/.test(ex)?'':' = ？')+'</span>',opts:shuffle(w.os).map(function(x){return {h:'<span class="en">'+esc(x[0])+'</span>',ok:x[0]===w[0]}}),
+        ans:String(w[0]),why:w[2]+' = '+w[0],mark:function(ok){if(ok)Learn.ok(w);else Learn.bad(w)}}}
+    if(sub==='s'){var G=sciBank(),l=sciPool(G.mc,{}),wk=sciWeak(l),src=wk.length&&Math.random()<.35?wk:l,s=src[rand(src.length)];
+      var os=s.tf?[{h:'⭕ 對',ok:!!s.a},{h:'❌ 錯',ok:!s.a}]:shuffle([{h:esc(s.a),ok:true}].concat(s.w.slice(0,3).map(function(x){return {h:esc(x),ok:false}})));
+      return {sub:'s',key:'s'+s.id,tf:!!s.tf,ask:(s.i&&SIMG[s.i]?'<img class="tdqimg" src="'+SIMG[s.i]+'" alt="">':'')+(s.tf?'<span class="tdkind">是非題</span>':'')+'<span class="tdqt">'+esc(s.q)+'</span>',opts:os,
+        ans:s.tf?(s.a?'對':'錯'):s.a,why:s.x||'',mark:function(ok){Learn.sci(s.id,ok)}}}
+    var w2=Learn.pick(poolW()),rev=Math.random()<(tier()>=2?.6:.35),ws=[w2].concat(others(w2,3)).filter(function(x){return x});
+    return {sub:'e',key:'e'+w2[0],speak:w2[0],rev:rev,
+      ask:rev?'<span class="tdemo">'+w2[1]+'</span><span class="tdqt">「'+esc(w2[2])+'」的英文是？</span>':'<span class="tdqt">哪一個是 <b class="en tdbig">'+esc(w2[0])+'</b>？</span>',
+      opts:shuffle(ws).map(function(x){return {h:rev?'<span class="en">'+esc(x[0])+'</span>':'<span class="tdemo s">'+x[1]+'</span>',ok:x[0]===w2[0]}}),
+      ans:rev?w2[0]:w2[1]+' '+w2[2],why:w2[0]+' = '+w2[2],mark:function(ok){if(ok)Learn.ok(w2);else Learn.bad(w2)}}}
   function sciBank(){return SCI.g[egrade]||SCI.g['三']}
   function sciSh(R,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(R()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
   function sciImg(k,cls){return SIMG[k]?'<img class="'+(cls||'sci-i')+'" src="'+SIMG[k]+'" alt="">':''}
@@ -5704,9 +5726,31 @@ if(window.English25){
  GAMES.forEach(function(g){if(g.id==='tower'){g.d='雲端魔法塔、三段拼字挑戰、每四層一個檢查點。';g.how='單人小機陪練，逐步從缺字母挑戰完整拼字；雙人連線競速登頂。';}if(g.id==='shoot'){g.d='聽音找圖、四圖辨識與聽音選字，專心練習英文聽力。';g.how='點氣球發射泡泡；需要時可重聽英文、看提示，三段挑戰逐步進階。';}});
 }
 /* ENGLISH_V25_END */
-  return {map:map,stop:stop,STG:STG,WORLDS:WORLDS,ft:ft,menu:menu,st:stPlay,mb:mbPlay,MB_G:MB_G,mbQs:mbQs};
+  return {map:map,stop:stop,STG:STG,WORLDS:WORLDS,ft:ft,menu:menu,st:stPlay,mb:mbPlay,MB_G:MB_G,mbQs:mbQs,tdQ:tdQ};
 })();
 GAME_FN.obby=function(g){OB.map(g)};STN.forEach(function(s){GAME_FN[s.id]=function(g){stMenu(g)}});['kart','shoot','meteor','tug','tower','boss','diner','mbingo','msnake','mbond','mcmp','scisprint','scisort','sciorder','scimatch'].forEach(function(id){GAME_FN[id]=function(g){OB.menu(g)}});
+/* ========== 魔法城堡保衛戰（v43）：塔防。答對題目換魔法石、蓋魔法塔擋搗蛋怪。程式在 assets/v43/td.js，第一次玩才載入 ========== */
+(function(){
+  var TDV='1.0.0',TDG=[['td_e','en','英文'],['td_m','math','數學'],['td_s','sci','自然']],ld=0,wait=[];
+  PIC.td='assets/v43/cover-td.webp';MATH_IDS.td_m=1;SCI_IDS.td_s=1;
+  TDG.forEach(function(x){GAMES.push({id:x[0],sub:x[1]==='en'?undefined:x[1],cls:'gtd feat',img:'td',tag:'NEW',zh:'魔法城堡保衛戰',en:'Castle Defense',
+    d:'答對'+x[2]+'題目換魔法石，蓋魔法塔擋住搗蛋怪，保護城堡！'});MUSIC_G[x[0]]='boss';GAME_FN[x[0]]=function(g){tdOpen(g,x[1])}});
+  function load(cb){if(window.TD)return cb();wait.push(cb);if(ld)return;ld=1;var sc=document.createElement('script');sc.src='assets/v43/td.js?v='+TDV;
+    sc.onload=function(){var w=wait;wait=[];w.forEach(function(f){f()})};
+    sc.onerror=function(){ld=0;wait=[];gBody.innerHTML='<p class="empty">城堡載入失敗，請檢查網路後再試一次。</p>'};document.head.appendChild(sc)}
+  function tdOpen(g,sub){shell(g.zh);curGame=g.id;var T=tierOf(curGame);document.body.dataset.tier=T;
+    $('#gTitle').textContent=g.zh+'・'+egrade+'年級'+(tierSub(curGame)&&isKid()?'・★'+TNAME[T]:'');
+    gBody.innerHTML='<div class="tdload">🏰 城堡準備中…</div>';
+    load(function(){if(curGame!==g.id||gPlay.hidden)return;TD.start(gBody,api(g,sub))})}
+  function api(g,sub){var s=sub==='math'?'m':sub==='sci'?'s':'e';return {sub:s,grade:egrade,kid:isKid(),reduced:REDUCED,tier:tierOf(g.id),
+    q:function(seen){return OB.tdQ(s,seen)},
+    review:function(n){if(!isKid()||!PGX||!PGX.dueReview)return [];var a=PGX.dueReview(who,9),mine=a.filter(function(x){return x.sub===s});return mine.concat(a.filter(function(x){return x.sub!==s})).slice(0,n)},
+    rvAnswer:function(it,ok){if(PGX&&PGX.rvAnswer)PGX.rvAnswer(who,it.sub,it.key,ok)},
+    award:function(n){award(n)},sfx:sfx,say:say,confetti:confetti,
+    speak:function(w){try{if(muted||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},
+    alive:function(){return curGame===g.id&&!gPlay.hidden},
+    finish:function(o){o.replay=function(){startGame(g)};finish(o)}}}
+})();
 /* 九九乘法表：看表複習，點一下會用中文唸出來 */
 GAME_FN.ttab=function(g){
   var n=2;shell(g.zh);$('#gTitle').textContent=g.zh;
