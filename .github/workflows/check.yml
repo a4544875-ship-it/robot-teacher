@@ -1,0 +1,16 @@
+# 奇蹟知識島：每次推上 GitHub 自動檢查（失敗只會顯示紅色叉叉並寄通知，不會擋住網站上線）
+name: 自動檢查
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 離線快取清單
+        run: node tools/check-sw.cjs
+      - name: 單檔版（robot-teacher.html）有沒有跟著重新建置
+        run: |
+          python3 tools/build-artifact.py
+          git diff --exit-code --stat robot-teacher.html || { echo "robot-teacher.html 過期了：請跑 python3 tools/build-artifact.py 再 commit"; exit 1; }

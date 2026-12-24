@@ -27,46 +27,40 @@ function unlock(){if(unlocked)return;unlocked=true;try{var u=new SpeechSynthesis
 ['pointerdown','touchend','keydown','click'].forEach(function(ev){document.addEventListener(ev,unlock,{capture:true,passive:true})});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)try{ss.resume()}catch(e){}});})();</script>
 <link rel="stylesheet" href="assets/expansion-v4.css?v=4.1.0">
-<script src="assets/v23/adventure.js?v=23.0.0"></script>
-<script src="assets/v23/questions.js?v=23.0.0"></script>
-<script src="assets/velocity-v4.js?v=23.0.0"></script>
-<script src="assets/math-v4.js?v=23.1.0"></script>
-<script src="assets/v21/music.js?v=21.0.0"></script>
+
+
+
+
 <link rel="stylesheet" href="assets/v8/family.css?v=8.3.1">
-<script src="assets/v8/family.js?v=8.3.1"></script>
 <link rel="stylesheet" href="assets/v9/lab.css?v=9.1.0">
-<script src="assets/v9/lab-bank.js?v=9.2.0"></script>
-<script src="assets/v9/lab-bank-g2.js?v=9.2.0"></script>
-<script src="assets/v9/lab-bank-g4.js?v=9.2.0"></script>
-<script src="assets/v9/lab-studio.js?v=23.0.0"></script>
-<script src="assets/v9/lab.js?v=23.1.0"></script>
-<script src="assets/v10/progress.js?v=16.6.0"></script>
-<script src="assets/v11/esk.js?v=11.2.0"></script>
-<script src="assets/v12/tutor.js?v=12.1.0"></script>
-<script src="assets/v13/parent.js?v=16.5.0"></script>
-<script src="assets/v14/care.js?v=14.1.0"></script>
-<script src="assets/v15/social.js?v=27.4.0"></script>
-<script src="assets/v29/community-core.js?v=31.0.0"></script>
-<script src="assets/v31/community-host.js?v=31.0.0"></script>
-<script src="assets/v41/frame-budget.js?v=41.0.0"></script>
-<script src="assets/v15/adv.js?v=41.2.0"></script>
-<script src="assets/v15/town.js?v=40.0.0"></script>
-<script src="assets/v16/expert-sci.js?v=16.3.0"></script>
-<script src="assets/v16/expert-soc.js?v=16.3.0"></script>
-<script src="assets/v16/expert-en.js?v=16.3.0"></script>
-<script src="assets/v17/cover.js?v=17.0.0"></script>
-<script src="assets/v18/gate.js?v=18.5.0"></script>
-<script src="assets/mobile-magic/ui.js?v=4.4.0"></script>
-<script src="assets/habitat/scene.js?v=1.2.0"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <link rel="stylesheet" href="assets/v23/adventure.css?v=23.0.0">
 <link rel="stylesheet" href="assets/v24/map.css?v=24.0.0">
 <link rel="stylesheet" href="assets/v25/english.css?v=25.0.0">
 <link rel="stylesheet" href="assets/v25/carnival.css?v=25.0.0">
-<script src="assets/v25/english.js?v=32.0.0"></script>
 <link rel="stylesheet" href="assets/v26/science.css?v=26.0.0">
-<script src="assets/v26/science-core.js?v=26.0.0"></script>
-<script src="assets/v36/explorations.js?v=36.1.0"></script><script src="assets/v36/circuit.js?v=36.0.0"></script><link rel="stylesheet" href="assets/v36/circuit.css?v=36.0.0"><script src="assets/v26/science.js?v=36.0.0"></script>
-<script src="assets/v24/core.js?v=24.0.1"></script>
+<link rel="stylesheet" href="assets/v36/circuit.css?v=36.0.0">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&family=Huninn&family=Andika:wght@400;700&display=swap">
 <style>
 /* 機器人老師 — 小學家教 + 英文遊戲樂園。手機優先的單畫面 App。
@@ -733,6 +727,8 @@ body{background-image:url(assets/img/css-x-68d164e09c.webp);background-size:cove
 
 /* 進入畫面：星空背景＋半透明角色卡 */
 #gate{background:#e9e4fb url(assets/img/css-x-99abc49ab2.webp) center/cover no-repeat}
+/* 程式還沒載完前，先顯示封面城堡圖（程式畫好封面後 #gate 就不是空的，這條自動失效） */
+#gate.boot:empty{background:#7fb8f2 url(assets/v17/cover/bg.webp) center/cover no-repeat}
 #gate h1{color:#fff;text-shadow:0 2px 10px rgba(80,60,160,.55);font-size:30px}#gate .sub{color:#2a2d5a;font-weight:700}
 .kidcard,.kidcard.ren,.kidcard.de{background:rgba(255,255,255,.8);border-radius:20px;box-shadow:0 10px 20px rgba(0,0,0,.1);border-left:8px solid var(--kc,var(--sky));padding:12px 14px;gap:12px;transition:transform .12s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .kidcard:active{transform:scale(1.05);box-shadow:0 14px 26px rgba(0,0,0,.16)}@media (hover:hover){.kidcard:hover{transform:scale(1.03)}}
@@ -1473,7 +1469,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 @media (prefers-reduced-motion:reduce){.rt-exit,.rt-next button{transition:none!important;animation:none!important}}
 </style>
 <link rel="stylesheet" href="assets/island-v2.css?v=2.0.0">
-<link rel="stylesheet" href="assets/english-premium-v3.css?v=3.0.0"><link rel="stylesheet" href="assets/v35/diner.css?v=35.0.0"><script src="assets/v35/diner-learning.js?v=35.0.0"></script>
+<link rel="stylesheet" href="assets/english-premium-v3.css?v=3.0.0"><link rel="stylesheet" href="assets/v35/diner.css?v=35.0.0">
 <link rel="stylesheet" href="assets/mobile-magic/theme.css?v=4.4.0">
 <link rel="stylesheet" href="assets/habitat/scene.css?v=1.2.0">
 <link rel="stylesheet" href="assets/community/ui.css?v=1.0.0">
@@ -1482,7 +1478,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <style>.dyq[role=button]:active{transform:scale(.99)}.rt-currency{font-size:12px;line-height:1.6;color:#5b6b82;margin:8px 2px 0}.rt-rank-fold{margin:8px 0;border:1px solid #d8e4f1;border-radius:14px;background:#ffffffd9;padding:4px 12px}.rt-rank-fold summary{cursor:pointer;font-weight:800;padding:10px 2px;min-height:44px;display:flex;align-items:center}.rt-nextstep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:12px;border:1px solid #d7bf84;border-radius:16px;background:linear-gradient(120deg,#fffaf0,#edf6ff)}.rt-nextstep button{min-height:46px;border:1px solid #c7a45e;border-radius:12px;padding:8px 14px;background:#fff;font-weight:800;cursor:pointer}/* v130 全部優化 *//* v129 其他優化：彩帶不擋字、橫幅圖示不遮字、頂部列手機更精簡、地圖標籤不截斷 */#fx{z-index:40!important}.cf{width:8px;height:11px;opacity:.9}.hero .big{flex:none}.hero>span:last-child{min-width:0}.hero b{white-space:normal}.sp .sl{font-style:normal;font-size:11px;font-weight:900;opacity:.85;margin-right:2px}.gbar{position:relative;z-index:5}@media(max-width:640px){.top{gap:6px;padding:4px 8px 2px}.mascot{width:40px;height:40px}.speech{font-size:13.5px;line-height:1.35;padding:6px 10px}.hero{padding:10px 12px}.hero .big{font-size:34px}.hero .big .ic{width:46px;height:46px}}</style>
 <link rel="stylesheet" href="assets/word-island-v4.css?v=4.1.0">
 <link rel="stylesheet" href="assets/v15/adv-premium.css?v=1.1.0"><link rel="stylesheet" href="assets/v38/lion-polish.css?v=38.0.0"><link rel="stylesheet" href="assets/v41/play.css?v=41.2.0">
-<script src="assets/polish/experience.js?v=1.2.0"></script>
+
 
 
 <header class="top">
@@ -1563,9 +1559,46 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
   <button class="tab" role="tab" id="tab_rec" aria-selected="false" data-tab="rec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span id="recTabLabel">我的紀錄</span></button>
   <button class="tab" role="tab" id="tab_chat" aria-selected="false" data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10h7"/></svg><span>問老師</span></button>
 </nav>
-<div id="gate" role="dialog" aria-label="選擇帳號"></div>
+<div id="gate" class="boot" role="dialog" aria-label="選擇帳號"></div>
 <div id="fx" aria-hidden="true"></div>
-
+<!-- 外部程式移到畫面內容之後：先畫出畫面，再載入程式（執行順序與原本相同） -->
+<script src="assets/v23/adventure.js?v=23.0.0"></script>
+<script src="assets/v23/questions.js?v=23.0.0"></script>
+<script src="assets/velocity-v4.js?v=23.0.0"></script>
+<script src="assets/math-v4.js?v=23.1.0"></script>
+<script src="assets/v21/music.js?v=21.0.0"></script>
+<script src="assets/v8/family.js?v=8.3.1"></script>
+<script src="assets/v9/lab-bank.js?v=9.2.0"></script>
+<script src="assets/v9/lab-bank-g2.js?v=9.2.0"></script>
+<script src="assets/v9/lab-bank-g4.js?v=9.2.0"></script>
+<script src="assets/v9/lab-studio.js?v=23.0.0"></script>
+<script src="assets/v9/lab.js?v=23.1.0"></script>
+<script src="assets/v10/progress.js?v=16.6.0"></script>
+<script src="assets/v11/esk.js?v=11.2.0"></script>
+<script src="assets/v12/tutor.js?v=12.1.0"></script>
+<script src="assets/v13/parent.js?v=16.5.0"></script>
+<script src="assets/v14/care.js?v=14.1.0"></script>
+<script src="assets/v15/social.js?v=27.4.0"></script>
+<script src="assets/v29/community-core.js?v=31.0.0"></script>
+<script src="assets/v31/community-host.js?v=31.0.0"></script>
+<script src="assets/v41/frame-budget.js?v=41.0.0"></script>
+<script src="assets/v15/adv.js?v=41.2.0"></script>
+<script src="assets/v15/town.js?v=40.0.0"></script>
+<script src="assets/v16/expert-sci.js?v=16.3.0"></script>
+<script src="assets/v16/expert-soc.js?v=16.3.0"></script>
+<script src="assets/v16/expert-en.js?v=16.3.0"></script>
+<script src="assets/v17/cover.js?v=17.0.0"></script>
+<script src="assets/v18/gate.js?v=18.5.0"></script>
+<script src="assets/mobile-magic/ui.js?v=4.4.0"></script>
+<script src="assets/habitat/scene.js?v=1.2.0"></script>
+<script src="assets/v25/english.js?v=32.0.0"></script>
+<script src="assets/v26/science-core.js?v=26.0.0"></script>
+<script src="assets/v36/explorations.js?v=36.1.0"></script>
+<script src="assets/v36/circuit.js?v=36.0.0"></script>
+<script src="assets/v26/science.js?v=36.0.0"></script>
+<script src="assets/v24/core.js?v=24.0.1"></script>
+<script src="assets/v35/diner-learning.js?v=35.0.0"></script>
+<script src="assets/polish/experience.js?v=1.2.0"></script>
 <script>
 (function(){
 "use strict";
@@ -1724,14 +1757,13 @@ var Store=(function(){
     // Claude Artifact 的 db 能力優先；不在 Artifact 裡（例如開源版自架的 Firebase）時，
     // 退回使用 window.__rtFirestore（由外層頁面的 <script> 視需要注入，與 Artifact db 介面相容）。
     var p=(window.claude&&typeof window.claude.use==='function')?window.claude.use('db'):Promise.resolve(null);
-    p.then(function(d){
-      if(!d)d=window.__rtFirestore||null;
-      if(!d){pinLoaded=true;warn('目前沒有連上雲端，分數與紀錄只存在這台裝置。');emit();return}
+    function waitFb(){if(window.__rtFirestore||!window.__rtFbReady)return Promise.resolve(window.__rtFirestore||null);
+      return Promise.race([window.__rtFbReady,new Promise(function(r){setTimeout(function(){r(null)},15000)})])}
+    function offline(){pinLoaded=true;warn('目前沒有連上雲端，分數與紀錄只存在這台裝置。');emit()}
+    p.catch(function(){return null}).then(function(d){return d||waitFb()}).then(function(d){
+      if(!d){offline();return}
       wireDb(d);
-    }).catch(function(){
-      if(window.__rtFirestore){wireDb(window.__rtFirestore);return}
-      pinLoaded=true;warn('目前沒有連上雲端，分數與紀錄只存在這台裝置。');emit();
-    });
+    }).catch(function(){offline()});
   }
   function scheduleFlush(){clearTimeout(flushT);flushT=setTimeout(flushKids,700)}
   /* 每次改動都蓋上時間版本 rev，並立刻存到本機：重新整理時，比雲端新的本機資料不會被舊的雲端資料蓋掉 */
@@ -2102,7 +2134,7 @@ function others(w,n){return shuffle(WORDS.filter(function(x){return x[3]<=tier()
 var NO_PHOTO_WORDS={red:1,blue:1,green:1,yellow:1,purple:1};
 var WIKI_TITLE_OVERRIDE={pig:'Domestic pig',cow:'Cattle',bee:'Bee',egg:'Egg (food)',cup:'Mug',box:'Box',key:'Key (lock)',hand:'Hand',bed:'Bed',ball:'Ball',bike:'Bicycle',boat:'Boat',foot:'Human foot',nose:'Human nose',door:'Door',window:'Window',chair:'Chair',water:'Water',grass:'Grass',snow:'Snow',cloud:'Cloud',rain:'Rain',moon:'Moon',sun:'Sun',star:'Star',bridge:'Bridge',river:'River',school:'School',family:'Family',friend:'Friendship',music:'Music',money:'Banknote',candy:'Candy',juice:'Juice',robot:'Robot',ghost:'Ghost',present:'Gift',telephone:'Telephone',calendar:'Calendar',scissors:'Scissors',camera:'Camera',guitar:'Guitar',castle:'Castle',vegetable:'Vegetable',dictionary:'Dictionary',environment:'Natural environment',electricity:'Electricity',universe:'Universe',volcano:'Volcano',triangle:'Triangle',telescope:'Telescope',medicine:'Medication',treasure:'Buried treasure',passport:'Passport',satellite:'Satellite',mosquito:'Mosquito',helicopter:'Helicopter',frog:'Frog',pen:'Pen',kite:'Kite',hat:'Cap (headwear)'};
 var LOCAL_ART={airplane:1,apple:1,astronaut:1,bag:1,ball:1,banana:1,bed:1,bee:1,bike:1,bird:1,black:1,blue:1,boat:1,book:1,box:1,bread:1,breakfast:1,bridge:1,brown:1,burger:1,butterfly:1,cake:1,calendar:1,camera:1,candy:1,car:1,carrot:1,castle:1,cat:1,chair:1,cheese:1,clock:1,cloud:1,computer:1,cow:1,crocodile:1,cup:1,dictionary:1,dinosaur:1,dog:1,dolphin:1,donut:1,door:1,duck:1,egg:1,electricity:1,elephant:1,environment:1,family:1,firefighter:1,fish:1,flower:1,foot:1,friend:1,fries:1,frog:1,ghost:1,giraffe:1,gold:1,grape:1,grass:1,gray:1,green:1,guitar:1,hand:1,hat:1,heart:1,helicopter:1,horse:1,hospital:1,hotdog:1,juice:1,kangaroo:1,key:1,kite:1,library:1,medicine:1,milk:1,money:1,monkey:1,moon:1,mosquito:1,mountain:1,music:1,nose:1,octopus:1,orange:1,panda:1,passport:1,pen:1,pencil:1,penguin:1,pig:1,pineapple:1,pink:1,pizza:1,present:1,purple:1,rabbit:1,rain:1,rainbow:1,red:1,restaurant:1,river:1,robot:1,satellite:1,school:1,scientist:1,scissors:1,sheep:1,silver:1,smile:1,snake:1,snow:1,star:1,strawberry:1,sun:1,supermarket:1,telephone:1,telescope:1,tiger:1,toast:1,train:1,treasure:1,tree:1,triangle:1,umbrella:1,universe:1,vegetable:1,volcano:1,water:1,watermelon:1,white:1,window:1,yellow:1};
-function artico(path){return '<img class="artico" src="assets/art/'+path+'.svg" alt="" loading="lazy">'}
+function artico(path){return '<img class="artico" src="assets/art/'+path+'.webp" alt="" loading="lazy">'}
 /* ---- 3D 圖示取代 emoji：216 張金藍 3D 圖（單字 72＋圖示 144），入口圖不換 ---- */
 var EMOJI_ART={"🏆": "reward-trophy", "⭐": "reward-star", "👑": "reward-crown", "🏅": "reward-medal", "💎": "reward-gem", "🎁": "reward-gift", "🔥": "reward-flame", "🪙": "reward-coin", "🎖️": "reward-badge", "🐶": "animal-dog", "🐱": "animal-cat", "🐰": "animal-rabbit", "🐼": "animal-panda", "🦊": "animal-fox", "🦁": "animal-lion", "🦉": "animal-owl", "🐢": "animal-turtle", "🐳": "animal-whale", "🐺": "animal-wolf", "🦈": "animal-shark", "🐨": "animal-koala", "🐘": "animal-elephant", "🦒": "animal-giraffe", "🐙": "animal-octopus", "🐸": "animal-frog", "🐝": "animal-bee", "🍎": "fruit-apple", "🍌": "fruit-banana", "🍇": "fruit-grape", "🍊": "fruit-orange", "🍓": "fruit-strawberry", "🍰": "food-cake", "🍪": "food-cookie", "🍦": "food-icecream", "🥛": "food-milk", "🍜": "food-noodle", "🍚": "food-rice", "🥗": "food-salad", "🍲": "food-soup", "🍣": "food-sushi", "🧃": "drink-juice", "🥤": "drink-soda", "🍵": "drink-tea", "🌱": "seedling", "🌿": "plant-leaf", "🌻": "plant-sunflower", "🌹": "plant-rose", "🌷": "garden-tulip", "🌵": "plant-cactus", "🍄": "plant-mushroom", "🎋": "plant-bamboo", "🌸": "plant-flower", "🪴": "garden-pot", "🌰": "garden-seeds", "☀️": "weather-sun", "☁️": "weather-cloud", "🌧️": "weather-rain", "❄️": "weather-snow", "⛈️": "weather-thunder", "🌈": "rainbow-weather", "🏠": "home-house", "🛏️": "home-bed", "🛁": "home-bath", "🛋️": "home-sofa", "💡": "home-lamp", "📬": "home-mailbox", "🏦": "town-bank", "🏥": "town-hospital", "📚": "town-library", "🏫": "town-school", "🏪": "town-shop", "📮": "town-postoffice", "🚉": "town-station", "🛒": "town-market", "🌳": "town-park", "🚗": "transport-car", "🚌": "transport-bus", "🚲": "transport-bike", "⛵": "transport-boat", "✈️": "transport-plane", "🚀": "transport-rocket", "🛵": "transport-scooter", "🚂": "transport-train", "🎈": "transport-balloon", "🧮": "abacus", "➕": "addition", "➖": "subtraction", "✖️": "multiplication", "➗": "division", "📐": "protractor", "📏": "ruler", "⚖️": "scale-balance", "🕐": "clock-math", "🧭": "compass-tool", "🔬": "microscope", "🧪": "test-tube", "🧲": "magnet", "🌡️": "thermometer", "⚛️": "atom", "🦋": "butterfly-science", "🌋": "volcano-science", "🌕": "moon-phase", "🌍": "planet-earth", "🪐": "solar-system", "🧑‍🏫": "job-teacher", "🧑‍⚕️": "job-doctor", "👮": "job-police", "🧑‍🚒": "job-firefighter", "🧑‍🌾": "job-farmer", "🧑‍🍳": "job-chef", "🎨": "job-artist", "🧑‍🚀": "job-astronaut", "🧑‍🔬": "job-scientist", "🔒": "ui-lock", "🔓": "ui-unlock", "▶️": "ui-play", "⏸️": "ui-pause", "🔊": "ui-sound", "🔇": "ui-mute", "✅": "ui-check", "❌": "ui-cross"};
 function artEmojiScan(){
@@ -2127,7 +2159,7 @@ function artEmojiScan(){
       if(bestAt>0)frag.appendChild(document.createTextNode(rest.slice(0,bestAt)));
       var img=document.createElement('img');
       img.className='artico';img.alt=best;img.loading='lazy';
-      img.src='assets/art/icons/'+EMOJI_ART[best]+'.svg';
+      img.src='assets/art/icons/'+EMOJI_ART[best]+'.webp';
       frag.appendChild(img);
       rest=rest.slice(bestAt+best.length);changed=true;
     }
@@ -2144,7 +2176,7 @@ function artEmojiScan(){
 })();
 
 function wordPicHTML(en,emo){
-  if(en&&LOCAL_ART[en])return '<span class="wpic has-img"><img src="assets/art/vocab/'+en+'.svg" alt="" loading="lazy"></span>';
+  if(en&&LOCAL_ART[en])return '<span class="wpic has-img"><img src="assets/art/vocab/'+en+'.webp" alt="" loading="lazy"></span>';
   if(!en||NO_PHOTO_WORDS[en])return '<span class="wpic">'+emo+'</span>';
   return '<span class="wpic" data-wp="'+esc(en)+'">'+emo+'</span>';
 }
@@ -3299,7 +3331,7 @@ var Net=(function(){
   function init(){
     if(inited)return inited;
     var p=(window.claude&&typeof window.claude.use==='function')?window.claude.use('room'):Promise.resolve(null);
-    inited=p.catch(function(){return null}).then(function(r){
+    inited=p.catch(function(){return null}).then(function(r){return (r||window.__rtRTDB||!window.__rtFbReady)?r:window.__rtFbReady.then(function(){return r},function(){return r})}).then(function(r){
       if(r){kind='room';room=r;
         r.onPeers(function(ch){var o={};ch.peers.forEach(function(q){if(q.sameTab||q.kind!=='viewer')return;var d=q.presence&&q.presence.ob;if(d&&typeof d==='object'&&d.c)o[d.c]=d});peers=o;fire()},function(){});
         return true}
