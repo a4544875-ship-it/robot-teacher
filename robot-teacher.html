@@ -3260,13 +3260,17 @@ var Learn=(function(){
   var SO_N={soc:'🏙️ 社會遊戲樂園的一課',socadv:'🦁 小石獅守護家鄉'};
   function socOK(id){try{return PGX&&PGX.grade(id)>=3}catch(e){return false}}
   function mix(x){x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;return x>>>0}
-  function quests(id,d){if(d<'2026-11-15')return questsV1(id,d);var h=mix(hash(id+d)),soc=socOK(id),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}),SO_G=soc?['soc','socadv']:[],all=EN_G.concat(MA_G,SC_G,SO_G),g1=all[h%all.length],
+  /* v147：12/25 起，新遊戲（城堡保衛戰、字母學院、收銀台、廚房實驗室、各數學冒險）也會被抽成「玩一局」任務；當天之前沿用舊清單，免得打亂已經做到一半的任務 */
+  var TDN={td_e:'🏰 魔法城堡保衛戰（英文）',td_m:'🏰 魔法城堡保衛戰（數學）',td_s:'🏰 魔法城堡保衛戰（自然）',td_so:'🏰 魔法城堡保衛戰（社會）'};
+  function quests(id,d){if(d<'2026-11-15')return questsV1(id,d);var NEWQ=d>='2026-12-25',EN_G=NEWQ?EN_G0.concat(['td_e','v2phonics']):EN_G0,MA_G=NEWQ?MA_G0.concat(['v2fraction','v2clock','v2measure','v2bricks','v2cash','td_m']):MA_G0,
+      h=mix(hash(id+d)),soc=socOK(id),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}).concat(NEWQ?['v2kitchen','td_s']:[]),SO_G=soc?(NEWQ?['soc','socadv','td_so']:['soc','socadv']):[],all=EN_G.concat(MA_G,SC_G,SO_G),g1=all[h%all.length],
       u1=MA_G.indexOf(g1)>=0?'math':SC_G.indexOf(g1)>=0?'sci':SO_G.indexOf(g1)>=0?'soc':'en',subs=soc?['en','math','sci','soc']:['en','math','sci'],s2=subs[(h>>>3)%subs.length];
     if(s2===u1)s2=subs[((h>>>3)+1)%subs.length];
     var oth=all.filter(function(g){return g!==g1&&(u1==='en'?EN_G:u1==='math'?MA_G:u1==='sci'?SC_G:SO_G).indexOf(g)<0}),g3=oth[(h>>>5)%oth.length],q3=(h>>>7)%4;
-    function pl(g){if(g==='meteor')g='shoot';return {t:'play',g:g,n:1,txt:SO_N[g]?'玩一局 '+SO_N[g]:'玩一局 '+gname(g)}}
+    function pl(g){if(g==='meteor')g='shoot';return {t:'play',g:g,n:1,txt:SO_N[g]?'玩一局 '+SO_N[g]:TDN[g]?'玩一局 '+TDN[g]:'玩一局 '+gname(g)}}
     var okT={en:'答對 10 題英文',math:'答對 10 題數學',sci:'在自然探險島做對 10 次',soc:'在社會遊戲樂園答對 10 題'};
     return [pl(g1),{t:'ok',s:s2,n:10,txt:okT[s2]},q3===0?{t:'vs',n:1,txt:'跟人連線或跟小機對決一場'}:q3===1&&u1!=='sci'?{t:'star',n:2,txt:'在自然探險島拿到 2 顆星'}:q3===2?{t:'town',n:1,txt:'到家鄉小鎮蓋或升級一棟建築'}:pl(g3)]}
+  var EN_G0=EN_G,MA_G0=MA_G;
   function questsV1(id,d){var h=hash(id+d),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}),all=EN_G1.concat(MA_G,SC_G),g1=all[h%all.length],u1=MA_G.indexOf(g1)>=0?'math':SC_G.indexOf(g1)>=0?'sci':'en',s2=['en','math','sci'][(h>>3)%3],
       oth=u1==='math'?EN_G1.concat(SC_G):u1==='sci'?EN_G1.concat(MA_G):MA_G.concat(SC_G),g3=oth[(h>>5)%oth.length],q3=(h>>7)%3;
     return [{t:'play',g:g1,n:1,txt:'玩一局 '+gname(g1)},{t:'ok',s:s2,n:10,txt:s2==='sci'?'在自然探險島做對 10 次':'答對 10 題'+(s2==='en'?'英文':'數學')},q3===0?{t:'vs',n:1,txt:'跟人連線或跟小機對決一場'}:q3===1&&u1!=='sci'?{t:'star',n:2,txt:'在自然探險島拿到 2 顆星'}:{t:'play',g:g3,n:1,txt:'玩一局 '+gname(g3)}]}
@@ -5816,7 +5820,7 @@ function needExpert(kind,cb){if(window.EXPERT&&EXPERT[kind])return cb();if(EXL[k
     award:function(n){if(s==='o'){var cg=curGame;curGame='soc';try{award(n)}finally{curGame=cg}}else award(n)},sfx:sfx,say:say,confetti:confetti,
     speak:function(w){try{if(muted||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},
     alive:function(){return curGame===g.id&&!gPlay.hidden},muted:function(){return muted},toggleMute:function(){sndBtn.click()},audio:function(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return actx},
-    finish:function(o){o.replay=function(){startGame(g)};if(o.win&&window.RTCny)RTCny.tdWin();finish(o)}}}
+    finish:function(o){o.replay=function(){startGame(g)};if(o.win&&window.RTCny)RTCny.tdWin();Learn.play(g.id);finish(o)}}}
 })();
 /* 九九乘法表：看表複習，點一下會用中文唸出來 */
 GAME_FN.ttab=function(g){
@@ -5880,7 +5884,7 @@ var V2=(function(){
     world(s,'<div class="v2eyebrow"><span>任務 '+(s.index+1)+' / '+s.total+'</span><span>✦ 連續答對 '+s.streak+'</span></div><div class="v2progress"><i style="width:'+(s.index/s.total*100)+'%"></i></div><h2 class="v2question">'+esc(q.title)+'</h2><p class="v2hint">'+esc(q.hint||'觀察一下，再試試看。')+'</p><div id="v2Task"></div><div id="v2Feed" role="status" aria-live="polite"></div>');
   }
   function mark(s,ok){
-    if(s.meta.sub==='en'){if(ok)Learn.ok(s.q.word);else Learn.bad(s.q.word)}
+    if(s.meta.sub==='en'){if(s.q.word){if(ok)Learn.ok(s.q.word);else Learn.bad(s.q.word)}else if(ok)Learn.pt('en')}/* 字母魔法學院的大小寫、開頭字母題沒有單字，也要算進「答對英文」任務 */
     if(s.meta.sub==='sci')Learn.sci(s.q.key||('v2:'+s.meta.id+':'+s.level+':'+s.index),ok);
     if(s.meta.sub==='math'&&ok)Learn.mathok();
   }

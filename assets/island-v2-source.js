@@ -47,7 +47,7 @@ var V2=(function(){
     world(s,'<div class="v2eyebrow"><span>任務 '+(s.index+1)+' / '+s.total+'</span><span>✦ 連續答對 '+s.streak+'</span></div><div class="v2progress"><i style="width:'+(s.index/s.total*100)+'%"></i></div><h2 class="v2question">'+esc(q.title)+'</h2><p class="v2hint">'+esc(q.hint||'觀察一下，再試試看。')+'</p><div id="v2Task"></div><div id="v2Feed" role="status" aria-live="polite"></div>');
   }
   function mark(s,ok){
-    if(s.meta.sub==='en'){if(ok)Learn.ok(s.q.word);else Learn.bad(s.q.word)}
+    if(s.meta.sub==='en'){if(s.q.word){if(ok)Learn.ok(s.q.word);else Learn.bad(s.q.word)}else if(ok)Learn.pt('en')}/* 字母魔法學院的大小寫、開頭字母題沒有單字，也要算進「答對英文」任務 */
     if(s.meta.sub==='sci')Learn.sci(s.q.key||('v2:'+s.meta.id+':'+s.level+':'+s.index),ok);
     if(s.meta.sub==='math'&&ok)Learn.mathok();
   }
