@@ -1,0 +1,17 @@
+# 奇蹟知識島：每次推到 master 自動跑 Lighthouse 體檢（只出報告與警告，不會擋住上線）
+name: Lighthouse 體檢
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 用手機模式體檢首頁
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./.github/lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
