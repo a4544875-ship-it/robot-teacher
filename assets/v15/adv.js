@@ -815,7 +815,9 @@ var p47Actor0=p16Actor;p16Actor=function(g,key,height){var root=p47Actor0(g,key,
   m.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}});
  return root};
 /* 搗蛋怪：小步踏、揮手、尾巴和翅膀；魔王蓄力時會發抖、變大 */
-var p47Animate0=p16Animate;p16Animate=function(actor,dt,g,self){p47Animate0(actor,dt,g,self);var a=actor.userData.p16Actor;if(!a||!a.foe||g.p16.reduced)return;var L=a.foe,t=g.p16.time+(a.seed||(a.seed=Math.random()*9)),boss=g.boss&&g.boss.sp===actor,charge=boss&&g.boss.shoot<.65,w=Math.sin(t*(charge?16:5.2)),b=L.body;
+var p47Animate0=p16Animate;p16Animate=function(actor,dt,g,self){if(self&&g.p47q){g.p47q.step(performance.now(),!g.paused&&!document.hidden);if(g.p47.dome)g.p47.dome.position.copy(g.cam.position);
+  // 檢查點旗子靠鏡頭太近會擋住畫面，先收起來
+  if(g.p38&&g.p38.flags)g.p38.flags.forEach(function(f){var o=f.circle&&f.circle.parent;if(o&&o!==g.sc)o.visible=g.cam.position.z-o.position.z>7.5||g.cam.position.z<o.position.z-1})}p47Animate0(actor,dt,g,self);var a=actor.userData.p16Actor;if(!a||!a.foe||g.p16.reduced)return;var L=a.foe,t=g.p16.time+(a.seed||(a.seed=Math.random()*9)),boss=g.boss&&g.boss.sp===actor,charge=boss&&g.boss.shoot<.65,w=Math.sin(t*(charge?16:5.2)),b=L.body;
  if(b){b.position.y=Math.abs(w)*.035;b.scale.set(1-w*w*.018,1+w*w*.03,1-w*w*.018);b.rotation.z=Math.sin(t*2.6)*.035}
  if(L.legL){L.legL.rotation.x=w*.32;L.legR.rotation.x=-w*.32}
  if(L.armL){var up=charge?-2.2:0;L.armL.rotation.x=up-w*.30;L.armR.rotation.x=up+w*.30;L.armL.rotation.z=-.08-Math.sin(t*2.2)*.10;L.armR.rotation.z=.08+Math.sin(t*2.2)*.10}
@@ -832,6 +834,8 @@ function p47Set(g){return P47Z[g.z.k]||P47Z['3a3']}
 var p47Pav0=p16Pavilion;p16Pavilion=function(g,x,y,z,scale,kind){var root=p47Pav0.apply(this,arguments);if(!p47On())return root;var S=p47Set(g),n=g.p47n=(g.p47n||0)+1,q=kind==='school'?S[0]:S[n%S.length];
  var w=q[2]/5.2;var start=z>-12&&Math.abs(x)<12,side=x<-1?1:x>1?-1:0;if(start){root.position.x+=x<0?-2.6:2.4;root.position.z-=2.5}root.rotation.y=side*(start?.62:.5);
  p47Swap(root,root,q[0],q[1],{w:Math.min(q[2],kind==='school'?7.4:6.4)*(w<.6?.8:1)*(start&&/^(shop|b_|stall)/.test(q[1])?.74:1)});return root};
+/* 新的花和樹叢在 p47World 統一種，舊的不再重複畫 */
+var p47Flower0=p16Flowers;p16Flowers=function(){if(!p47On())return p47Flower0.apply(this,arguments)};
 var p47Tree0=p16Tree;p16Tree=function(g,x,y,z,scale){var root=p47Tree0.apply(this,arguments);if(!p47On())return root;var n=g.p47t=(g.p47t||0)+1,k=/3b2|4b1|4b4|3a1/.test(g.z.k)?['fruit_tree','tree_round','palm']:/3b4|4a1|3a2/.test(g.z.k)?['tree_round','pine_b','tree_round']:['tree_round','fruit_tree','tree_round'],i=k[n%3];
  p47Swap(root,root,'nature',i,{h:3.1+(n%4)*.16,ry:n*1.7});return root};
 /* 家鄉圖片變成立在建築前面的木框告示牌 */
@@ -840,7 +844,11 @@ var p47Bld0=Game.prototype.bld;Game.prototype.bld=function(k,x,y,z,s){var p=p47B
 /* 送信任務的三間房子 */
 var p47House0=Game.prototype.house;Game.prototype.house=function(x,z,col,w,h,d){var g=this,b=p47House0.apply(g,arguments);if(!p47On()||!b.p16Art)return b;var i=g.p47h=(g.p47h||0)+1,q=[['taiwan','shop_a'],['village','house_b'],['taiwan','shop_b']][(i-1)%3],root=b.p16Art,old=root.children.slice();
  global.RT3D.put(root,q[0],q[1],{y:-h/2,z:q[0]==='taiwan'?-.32:-.05,w:q[0]==='taiwan'?3.7:3.7,done:function(){old.forEach(function(c){c.visible=false})}});return b};
-function p47World(g){if(!p47On())return;var p=g.p47={},R=rng(g.seed+47047),RT=global.RT3D,z=g.z.k,city=/3b1|3b3|4b2|4b3/.test(z),fest=/3b2|4a3|4a4/.test(z),mount=/4a1|3b4|4b4|3a2/.test(z);
+function p47World(g){if(!p47On())return;g.p47q=global.RT3D.guard(g.ren,g.sc,{ownRatio:true});
+var p=g.p47={},R=rng(g.seed+47047),RT=global.RT3D,z=g.z.k,city=/3b1|3b3|4b2|4b3/.test(z),fest=/3b2|4a3|4a4/.test(z),mount=/4a1|3b4|4b4|3a2/.test(z);
+ // 霧在 110 就完全遮住了，更遠的本來就看不到，不用再畫
+ var dome=g.p16.skyDome;if(dome&&g.sc.fog&&g.sc.fog.far<=112){dome.geometry.computeBoundingSphere();var dr=dome.geometry.boundingSphere.radius;dome.scale.setScalar(112/dr);p.dome=dome;g.cam.far=124;g.cam.updateProjectionMatrix()}
+ 
  // 家鄉幣：三個零件的批次只留一個，換成有星星的金幣
  var cb=g.p16.coinBatches;if(cb&&cb.length>2)RT.preload('items').then(function(){var it=RT.get('items','coin');if(!it||!g.alive)return;var o=cb[2].m;o.geometry=it.geo.clone();o.geometry.type='rt3d:coin';o.geometry.scale(1.38,1.38,1.6);o.material=RT.mat().clone();o.material.roughness=.35;o.material.metalness=.25;cb[0].m.visible=cb[1].m.visible=false});
  // 路線兩旁：花、石頭、路燈；全部在可走的範圍外

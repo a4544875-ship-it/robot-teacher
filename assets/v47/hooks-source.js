@@ -6,6 +6,8 @@ if(window.RT3D){
   if(identity){RT3D.skin(m,cfg&&cfg.id||'adv',{scale:.66});return m}
   if(col===0x8d6cf2){var old=m.g.children.filter(function(c){return !c.isSprite});RT3D.put(m.g,'bot','bot',{h:1.62,done:function(){old.forEach(function(c){c.visible=false})}});RT3D.alive(m.g);return m}
   RT3D.skin(m,'red',{scale:.66});return m};
+ /* 飛車、爬塔、射擊場：裝置跟不上時自動減輕畫面 */
+ var v47Tick0=v3Tick;v3Tick=function(a,dt){v47Tick0(a,dt);if(!a.q47)a.q47=RT3D.guard(a.rd,a.sc);a.q47.step(performance.now(),!a.over&&!document.hidden)};
  /* 闖關成功：角色歡呼 */
  var v47End0=arcEnd;arcEnd=function(a,o){v47End0(a,o);var h=a&&a.v25&&a.v25.hero&&a.v25.hero.hero;if(h&&o.win!==false)h.once('Cheer',6)};
  /* 連線闖關用的浮島：樹和城堡（模型先載好才用，沒載好就用原本的） */

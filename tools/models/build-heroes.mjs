@@ -1,8 +1,8 @@
 // 把雕塑好的頭接到 KayKit Adventurers (CC0) 的身體與骨架，重新配色，輸出 16 個冒險家與共用動作檔。
 // 用法：node build-heroes.mjs <packs 資料夾> <heads 資料夾> <輸出資料夾>
 import {NodeIO,Document} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';
-import {weld,quantize,prune,dedup,resample,meshopt} from '@gltf-transform/functions';import {MeshoptEncoder} from 'meshoptimizer';import sharp from 'sharp';import fs from 'fs';
-const [,,PACKS,HEADS,OUT]=process.argv;await MeshoptEncoder.ready;
+import {weld,quantize,prune,dedup,resample,meshopt} from '@gltf-transform/functions';import {MeshoptEncoder,MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';import fs from 'fs';
+const [,,PACKS,HEADS,OUT]=process.argv;await MeshoptEncoder.ready;await MeshoptSimplifier.ready;
 const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder});
 const SRC=PACKS+'/KayKit-Character-Pack-Adventures-1.0/addons/kaykit_character_pack_adventures/Characters/gltf/';
 const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
@@ -53,14 +53,15 @@ for(const [id,A]of Object.entries(AV)){
     if(skinned){const j=J.getElement(i,[]),w=Wt.getElement(i,[]);jo.push(...j.map((x,k)=>w[k]>0?idxOf(jointsS[x]):0));we.push(...w)}else{jo.push(bone,0,0,0);we.push(1,0,0,0)}}
    const I=p.getIndices();for(let i=0;i<I.getCount();i++)ind.push(base+I.getScalar(i))}}
  const hd=await io.read(`${HEADS}/head_${id}.glb`);const hb=jointsD.findIndex(j=>j.getName()==='head');
- for(const m of hd.getRoot().listMeshes())for(const p of m.listPrimitives()){const base=pos.length/3,P=p.getAttribute('POSITION'),N=p.getAttribute('NORMAL'),C=p.getAttribute('COLOR_0');for(let i=0;i<P.getCount();i++){pos.push(...P.getElement(i,[]));nor.push(...N.getElement(i,[]));colr.push(...C.getElement(i,[]).slice(0,3));jo.push(hb,0,0,0);we.push(1,0,0,0)}const I=p.getIndices();for(let i=0;i<I.getCount();i++)ind.push(base+I.getScalar(i))}
+ for(const m of hd.getRoot().listMeshes())for(const p of m.listPrimitives()){const base=pos.length/3,P=p.getAttribute('POSITION'),N=p.getAttribute('NORMAL'),C=p.getAttribute('COLOR_0');for(let i=0;i<P.getCount();i++){pos.push(...P.getElement(i,[]));nor.push(...N.getElement(i,[]));colr.push(...C.getElement(i,[]).slice(0,3));jo.push(hb,0,0,0);we.push(1,0,0,0)}const I=p.getIndices(),n=P.getCount(),at=new Float32Array(n*6),nn=N.getArray(),cc=C.getArray();for(let i=0;i<n;i++)for(let k=0;k<3;k++){at[i*6+k]=nn[i*3+k];at[i*6+3+k]=Math.sqrt(cc[i*3+k])}
+  const src=Uint32Array.from({length:I.getCount()},(_,i)=>I.getScalar(i));const [o]=MeshoptSimplifier.simplifyWithAttributes(src,P.getArray(),3,at,6,[.25,.25,.25,1.2,1.2,1.2],null,Math.floor(src.length/3*.6)*3,.05,[]);for(const i of o)ind.push(base+i)}
  const acc=(a,t,T=Float32Array)=>doc.createAccessor().setType(t).setArray(new T(a)).setBuffer(buf);
  const mat=doc.createMaterial('vc').setRoughnessFactor(.72).setMetallicFactor(0);
  const c16=doc.createAccessor().setType('VEC3').setNormalized(true).setArray(Uint16Array.from(colr,x=>Math.round(Math.min(1,Math.max(0,x))*65535))).setBuffer(buf);
  const prim=doc.createPrimitive().setMaterial(mat).setIndices(acc(ind,'SCALAR',Uint32Array)).setAttribute('POSITION',acc(pos,'VEC3')).setAttribute('NORMAL',acc(nor,'VEC3')).setAttribute('COLOR_0',c16).setAttribute('JOINTS_0',acc(jo,'VEC4',Uint8Array)).setAttribute('WEIGHTS_0',acc(we,'VEC4'));
  const skin=doc.createSkin('skin').setInverseBindMatrices(acc(ibm,'MAT4')).setSkeleton(rig);jointsD.forEach(j=>skin.addJoint(j));
  scene.addChild(doc.createNode('hero').setMesh(doc.createMesh('hero').addPrimitive(prim)).setSkin(skin));
- await doc.transform(weld(),quantize({quantizePosition:14,quantizeNormal:8,quantizeWeight:8,pattern:/^(POSITION|NORMAL|WEIGHTS_0)$/}),meshopt({encoder:MeshoptEncoder,level:'medium'}));
+ await doc.transform(prune({keepAttributes:true}),weld(),quantize({quantizePosition:14,quantizeNormal:8,quantizeWeight:8,pattern:/^(POSITION|NORMAL|WEIGHTS_0)$/}),meshopt({encoder:MeshoptEncoder,level:'medium'}));
  await io.write(`${OUT}/hero-${id}.glb`,doc);
  if(id==='adv'){ // 共用動作
   const ad=new Document(),ab=ad.createBuffer(),as=ad.createScene('a'),nm=new Map();

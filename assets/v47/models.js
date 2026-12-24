@@ -4,7 +4,7 @@
    - 來源與授權見 assets/v47/CREDITS.md（KayKit、Kenney：CC0；小石獅、搗蛋怪、動物、車子、台灣建築：本專案自製）。 */
 (function(root){
 'use strict';
-var BASE=(document.currentScript&&document.currentScript.src||'assets/v47/models.js').replace(/[^\/]*$/,''),VER='47.0.0';
+var BASE=(document.currentScript&&document.currentScript.src||'assets/v47/models.js').replace(/[^\/]*$/,''),VER='47.1.0';
 var libs=null,files={},packs={},T=null;
 function script(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){no(new Error('load '+src))};document.head.appendChild(s)})}
 function ready(){T=root.THREE;if(!T)return Promise.reject(new Error('no three'));
@@ -15,6 +15,8 @@ function parse(name){return ready().then(function(){return buffer(name)}).then(f
 /* ---- 場景物件包：每個物件一個幾何，全部共用同一個頂點色材質 ---- */
 var shared=null;
 function mat(){if(!shared){shared=new T.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0});shared.userData.wiLinear=shared.userData.p16Linear=1;shared.userData.rt3d=1}return shared}
+/* 小東西和天上的東西不算陰影：看不太出來，但手機省很多 */
+var FLAT=/^(flower|bush|cloud|balloon|rock_[abc]|lily|reed|path_|skylantern|coin|citybush|mountain|hill|crystal)/;
 /* 雲從下面看也要是亮的 */
 var cloudM=null;function pick(o,name){if(o.mat)return o.mat;if(!/^cloud/.test(name||''))return mat();if(!cloudM){cloudM=new T.MeshStandardMaterial({color:0xffffff,roughness:1,emissive:0xdfeefa,emissiveIntensity:.42});cloudM.userData.wiLinear=cloudM.userData.p16Linear=1}return cloudM}
 function num(a){var arr=a.isInterleavedBufferAttribute?a.data.array:a.array;return !a.normalized?1:arr instanceof Int8Array?1/127:arr instanceof Uint8Array?1/255:arr instanceof Int16Array?1/32767:arr instanceof Uint16Array?1/65535:1}
@@ -27,7 +29,7 @@ function pack(name){return packs[name]||(packs[name]=parse(name).then(function(g
     g.scene.children.forEach(function(top){var it=P.items[top.name]=build(top,name+'/'+top.name);it.name=top.name});P.ready=true;return P}).catch(function(e){delete packs[name];throw e}))}
 function build(node,key){var it={t:node.position.clone(),kids:[],geo:node.isMesh?bake(node,key):null,user:node.userData||{}};
   node.children.forEach(function(c){var k=build(c,key+'/'+c.name);k.name=c.name;it.kids.push(k)});return it}
-function make(it,o){o=o||{};var n=it.geo?new T.Mesh(it.geo,pick(o,it.name)):new T.Group();n.name=it.name||'';if(it.geo){n.castShadow=o.shadow!==false;n.receiveShadow=true;n.userData.rt3d=1}
+function make(it,o){o=o||{};var n=it.geo?new T.Mesh(it.geo,pick(o,it.name)):new T.Group();n.name=it.name||'';if(it.geo){n.castShadow=o.shadow!==false&&!FLAT.test(it.name||'');n.receiveShadow=true;n.userData.rt3d=1}
   it.kids.forEach(function(k){var c=make(k,o);c.position.copy(k.t);n.add(c)});return n}
 /* 指定 w（寬）或 h（高）時，自動換算大小 */
 function box(it){if(it.box)return it.box;var b=new T.Box3();(function go(n,v){v=v.clone().add(n===it?new T.Vector3():n.t);if(n.geo)b.union(n.geo.boundingBox.clone().translate(v));n.kids.forEach(function(k){go(k,v)})})(it,new T.Vector3());return it.box=b}
@@ -39,7 +41,14 @@ function put(parent,pk,item,o){o=o||{};var g=new T.Group();g.position.set(o.x||0
 var now={};
 /* 大量重複的東西（樹、石頭、花）：一種模型只畫一次 */
 function scatter(parent,pk,item,list,o){o=o||{};var h=new T.Group();h.userData.rt3d=1;parent.add(h);if(!list.length)return h;
-  function fill(P){var it=P.items[item];if(!it||!it.geo){console.warn('no model',pk,item);return}var b=box(it),k=o.w?o.w/(b.max.x-b.min.x):o.h?o.h/(b.max.y-b.min.y):1;var m=new T.InstancedMesh(it.geo,pick(o,item),list.length),d=new T.Object3D();list.forEach(function(q,i){d.position.set(q[0],q[1],q[2]);d.rotation.set(0,q[4]||0,0);var s=q[3]===undefined?1:q[3];if(typeof s==='number')d.scale.setScalar(s*k);else d.scale.set(s[0]*k,s[1]*k,s[2]*k);d.updateMatrix();m.setMatrixAt(i,d.matrix)});m.castShadow=o.shadow!==false;m.receiveShadow=true;m.frustumCulled=false;h.add(m)}
+  /* 依位置切成一段一段，看不到的那幾段整批不畫 */
+  function fill(P){var it=P.items[item];if(!it||!it.geo){console.warn('no model',pk,item);return}var b=box(it),k=o.w?o.w/(b.max.x-b.min.x):o.h?o.h/(b.max.y-b.min.y):1,cell=o.cell||48,cells={},R=it.geo.boundingSphere.radius,C=it.geo.boundingSphere.center.length();
+    list.forEach(function(q){var c=Math.round(q[2]/cell);(cells[c]=cells[c]||[]).push(q)});
+    Object.keys(cells).forEach(function(c){var L=cells[c],g=new T.BufferGeometry(),bb=new T.Box3(),big=0,v=new T.Vector3(),d=new T.Object3D();Object.keys(it.geo.attributes).forEach(function(n){g.setAttribute(n,it.geo.attributes[n])});g.setIndex(it.geo.index);g.type=it.geo.type;
+      var m=new T.InstancedMesh(g,pick(o,item),L.length);L.forEach(function(q,i){d.position.set(q[0],q[1],q[2]);d.rotation.set(0,q[4]||0,0);var s=q[3]===undefined?1:q[3],e=typeof s==='number'?[s,s,s]:s;d.scale.set(e[0]*k,e[1]*k,e[2]*k);big=Math.max(big,Math.max(e[0],e[1],e[2])*k);d.updateMatrix();m.setMatrixAt(i,d.matrix);bb.expandByPoint(v.set(q[0],q[1],q[2]))});
+      g.boundingBox=it.geo.boundingBox;g.boundingSphere=bb.getBoundingSphere(new T.Sphere());g.boundingSphere.radius+=(R+C)*big;
+      m.frustumCulled=true;m.castShadow=o.shadow!==false&&!FLAT.test(item);m.receiveShadow=true;if(FLAT.test(item))m.userData.decor=1;
+      h.add(m)})}
   var P=now[pk];if(P)fill(P);else pack(pk).then(function(P){now[pk]=P;fill(P)}).catch(function(){});return h}
 function preload(){return Promise.all([].slice.call(arguments).map(function(n){return pack(n).then(function(P){return now[n]=P}).catch(function(){})}))}
 /* ---- 冒險家：16 種角色共用一套動作 ---- */
@@ -86,5 +95,16 @@ function alive(g,o){o=o||{};var p=null,ph=Math.random()*6,px=null,pz=0,sp=0,last
       if(p.tail)p.tail.rotation.y=Math.sin(t*(4+mv*6))*.35;
       if(p.body)p.body.scale.y=1+Math.sin(t*2.6)*.012}
     return base.call(this,f)};return g}
-root.RT3D={alive:alive,limbs:limbs,size:function(n,i){T=root.THREE;var it=now[n]&&now[n].items[i];if(!it)return null;var b=box(it);return b.getSize(new T.Vector3())},ver:VER,base:BASE,ready:ready,pack:pack,put:put,scatter:scatter,preload:preload,make:make,mat:function(){T=root.THREE;return mat()},hero:heroModel,skin:skin,ids:IDS,has:function(n){return !!now[n]},get:function(n,i){return now[n]&&now[n].items[i]}};
+/* ---- 自動調整畫質：連續幾秒跟不上，就一步一步減輕；裝置會記住 3 天，下次一開始就順 ----
+   第 1 步解析度降一點，第 2 步關陰影，第 3 步收起小花、小草和雲。只影響畫面。 */
+var QK='rt3d-quality';
+function savedQ(){try{var q=JSON.parse(localStorage.getItem(QK)||'null');return q&&Date.now()-q.t<2592e5?q.l|0:0}catch(e){return 0}}
+// 門檻 38ms：低耗電模式會把畫面鎖在 30 格（33ms），那不是裝置太慢，不降
+function guard(rd,sc,o){o=o||{};var level=0,last=0,sum=0,n=0,warm=0,slow=0,ratio=rd.getPixelRatio();
+  function apply(l){level=l;if(l>=1&&!o.ownRatio)rd.setPixelRatio(Math.max(1,Math.min(ratio,1.15)));if(l>=2&&rd.shadowMap.enabled){rd.shadowMap.enabled=false;sc.traverse(function(x){if(x.isLight&&x.castShadow)x.castShadow=false;if(x.material)[].concat(x.material).forEach(function(m){m.needsUpdate=true})})}
+    if(l>=3)sc.traverse(function(x){if(x.userData.decor)x.visible=false})}
+  var start=savedQ();
+  return {get level(){return level},step:function(now,active){if(!active){last=0;sum=n=0;return}if(!last){last=now;return}var dt=now-last;last=now;if(dt<=0||dt>400)return;warm+=dt;if(start&&warm>600){apply(start);start=0}if(warm<4000)return;sum+=dt;n++;if(sum<3000)return;var avg=sum/n;sum=n=0;
+      slow=avg>38?slow+1:0;if(slow<2||level>=3)return;slow=0;warm=2000;apply(level+1);try{localStorage.setItem(QK,JSON.stringify({l:level,t:Date.now()}))}catch(e){}},force:apply}}
+root.RT3D={guard:guard,alive:alive,limbs:limbs,size:function(n,i){T=root.THREE;var it=now[n]&&now[n].items[i];if(!it)return null;var b=box(it);return b.getSize(new T.Vector3())},ver:VER,base:BASE,ready:ready,pack:pack,put:put,scatter:scatter,preload:preload,make:make,mat:function(){T=root.THREE;return mat()},hero:heroModel,skin:skin,ids:IDS,has:function(n){return !!now[n]},get:function(n,i){return now[n]&&now[n].items[i]}};
 })(window);
