@@ -1635,7 +1635,7 @@ body .plus,body #fx,body .cf,body .magic-click-star{pointer-events:none!importan
 <script src="assets/v31/community-host.js?v=31.0.0"></script>
 <script src="assets/v41/frame-budget.js?v=41.0.0"></script>
 <script src="assets/v15/adv.js?v=42.0.0"></script>
-<script src="assets/v15/town.js?v=40.0.0"></script>
+<script src="assets/v15/town.js?v=41.0.0"></script>
 <script src="assets/v17/cover.js?v=17.0.0"></script>
 <script src="assets/v18/gate.js?v=18.5.0"></script>
 <script src="assets/mobile-magic/ui.js?v=4.4.0"></script>
@@ -6385,7 +6385,7 @@ if(window.SocialFactory)try{(function(){
   if(window.AdvFactory){var ADV=window.AdvFactory({SOC:SOCX,Store:Store,Net:Net,isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,kidName:function(){return nm()},
     award:function(n){var g0=curGame;curGame='soc';try{award(n)}finally{curGame=g0}},finishBonus:function(score,total){var x=Store.finishGame(who,'soc',{score:score,total:total,roundPts:0,eg:egrade});Learn.play('socadv');return x},
     refresh:function(){try{if(gOpen==='soc'&&!curGame)renderGameHome();updatePill()}catch(e){}}});ADV.css();window.__socAdv=ADV}
-  if(window.TownFactory){window.__town=window.TownFactory({SOC:SOCX,Store:Store,isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,
+  if(window.TownFactory){window.__town=window.TownFactory({SOC:SOCX,Store:Store,isKid:isKid,who:function(){return who},esc:esc,sfx:sfx,say:say,confetti:confetti,kids:function(){return who==='parent'&&PARENT&&PARENT.active()?PARENT.kids():KIDS},kface:kface,like:function(to,sub){Learn.like(to,sub)},canLike:function(to,sub){return Learn.canLike(to,sub)},likes:function(id,sub){return Learn.likes(id,sub)},gift:function(to){return Learn.gift(to)},
     sciLv:function(id){return scLevel(subPts(Store.kid(id),'sci')).i},sciPts:function(id){return subPts(Store.kid(id),'sci')},onBuild:function(){Learn.town()},sciStamp:function(id,k){return scStampAny(id,k)},sciStars:function(id){var n=0;STN.forEach(function(st){[2,3,4].forEach(function(g){var r=scRowG(id,st.k,g);n+=r[0]+r[1]+r[2]})});return n},
     refresh:function(){try{if((gOpen==='soc'||gOpen==='sci')&&!curGame)renderGameHome();updatePill()}catch(e){}}})}
   var up0=updatePill;updatePill=function(){up0.apply(this,arguments);try{if(!isKid())return;var t=SOCX.town(who),el=$('#starNum');if(el&&!el.querySelector('.sp.so')){var sp=document.createElement('span');sp.className='sp so';sp.title='社會累計分數';sp.innerHTML='<em class="sl">社</em><img class="gi" src="'+SOCX.img(t.icon)+'" alt="" style="border-radius:50%;object-fit:cover"><i>'+t.pts+'</i>';el.appendChild(sp)}}catch(e){}};
