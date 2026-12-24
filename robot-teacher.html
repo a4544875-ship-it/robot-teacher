@@ -61,7 +61,14 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
 <link rel="stylesheet" href="assets/v25/carnival.css?v=25.0.0">
 <link rel="stylesheet" href="assets/v26/science.css?v=26.0.0">
 <link rel="stylesheet" href="assets/v36/circuit.css?v=36.0.0">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&family=Huninn&family=Andika:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Baloo+2:wght@600;700&family=Andika:wght@400;700&display=swap">
+<link rel="preload" href="assets/fonts/huninn-core.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<style>
+/* v41 中文圓體（粉圓 Huninn，SIL OFL 授權，見 assets/fonts/OFL-Huninn.txt）：自己放在網站上，不再從 Google 下載上百個小檔。
+   core 是遊戲裡用到的字；遇到 core 沒有的常用字（例如家長輸入的名字）才下載 ext。 */
+@font-face{font-family:"Huninn";src:url(assets/fonts/huninn-core.woff2?v=1) format("woff2");font-display:swap}
+@font-face{font-family:"HuninnExt";src:url(assets/fonts/huninn-ext.woff2?v=1) format("woff2");font-display:swap;unicode-range:U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF}
+</style>
 <style>
 /* 機器人老師 — 小學家教 + 英文遊戲樂園。手機優先的單畫面 App。
    架構：固定頂欄(機器人) + 可捲動內容 + 固定底部分頁。資料層統一走 Store。 */
@@ -69,8 +76,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)try{
   --bg:#e9f3ff; --surface:#ffffff; --surface-2:#f1f7ff; --ink:#1a2250; --ink-soft:#5a6494; --line:#d2e3f6;
   --sky:#2b8af0; --sky-ink:#ffffff; --sun:#ffc531; --sun-ink:#4a3600; --coral:#ff6a5c; --mint:#18c795; --grape:#8d6cf2; --rose:#ff86c0;
   --screen:#16224f; --eye:#7dfbd0; --shadow:0 5px 0 rgba(26,34,80,.12); --shadow-lg:0 10px 24px rgba(26,34,80,.16);
-  --font-zh:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-  --font-en:"Baloo 2","Fredoka","Huninn",system-ui,sans-serif;
+  --font-zh:"Huninn","HuninnExt","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --font-en:"Baloo 2","Fredoka","Huninn","HuninnExt",system-ui,sans-serif;
   --font-emoji:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 @media (prefers-color-scheme: dark){
