@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 // 可安裝的網頁 App：註冊離線快取。只在 https 網站上啟用，直接開檔案時不會動作。
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||sessionStorage.getItem('rt-sw-reloaded-154'))return;var g=document.getElementById('gate');/* 新版就緒：還停在封面才重新整理（孩子還沒開始操作）；已經進去了就等下次打開再用新版，不把人彈回封面 */if(g&&!g.hidden&&(g.classList.contains('cover')||!g.firstElementChild)){sessionStorage.setItem('rt-sw-reloaded-154','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||sessionStorage.getItem('rt-sw-reloaded-155'))return;var g=document.getElementById('gate');/* 新版就緒：還停在封面才重新整理（孩子還沒開始操作）；已經進去了就等下次打開再用新版，不把人彈回封面 */if(g&&!g.hidden&&(g.classList.contains('cover')||!g.firstElementChild)){sessionStorage.setItem('rt-sw-reloaded-155','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
 </script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <script>
@@ -152,6 +152,11 @@ button.hab-caption.gvbtn[aria-pressed=true]{background:#ffe9a8}
 .gvcard i{position:absolute;top:6px;right:6px;font-style:normal;font-size:10px;font-weight:900;background:#7a4cff;color:#fff;border-radius:99px;padding:1px 6px}
 @media (min-width:640px){.gvbook{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.gdvis,.gdvq{animation:none}}
+
+/* v155 小遊戲上方資訊框：底色已改成淺色，但舊樣式把第二行字設成白色，看不到 */
+.obplay.pd .obhud .obinfo span{color:#2e5578}
+/* v155 原版餐廳：喇叭改用圖示（不依賴 emoji 字型） */
+#dnSay svg{width:22px;height:22px;display:block;margin:auto}
 </style>
 </head>
 <body>
@@ -4353,8 +4358,11 @@ var OB=(function(){
      k.dn：累積接待的客人數（決定招牌等級）；k.conq：征服徽章。 */
   var DN_F={ra:['apple','apples','蘋果',0,'red'],ga:['apple','apples','蘋果',0,'green'],banana:['banana','bananas','香蕉',0,'yellow'],strawberry:['strawberry','strawberries','草莓',0,'red'],carrot:['carrot','carrots','紅蘿蔔',0,'orange'],
     watermelon:['watermelon','','西瓜',1],burger:['burger','burgers','漢堡',0],hotdog:['hot dog','hot dogs','熱狗',0],pizza:['pizza','','披薩',1],fries:['fries','','薯條',1],cake:['cake','','蛋糕',1,'pink'],icecream:['ice cream','','冰淇淋',1,'pink'],
-    donut:['donut','donuts','甜甜圈',0],juice:['juice','','果汁',1,'orange'],cheese:['cheese','','起司',1,'yellow'],egg:['egg','eggs','煎蛋',0],milk:['milk','','牛奶',1],toast:['toast','','吐司',1]};
-  var DN_IDS=Object.keys(DN_F),DN_CZ={red:'紅色的',green:'綠色的',yellow:'黃色的',orange:'橘色的',pink:'粉紅色的'},DN_NUM=['','one','two','three','four','five'],DN_NZ=['','一個','兩個','三個','四個','五個'];
+    donut:['donut','donuts','甜甜圈',0],juice:['juice','','果汁',1,'orange'],cheese:['cheese','','起司',1,'yellow'],egg:['egg','eggs','煎蛋',0],milk:['milk','','牛奶',1],toast:['toast','','吐司',1],
+    bread:['bread','','麵包',1],candy:['candy','candies','糖果',0],grape:['grape','grapes','葡萄',0,'purple'],orange:['orange','oranges','柳橙',0],pineapple:['pineapple','pineapples','鳳梨',0,'yellow'],water:['water','','水',1],fish:['fish','fish','魚',0]};
+  /* v155 原版餐廳加 7 種食物（圖在 assets/v48，用單字圖去背） */
+  ['bread','candy','grape','orange','pineapple','water','fish'].forEach(function(k){DNP[k]='assets/v48/dn-'+k+'.webp'});
+  var DN_IDS=Object.keys(DN_F),DN_CZ={red:'紅色的',green:'綠色的',yellow:'黃色的',orange:'橘色的',pink:'粉紅色的',purple:'紫色的'},DN_NUM=['','one','two','three','four','five'],DN_NZ=['','一個','兩個','三個','四個','五個'];
   var DN_T=[[0,'🛖','路邊小餐車',''],[50,'🚚','閃耀霓虹快餐車','熊貓外送員、貪吃大棕熊'],[100,'🌌','星空玻璃屋餐廳','獨角獸公主、貓頭鷹校長'],[200,'👑','漂浮魔法大飯店','魔法國王獅、挑食小外星人']];
   var DN_C={fox:['烈焰小火狐','fox'],eagle:['閃電小飛鷹','eagle'],dragon:['小水龍','dragon'],bear:['貪吃大棕熊',''],owl:['貓頭鷹校長',''],alien:['挑食小外星人',''],panda:['熊貓外送員',''],unicorn:['獨角獸公主',''],lion:['魔法國王獅','']};
   function dnTier(n){var i=0;for(var j=0;j<DN_T.length;j++)if(n>=DN_T[j][0])i=j;return i}
@@ -4368,7 +4376,7 @@ var OB=(function(){
       $('#pdQ').hidden=true;
       B.innerHTML='<div class="dn"><div class="dnscene" id="dnS" style="background-image:url('+DNP.bg+')">'+(T0?'<img class="dnsimg" src="'+PIC['dns'+T0]+'" alt="'+DN_T[T0][2]+'">':'<span class="dnsign">'+DN_T[T0][1]+' '+DN_T[T0][2]+'</span>')+'<span class="dntip" id="dnTip">🫙 小費 0</span><span class="dnsp">⭐ 今日特餐<img src="'+DNP[sp]+'" alt=""><b class="en">'+DN_F[sp][0]+'</b></span>'+
         '<img class="dncust" id="dnC" alt=""><img class="dnfx" id="dnFx" src="'+DNP.fx+'" alt="" hidden><div class="dntray" id="dnT"></div></div>'+
-        '<div class="dnbub"><span class="dnwho" id="dnWho"></span><b class="en" id="dnEn"></b><small id="dnZh" hidden></small><span class="dnbt"><button id="dnSay" aria-label="再聽一次">🔊</button><button id="dnHint" aria-label="看中文">？</button></span></div>'+
+        '<div class="dnbub"><span class="dnwho" id="dnWho"></span><b class="en" id="dnEn"></b><small id="dnZh" hidden></small><span class="dnbt"><button id="dnSay" aria-label="再聽一次"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="dnHint" aria-label="看中文">？</button></span></div>'+
         '<div class="dngrid" id="dnG"></div><button class="dnbell" id="dnBell" hidden>🔔 上菜！</button></div>';
       var G=$('#dnG'),S=$('#dnS'),C=$('#dnC');
       function pickF(ex,ok){var l=DN_IDS.filter(function(f){return ex.indexOf(f)<0&&(!ok||ok(f))});return l[rand(l.length)]}
@@ -4394,6 +4402,11 @@ var OB=(function(){
           return {multi:true,need:need,en:'I want '+np.en+', please.',zh:'我想要'+np.zh+'。',words:[f],tiles:tiles,n:6}}
         f=forced||pickF(['ga']);f2=pickF([f,'ga','ra'].concat([]),function(x){return DN_F[x][0]!==DN_F[f][0]});np=dnNp(f,1);np2=dnNp(f2,1);need[f]=1;need[f2]=1;
         return {multi:true,need:need,en:'I want '+np.en+' and '+np2.en+', please.',zh:'我想要'+np.zh+'和'+np2.zh+'。',words:[f,f2],tiles:[f,f2],n:6,noApple2:true}}
+      /* v155 點餐句型多一點變化：Can I have…? / I'd like… / May I have…?（最簡單的「Cake!」不變） */
+      function dnVary(q,T,tp){if(T<2||tp==='alien'||tp==='lion')return;var m=q.en.match(/^(?:I want )?(.+), please\.$/);if(!m)return;
+        var body=/^I want /.test(q.en)?m[1]:m[1].charAt(0).toLowerCase()+m[1].slice(1),zb=q.zh.replace(/^(請給我|我想要)/,'').replace(/。$/,''),r=rand(b>=3?4:3);
+        if(r===1){q.en='Can I have '+body+', please?';q.zh='可以給我'+zb+'嗎？'}else if(r===2){q.en="I'd like "+body+', please.';q.zh='我想要'+zb+'。'}else if(r===3){q.en='May I have '+body+'?';q.zh='可以給我'+zb+'嗎？'}}
+      var DN_RE=[['Thank you!','謝謝你！'],['Yummy!','好好吃！'],['Thanks, chef!','謝謝主廚！'],['Delicious!','太美味了！'],['Wow, so good!','哇，好棒！'],['Perfect! Thank you!','完美！謝謝！']];
       function tileH(key){var p=key.split(':'),f=p[0];return '<button class="dnt'+(p[1]?' '+p[1]:'')+(f===sp?' sp':'')+'" data-k="'+key+'"><img src="'+DNP[f]+'" alt=""></button>'}
       function drawTray(){$('#dnT').innerHTML=tray.map(function(k,i){return '<button data-i="'+i+'"><img src="'+DNP[k.split(':')[0]]+'" alt=""></button>'}).join('')}
       function talk(slow){if(cur)speak(cur.q.en)}
@@ -4402,7 +4415,7 @@ var OB=(function(){
         if(T0>=1&&Math.random()<.2)tp='bear';if(T0>=3&&b>=4&&Math.random()<.14)tp='alien';if(ci===owlAt)tp='owl';if(ci===pandaAt)tp='panda';if(ci===uniAt)tp='unicorn';if(T0>=3&&ci===N-1)tp='lion';
         if(myF&&DN_C[tp][1]){if(DN_C[tp][1]===myF){if(mineLeft>0){mineLeft--;vip='mine'}}else if(Math.random()<.25){vip='rival';T=Math.min(5,T+1)}}
         if(tp==='owl')vip='owl';if(tp==='lion')vip='lion';if(tp==='bear'&&T<4&&false)T=4;
-        var q=mk(tp,T,forced);cur={tp:tp,q:q,vip:vip};
+        var q=mk(tp,T,forced);dnVary(q,T,tp);cur={tp:tp,q:q,vip:vip};
         var keys=q.tiles.slice(),used=keys.map(function(k){return k.split(':')[0]});
         while(keys.length<q.n){var x=pickF(used.concat(q.noApple2||used.indexOf('ra')>=0||used.indexOf('ga')>=0?['ra','ga']:[]));if(!x)break;used.push(x);keys.push(x)}
         if(T0>=1&&Math.random()<.3){keys[keys.length-1]='potion'}
@@ -4419,6 +4432,7 @@ var OB=(function(){
         else{streak=0;if(fever)setFever(false)}
         sfx('ok');sfx('pop');var fx=$('#dnFx');fx.hidden=false;fx.classList.remove('go');void fx.offsetWidth;fx.classList.add('go');C.className='dncust yum';
         if(first)toast(cur.vip==='mine'?'🤝 擊掌！分數兩倍！':PRAISE[rand(PRAISE.length)],'ok');
+        var re=DN_RE[rand(DN_RE.length)];$('#dnEn').textContent=re[0];$('#dnZh').textContent=re[1];$('#dnZh').hidden=false;speak(re[0]);
         setTimeout(function(){if(A!==a||done)return;fx.hidden=true;C.className='dncust out';setTimeout(function(){if(A===a&&!done)next()},380)},850)}
       function bad(key){tries++;streak=0;if(fever)setFever(false);cur.q.words.forEach(function(f){Learn.bad(dnW(f));missed[f]=1;seen[f]=1});sfx('no');C.classList.remove('huh');void C.offsetWidth;C.classList.add('huh');tray=[];drawTray();
         if(key){var e=G.querySelector('[data-k="'+key+'"]');if(e)e.classList.add('x')}
@@ -5548,7 +5562,7 @@ function v3Order(R,b,index,startLevel){
   return {id:index,need:need,words:items,en:sentence,zh:translated,service:service,hot:items.some(function(k){return !!hot[k]}),tray:[],cooked:false,cooking:0,chosenService:'',tries:0,age:0,delivered:false,color:color,phase:phase};
 }
 var v3DinerClassic=IMPL.diner;
-IMPL.diner=function(g,o){if(o.classic)return v3DinerClassic(g,o);var X=seeded(o),b=X.b,vs=!!o.tok,N=12,TL=120;
+IMPL.diner=function(g,o){if(!o.v3)return v3DinerClassic(g,o);/* v155：小朋友比較喜歡原版，預設玩原版；精緻版保留（o.v3） */var X=seeded(o),b=X.b,vs=!!o.tok,N=12,TL=120;
   pad(g,o,function(a){
     var B=$('#pdB'),original=isKid()?Store.kid(who):{},dn0=+original.dn||0,queue=[],nextId=0,selected=0,served=0,correct=0,combo=0,bestCombo=0,tipTotal=0,busy=false,done=false,seen={},missed={},myF=isKid()?facOf(who):'',customers=['fox','bear','owl','panda','unicorn','eagle','dragon'],hintOpen=false,paused=false;
     a.el.classList.add('v3-diner','v35-diner');if(vs)a.el.classList.add('v35-versus');
@@ -6365,8 +6379,8 @@ var V2=(function(){
 
 /* Outer application integration for English Premium v3.0. */
 (function(){
-  var descriptions={obby:'四個立體世界、漂浮島、柔光角色與魔法傳送門，穿越單字冒險。',diner:'多桌點餐、數量與顏色、熱食製作、內用／外帶／外送，經營自己的餐廳。',tower:'雲端登塔、三段拼字挑戰，每四層一個檢查點。',shoot:'魔法聽力嘉年華：聽音找圖、四圖辨識，再挑戰聽音選字。'};
-  Object.keys(descriptions).forEach(function(id){var g=GAMES.filter(function(x){return x.id===id})[0];if(g){g.d=descriptions[id];g.tag='精緻版'}});
+  var descriptions={obby:'四個立體世界、漂浮島、柔光角色與魔法傳送門，穿越單字冒險。',diner:'一次一位客人用英文點餐，聽清楚就把對的食物送上去！25 種食物、多種點餐句型，還有尖峰時刻小費和招牌升級。',tower:'雲端登塔、三段拼字挑戰，每四層一個檢查點。',shoot:'魔法聽力嘉年華：聽音找圖、四圖辨識，再挑戰聽音選字。'};
+  Object.keys(descriptions).forEach(function(id){var g=GAMES.filter(function(x){return x.id===id})[0];if(g){g.d=descriptions[id];g.tag=id==='diner'?'經典版':'精緻版'}});
   var art={obby:'island',diner:'diner',tower:'tower',shoot:'shoot'},previous=renderGameHome;
   renderGameHome=function(){previous();var banner=document.querySelector('.v2welcome');if(banner){var small=banner.querySelector('small');if(small)small.textContent='ENGLISH PREMIUM · 3.0';var bh=banner.querySelector('h2');if(bh&&isKid())bh.textContent=nm()+'，今天想發現什麼？'}var upd=document.querySelector('.gupd');if(upd)upd.textContent='新版 3.0 · 英文四款精緻改版 + v2 八款新冒險';
     document.querySelectorAll('.gcard[data-game-id]').forEach(function(card){var id=card.dataset.gameId;if(!art[id])return;card.classList.add('v3-card');var icon=card.querySelector('.ico');if(icon)icon.innerHTML='<img src="'+(id==='shoot'?'assets/v25/carnival-wide.webp':'assets/adventure-'+art[id]+'.webp')+'" alt="" loading="lazy">'});
