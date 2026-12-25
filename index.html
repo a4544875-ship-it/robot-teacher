@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 // 可安裝的網頁 App：註冊離線快取。只在 https 網站上啟用，直接開檔案時不會動作。
-if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||sessionStorage.getItem('rt-sw-reloaded-155'))return;var g=document.getElementById('gate');/* 新版就緒：還停在封面才重新整理（孩子還沒開始操作）；已經進去了就等下次打開再用新版，不把人彈回封面 */if(g&&!g.hidden&&(g.classList.contains('cover')||!g.firstElementChild)){sessionStorage.setItem('rt-sw-reloaded-155','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!hadController||sessionStorage.getItem('rt-sw-reloaded-156'))return;var g=document.getElementById('gate');/* 新版就緒：還停在封面才重新整理（孩子還沒開始操作）；已經進去了就等下次打開再用新版，不把人彈回封面 */if(g&&!g.hidden&&(g.classList.contains('cover')||!g.firstElementChild)){sessionStorage.setItem('rt-sw-reloaded-156','1');location.reload()}});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){return reg.update()}).catch(function(){})})}
 </script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <script>
