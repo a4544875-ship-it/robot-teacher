@@ -43,5 +43,12 @@
 
 已完成（feat-v146）：城堡保衛戰社會版（`td_so`，題目來自 `SOCX.tdPool`）、今日城堡挑戰（`k.tdd`）、流星魔法；英文新冒險「字母魔法學院」（`v2phonics`）、數學「魔法星餐廳收銀台」（`v2cash`，錢幣圖放 `window.__cashImg`）、自然「魔法廚房實驗室」（`v2kitchen`，器材圖放 `window.__labImg`）；全站音效包 `assets/v44/sfx.js`（ZzFX）；新年活動 `assets/v45/cny.js`（2027/1/30～2/20，網址加 `?cnytest` 測試，資料 `k.cny`）；高手關題庫改成用到才載入（`needExpert`）。新圖已接上（art-v147，`assets/v45/`）：城堡三張地圖（一般模式隨機、今日挑戰依日期）、流星圖、新年期間魔王換年獸；錢幣與收銀機；廚房實驗室改成自然地圖下方的延伸島（`.sxmap2`）＋站內背景與器材圖；字母學院與收銀台封面；花園魔法裝飾 `kpot`、`cnylantern`、`cnylion`、`cnytree`（`gdMagic`）。
 
+已完成（分支 opt-v157，尚未上 master）：
+- sw.js 安裝改成「只下載有改的檔案」：網址有 `?v=` 或檔名有 10 碼雜湊、而且舊快取有的直接沿用，其他用 If-None-Match／If-Modified-Since 問伺服器（304 就沿用）。**所以改了檔案內容一定要升 `?v=` 或換雜湊檔名**，否則舊快取會被沿用。
+- 中文字型切成 5 包 `assets/fonts/hn/h0..h4-<雜湊>.woff2`（unicode-range），首屏只載 h0。新增大量中文字後跑 `python3 tools/build-font-slices.py`（來源 `tools/fonts/huninn-core-src.woff2`、首屏字 `tools/fonts/first-screen-chars.txt`），它會自動改 index.html 與 sw.js。
+- 封面 `assets/v17/cover/bg.webp` 壓到 143 KB 並 preload；Google 英文字型改成不擋畫面。
+- 數學新冒險（island-v2-source.js）：`v2scale` 魔法秤、`v2decimal` 小數果汁吧、`v2circle` 圓形魔法陣、`v2table` 小鎮統計站、`v2calendar` 魔法月曆；二年級自動降難度；12/30 起進今日任務。
+- 花園：每日天氣 `gwDay()`（晴／雨／彩虹，兄弟同一天相同）、季節 `gwSeason()`；雨天自動澆水一次（`k.wx`）；彩虹日稀有動物較常來；數學花園配種 `fbBreed`（相鄰兩束花每天一次，圖鑑 `k.fb.s`，顏色用 `FB_BASE` 換算 hue-rotate）。
+
 接下來：
 1. **esbuild 壓縮合併**、**拆分 index.html 內嵌 620 KB JS**、各遊戲 lazy load：大工程，分批做，每批用 Playwright 驗證。
