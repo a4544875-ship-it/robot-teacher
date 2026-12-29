@@ -1,5 +1,5 @@
 /* 奇蹟知識島 v4.0 — versioned, atomic offline assets; Firebase stays uncached. */
-const CACHE='robot-teacher-v156';
+const CACHE='robot-teacher-v157';
 const HABITAT_V2=["assets/habitat-v2/map-cloud.webp","assets/habitat-v2/map-moon.webp","assets/habitat-v2/map-autumn.webp","assets/habitat-v2/map-snow.webp","assets/habitat-v2/map-beach.webp","assets/habitat-v2/world-sky.webp","assets/habitat-v2/reward-mag2.webp","assets/habitat-v2/reward-ckt2.webp","assets/habitat-v2/reward-moon2.webp","assets/habitat-v2/reward-eco2.webp","assets/habitat-v2/reward-wx2.webp","assets/habitat-v2/reward-temp.webp","assets/habitat-v2/reward-pond.webp","assets/habitat-v2/reward-flow.webp","assets/habitat-v2/reward-sun.webp","assets/habitat-v2/reward-time.webp"];
 const HABITAT=["assets/habitat/blossom-tree.webp","assets/habitat/cottage.webp","assets/habitat/flowers.webp","assets/habitat/fountain.webp","assets/habitat/fruit-tree.webp","assets/habitat/garden-map.webp","assets/habitat/gazebo.webp","assets/habitat/guardian.webp","assets/habitat/lamp.webp","assets/habitat/pond.webp","assets/habitat/rabbit.webp","assets/habitat/scene.css?v=1.2.0","assets/habitat/scene.js?v=1.2.0","assets/habitat/school.webp","assets/habitat/shop.webp","assets/habitat/sunflower.webp","assets/habitat/town-map.webp","assets/habitat/treehouse.webp","assets/habitat/windmill-body.webp","assets/habitat/windmill-rotor.webp"];
 const CORE=["assets/rt-audio-fix.js?v=2.0.0", "assets/v44/sfx.js?v=1.0.0", "assets/v46/visit-cat.webp", "assets/v46/visit-dog.webp", "assets/v46/visit-duck.webp", "assets/v46/visit-turtle.webp", "assets/v46/visit-snail.webp", "assets/v46/visit-fox.webp", "assets/v46/visit-panda.webp", "assets/v46/visit-owl.webp", "assets/v46/visit-firefly.webp", "assets/v46/visit-magpie.webp", "assets/v46/visit-leopardcat.webp", "assets/v46/visit-bear.webp", "assets/v45/scia-map-kitchen.webp", "assets/v45/register.webp", "assets/v45/cny.js?v=1.1.0", "assets/v43/td.js?v=1.5.0", "assets/v43/td-audio.js?v=1.4.0", "assets/v43/cover-td.webp", "assets/v8/family.js?v=8.4.0", "assets/v9/lab.js?v=23.1.0", "assets/v9/lab-bank.js?v=9.2.0", "assets/v9/lab-bank-g2.js?v=9.2.0", "assets/v9/lab-bank-g4.js?v=9.2.0", "assets/v9/lab-studio.js?v=23.0.0", "assets/v9/lab.css?v=9.1.0", "assets/v9/art/aquatic.webp","assets/v9/art/circuit.webp","assets/v9/art/ecology.webp","assets/v9/art/magnet.webp","assets/v9/art/moon.webp","assets/v9/art/research-island.webp","assets/v9/art/reward-ckt2.svg","assets/v9/art/reward-eco2.svg","assets/v9/art/reward-flow.svg","assets/v9/art/reward-mag2.svg","assets/v9/art/reward-moon2.svg","assets/v9/art/reward-pond.svg","assets/v9/art/reward-sun.svg","assets/v9/art/reward-temp.svg","assets/v9/art/reward-time.svg","assets/v9/art/reward-wx2.svg","assets/v9/art/sun.webp","assets/v9/art/temperature.webp","assets/v9/art/time.webp","assets/v9/art/water.webp","assets/v9/art/weather.webp", "assets/v8/family.css?v=8.4.0", "assets/velocity-v4.js?v=47.1.0", "assets/math-v4.js?v=23.1.0", "assets/v10/progress.js?v=16.7.0", "assets/v11/esk.js?v=11.2.0", "assets/v12/tutor.js?v=12.1.0", "assets/v13/parent.js?v=16.5.0", "assets/v14/care.js?v=14.1.0", "assets/v15/social.js?v=27.7.0", "assets/v15/adv.js?v=47.1.0", "assets/v15/town.js?v=41.0.0", "assets/v16/expert-sci.js?v=16.3.0", "assets/v16/expert-soc.js?v=16.3.0", "assets/v16/expert-en.js?v=16.3.0", "assets/v17/cover.js?v=17.0.0", "assets/v18/gate.js?v=18.5.0", "assets/v18/av/adv.webp", "assets/v18/av/archer.webp", "assets/v18/av/astro.webp", "assets/v18/av/black.webp", "assets/v18/av/blue.webp", "assets/v18/av/cat.webp", "assets/v18/av/horn.webp", "assets/v18/av/knight.webp", "assets/v18/av/ninja.webp", "assets/v18/av/pirate.webp", "assets/v18/av/prince.webp", "assets/v18/av/red.webp", "assets/v18/av/star.webp", "assets/v18/av/tech.webp", "assets/v18/av/wizard.webp", "assets/v17/cover/bg.webp", "assets/v17/cover/rainbow.webp", "assets/v17/cover/star.webp", "assets/v17/cover/ship.webp", "assets/v17/cover/isle.webp", "assets/v17/cover/crown.webp", "assets/v17/cover/abc.webp", "assets/v17/cover/btn.webp", "assets/v17/cover/rocket.webp", "assets/v17/cover/title-mask.webp", "assets/expansion-v4.css?v=4.1.0", "assets/v4/boss-dragon.webp", "assets/v4/car-aero.webp", "assets/v4/car-nova.webp", "assets/v4/car-rally.webp", "assets/v4/cover-kart.webp", "assets/v4/cover-mbingo.webp", "assets/v4/cover-mbond.webp", "assets/v4/cover-mboss.webp", "assets/v4/cover-mcmp.webp", "assets/v4/cover-meteor.webp", "assets/v4/cover-msnake.webp", "assets/v4/cover-ttab.webp", "assets/v4/cover-v2clock.webp", "assets/v4/cover-v2fraction.webp"].concat(['./','index.html','manifest.webmanifest','castle-192.png','assets/island-v2.css','assets/english-premium-v3.css',
@@ -13,7 +13,7 @@ CORE.push('assets/v35/diner.css?v=35.0.0','assets/v35/diner-learning.js?v=35.0.0
 CORE.push('assets/v21/music.js?v=21.0.0');
 CORE.push('assets/community/ui.css?v=1.0.0');
 CORE.push('assets/word-island-v4.css?v=4.1.0');
-CORE.push('assets/fonts/huninn-core.woff2?v=1');
+CORE.push('assets/fonts/hn/h0.woff2?v=d21251ca','assets/fonts/hn/h1.woff2?v=4de39215','assets/fonts/hn/h2.woff2?v=32114d4f','assets/fonts/hn/h3.woff2?v=b4c63d79','assets/fonts/hn/h4.woff2?v=f28b6062');
 CORE.push('assets/island-v2.css?v=2.4.0','assets/english-premium-v3.css?v=3.0.0');
 CORE.push('assets/polish/experience.css?v=1.2.0','assets/polish/experience.js?v=1.2.0','assets/polish/learning-book.webp','assets/v18/av/stargirl.webp');
 CORE.push('assets/v23/adventure.js?v=23.0.0','assets/v23/questions.js?v=23.0.0','assets/v23/adventure.css?v=23.0.0','assets/v23/wind-meadow.webp','assets/v23/wind-rotor.webp');
@@ -31,8 +31,33 @@ CORE.push('assets/v36/explorations.js?v=36.1.0','games/bubble-explore/index.html
 CORE.push('assets/v38/lion-polish.css?v=38.0.0');
 CORE.push('assets/v39/island-path.webp?v=39.0.0','assets/v39/island-grass.webp?v=39.0.0','assets/v39/island-cliff.webp?v=39.0.0');
 CORE.push('assets/v41/frame-budget.js?v=41.0.0','assets/v41/play.css?v=41.2.0','assets/v41/word-island.css?v=41.1.0');
+/* 安裝新版（v157）：只下載真的有改的檔案。
+   - 網址有版號（?v=）或檔名有內容雜湊：沒改名就是沒改，直接從舊快取複製。
+   - 其他檔案：帶著舊版的 ETag／Last-Modified 問伺服器，回 304（沒改）就沿用舊的。
+   - 首頁一律抓最新。任何一個檔案抓不到就整個放棄這次安裝，舊版照常使用，不會半套更新。 */
+const VERSIONED=/[?&]v=|-[0-9a-f]{10}\.[a-z0-9]+(\?|$)/i;
+async function oldHit(url,olds){for(const c of olds){const r=await c.match(url);if(r)return r}return null}
+async function getFresh(url){let last;for(let i=0;i<2;i++){try{const r=await fetch(url,{cache:'no-store'});if(r.ok)return r;last=new Error(r.status+' '+url)}catch(e){last=e}}throw last}
+async function installOne(cache,url,olds){
+  const page=url==='index.html'||url===''||url==='./'||/\.html(\?|$)/.test(url);
+  const prev=page?null:await oldHit(url,olds);
+  if(prev&&VERSIONED.test(url)){await cache.put(url,prev.clone());return 'reuse'}
+  if(prev){const h={},et=prev.headers.get('ETag'),lm=prev.headers.get('Last-Modified');if(et)h['If-None-Match']=et;if(lm)h['If-Modified-Since']=lm;
+    if(et||lm){try{const r=await fetch(url,{cache:'no-store',headers:h});if(r.status===304){await cache.put(url,prev.clone());return 'same'}if(r.ok){await cache.put(url,r);return 'new'}}catch(e){}}}
+  if(url===''||url==='./'){const r=await (self.__idx||(self.__idx=getFresh('index.html')));await cache.put(url,r.clone());return 'reuse'}
+  if(url==='index.html'){const r=await (self.__idx||(self.__idx=getFresh('index.html')));await cache.put(url,r.clone());return 'new'}
+  await cache.put(url,await getFresh(url));return 'new'}
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE.concat(HABITAT,HABITAT_V2))).then(()=>self.skipWaiting()));
+  self.__idx=null;
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE),keys=await caches.keys();
+    const olds=await Promise.all(keys.filter(k=>k!==CACHE&&(k.startsWith('robot-teacher-')||k===IMG_CACHE)).map(k=>caches.open(k)));
+    const list=[...new Set(CORE.concat(HABITAT,HABITAT_V2))],stat={reuse:0,same:0,new:0};let i=0;
+    async function worker(){while(i<list.length){const u=list[i++];stat[await installOne(cache,u,olds)]++}}
+    await Promise.all([1,2,3,4,5,6].map(worker));
+    self.__installStat=stat;
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>(k.startsWith('robot-teacher-')&&k!==CACHE)||(k.startsWith('rt-model-')&&k!==MODEL_CACHE)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
