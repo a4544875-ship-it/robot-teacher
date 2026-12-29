@@ -207,7 +207,7 @@ var NEWW=[['one','1️⃣','一',1],['two','2️⃣','二',1],['three','3️⃣'
   ['eraser','🧽','橡皮擦',3],['marker','🖍️','彩色筆',3],['ruler','📏','尺',3],['in','📥','在裡面',3],['on','🔝','在上面',3],['under','⬇️','在下面',3],['desk','🗃️','書桌',3],
   ['bathroom','🛁','浴室',3],['bedroom','😴','臥室',3],['kitchen','🥘','廚房',3],['cooking','🍲','正在煮飯',3],['eating','😋','正在吃',3],['sleeping','💤','正在睡覺',3],['writing','✍️','正在寫字',3],['running','🏃','正在跑步',3],['reading','👓','正在閱讀',3],
   ['hamburger','🍔','漢堡',3],['lunch','🍱','午餐',3],['bear','🐻','熊',3],['lion','🦁','獅子',3],['zebra','🦓','斑馬',3],['eye','👁️','眼睛',1],['ear','👂','耳朵',1],['mouth','👄','嘴巴',1],['head','🙂','頭',1],
-/* v16 進階／高手加的單字 */['turtle','🐢','烏龜',3],['peacock','🦚','孔雀',5],['squirrel','🐿️','松鼠',4],['camel','🐫','駱駝',4],['sandwich','🥪','三明治',4],['noodles','🍜','麵',3],['dumpling','🥟','餃子',4],['chocolate','🍫','巧克力',4],['popcorn','🍿','爆米花',3],['tomato','🍅','番茄',3],['museum','🏛️','博物館',5],['station','🚉','車站',4],['airport','🛫','機場',4],['playground','🛝','遊樂場',4],['bakery','🥐','麵包店',5],['farmer','🧑‍🌾','農夫',3],['pilot','🧑‍✈️','飛行員',4],['artist','🧑‍🎨','畫家',4],['thunder','⛈️','雷雨',4],['snowy','❄️','下雪的',4],['piano','🎹','鋼琴',4],['violin','🎻','小提琴',5],['trumpet','🎺','小喇叭',5],['bicycle','🚲','腳踏車',3],['subway','🚇','地鐵',4],['ambulance','🚑','救護車',5],['motorcycle','🏍️','機車',5],['rocket','🚀','火箭',3],['sailboat','⛵','帆船',4],['tractor','🚜','拖拉機',5],['surprised','😲','驚訝的',4],['tired','😴','累的',3],['scared','😨','害怕的',4],['excited','🤩','興奮的',5],['worried','😟','擔心的',5],['read','📖','閱讀',3],['write','✍️','寫字',3],['island','🏝️','島',4],['desert','🏜️','沙漠',5],['forest','🌲','森林',4],['ocean','🌊','海洋',4],['planet','🪐','行星',5]];
+/* v16 進階／高手加的單字 */['turtle','🐢','烏龜',3],['peacock','🦚','孔雀',5],['squirrel','🐿️','松鼠',4],['camel','🐫','駱駝',4],['sandwich','🥪','三明治',4],['noodles','🍜','麵',3],['dumpling','🥟','餃子',4],['chocolate','🍫','巧克力',4],['popcorn','🍿','爆米花',3],['tomato','🍅','番茄',3],['museum','🏛️','博物館',5],['station','🚉','車站',4],['airport','🛫','機場',4],['playground','🛝','遊樂場',4],['bakery','🥐','麵包店',5],['farmer','🧑‍🌾','農夫',3],['pilot','🧑‍✈️','飛行員',4],['artist','🧑‍🎨','畫家',4],['thunder','⛈️','雷雨',4],['snowy','❄️','下雪的',4],['piano','🎹','鋼琴',4],['violin','🎻','小提琴',5],['trumpet','🎺','小喇叭',5],['bicycle','🚲','腳踏車',3],['subway','🚇','地鐵',4],['ambulance','🚑','救護車',5],['motorcycle','🏍️','機車',5],['rocket','🚀','火箭',3],['sailboat','⛵','帆船',4],['tractor','🚜','拖拉機',5],['surprised','😲','驚訝的',4],['tired','😴','累的',3],['scared','😨','害怕的',4],['excited','🤩','興奮的',5],['worried','😟','擔心的',5],['read','📰','閱讀',3],['write','✍️','寫字',3],['island','🏝️','島',4],['desert','🏜️','沙漠',5],['forest','🌲','森林',4],['ocean','🌊','海洋',4],['planet','🪐','行星',5]];
 
 var GN=['一','二','三','四','五','六'];
 function pkM(a){return a[Math.floor(Math.random()*a.length)]}
@@ -282,8 +282,8 @@ global.ProgressFactory=function(C){
       shufM(WORDS.filter(function(w){return w[3]>=Math.min(5,S.g-1+L)&&w[3]<=Math.min(6,S.g+L)})).slice(0,L===1?3:9).forEach(function(w){if(out.indexOf(w[0])<0)out.push(w[0])})}
     return out.map(function(w){return WI[w]}).filter(Boolean)}
   function others(w,n){var id=C.who(),S=C.isKid()&&state(id,'e');if(!S)return null;var cand=[];S.units.slice(0,S.cur+1).forEach(function(u){cand=cand.concat(u[4])});cand=cand.concat(eAll(S));
-    var o=[];shufM(cand).forEach(function(x){if(WI[x]&&x!==w[0]&&o.indexOf(WI[x])<0)o.push(WI[x])});
-    if(o.length<n)shufM(WORDS.filter(function(x){return x[3]<=Math.max(2,S.g-1)&&x[0]!==w[0]&&o.indexOf(x)<0})).forEach(function(x){if(o.length<n)o.push(x)});return o.slice(0,n)}
+    var o=[];shufM(cand).forEach(function(x){if(WI[x]&&x!==w[0]&&!(window.__wSame?window.__wSame(WI[x],w):WI[x][0]===w[0])&&!o.some(function(o2){return window.__wSame?window.__wSame(o2,WI[x]):o2[0]===WI[x][0]}))o.push(WI[x])});
+    if(o.length<n)shufM(WORDS.filter(function(x){return x[3]<=Math.max(2,S.g-1)&&!(window.__wSame?window.__wSame(x,w):x[0]===w[0])})).forEach(function(x){if(o.length<n&&!o.some(function(o2){return window.__wSame?window.__wSame(o2,x):o2[0]===x[0]}))o.push(x)});return o.slice(0,n)}
 
   /* ---- 作答紀錄：只算這一輪第一次作答 ---- */
   function hook(w,ok){try{if(!C.isKid()||!w)return;var sub=w.m?'m':'e';if(w.m&&!w.pg)return;var id=C.who(),S=state(id,sub);if(!S)return;
@@ -380,7 +380,7 @@ global.ProgressFactory=function(C){
   /* ---- v42 複習寶箱：列出今天到期的錯題（數學、英文），答完再照 1、3、7、14 天的間隔排下一次 ---- */
   function dueReview(id,max){if(!C.isKid())return [];var out=[],t=dayN();
     ['m','e'].forEach(function(sub){if(!state(id,sub))return;var rv=rvList(id,sub);Object.keys(rv).forEach(function(key){var it=rv[key];if(!Array.isArray(it)||+it[1]>t)return;
-      if(sub==='e'){var w=WI[key];if(!w)return;var ws=shufM(WORDS.filter(function(x){return x[0]!==w[0]&&Math.abs((+x[3]||1)-(+w[3]||1))<=1})).slice(0,3).map(function(x){return x[0]});if(ws.length<3)return;
+      if(sub==='e'){var w=WI[key];if(!w)return;var ws=shufM(WORDS.filter(function(x){return !(window.__wSame?window.__wSame(x,w):x[0]===w[0])&&Math.abs((+x[3]||1)-(+w[3]||1))<=1})).slice(0,3).map(function(x){return x[0]});if(ws.length<3)return;
         out.push({sub:'e',key:key,due:+it[1],q:'「'+w[2]+'」的英文是哪一個？',emo:w[1],a:w[0],opts:ws})}
       else{var a=String(it[3]);if(!a||a==='undefined')return;var ds=Array.isArray(it[4])?it[4].map(String).filter(function(x){return x&&x!==a}):[];
         if(/^\d+$/.test(a)){var n=+a;[n+1,n-1,n+10,n-10,n+2,n+100].forEach(function(v){if(v>=0&&ds.length<3&&ds.indexOf(String(v))<0&&String(v)!==a)ds.push(String(v))})}

@@ -52,5 +52,10 @@
 - 補課綱缺口（island-v2-source.js）：數學 `v2story` 應用題偵探、`v2divide` 分糖果工廠、`v2pattern` 規律魔法陣（展開圖 NETS 前 6 個可摺、後 3 個不可摺，已用摺疊模擬驗證）、統計站二年級加分類；自然 `v2force`、`v2earth`、`v2change`（題庫 `SQ`，卡片插在自然地圖下方，跟 td_s 同一段）；英文 `v2talk` 教室對話站（`kind:'hear'` 自動唸）。12/31 起進今日任務。
 - 花園：每日天氣 `gwDay()`（晴／雨／彩虹，兄弟同一天相同）、季節 `gwSeason()`；雨天自動澆水一次（`k.wx`）；彩虹日稀有動物較常來；數學花園配種 `fbBreed`（相鄰兩束花每天一次，圖鑑 `k.fb.s`，顏色用 `FB_BASE` 換算 hue-rotate）。
 
+已完成（分支 vocab-v158，CACHE v158）：
+- 英文單字對照「臺中市國小常用英文 300 字彙表」補第一批 80 字（WORDS 尾端 v158 區塊，等級 1＝二年級、2＝三年級、3＝四年級），全部列進 NO_PHOTO_WORDS（只用表情符號，不抓維基百科照片）。注意 progress.js 的 NEWW 執行時還會再加 127 字，算字數要兩邊一起算。
+- `window.__wSame(a,b)`：同字、同圖、同中文或同義字群（W_SYN：father/dad 等）視為同一個；index 的 `others`／`wUniq`、progress.js 的 `others`、esk.js 挑錯誤選項都用它，避免兩個正確答案或兩個一樣的圖。
+- 第二批待做（105 字）：星期、月份、代名詞、疑問詞、介系詞、be 動詞、冠詞與片語（book bag、ice cream 等），適合做成句子／聽力遊戲，不適合圖片題。
+
 接下來：
 1. **esbuild 壓縮合併**、**拆分 index.html 內嵌 620 KB JS**、各遊戲 lazy load：大工程，分批做，每批用 Playwright 驗證。

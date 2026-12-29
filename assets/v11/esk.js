@@ -205,7 +205,7 @@ global.EskFactory=function(C){
     function next(){i++;if(i>=items.length)return result('listen',score,items.length,listen,score>=6?'耳朵好靈！':'多聽幾次就會越來越熟！');
       var it=items[i],w=it.w,ops,h='',first=true,K='ABCD';
       if(it.t==='pic'){ops=shuf([w].concat((C.others(w,6)||[]).filter(function(x){return x[1]!==w[1]}).slice(0,3)));h='<div class="esk-pic sm">👂</div><p class="esk-ask">聽一聽，是哪一個？</p>'}
-      else if(it.t==='word'){ops=shuf([w].concat((C.others(w,6)||[]).filter(function(x){return x[0]!==w[0]}).slice(0,3)));h='<div class="esk-pic sm">👂</div><p class="esk-ask">聽一聽，是哪個單字？</p>'}
+      else if(it.t==='word'){ops=shuf([w].concat((C.others(w,6)||[]).filter(function(x){return !(window.__wSame?window.__wSame(x,w):x[0]===w[0])}).slice(0,3)));h='<div class="esk-pic sm">👂</div><p class="esk-ask">聽一聽，是哪個單字？</p>'}
       else if(it.t==='first'){var L=w[0][0],o=[L];while(o.length<4){var c=ABC[Math.floor(Math.random()*26)];if(o.indexOf(c)<0)o.push(c)}ops=shuf(o);h='<p class="esk-ask">🔤 這個字的第一個字母是？</p><div class="esk-pic sm">'+w[1]+'</div>'}
       else{ops=shuf([it.s.a].concat(it.s.wrong.slice(0,2)));h='<div class="esk-pic'+(it.s.pic.length>3?' txt':'')+'">'+esc(it.s.pic)+'</div><p class="esk-ask">💬 小機問你，要怎麼回答？</p>'}
       var say=it.t==='sent'?it.s.q:w[0];
