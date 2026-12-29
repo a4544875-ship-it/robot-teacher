@@ -3377,7 +3377,7 @@ var Learn=(function(){
   function mix(x){x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;x=Math.imul(x,0x45d9f3b);x^=x>>>16;return x>>>0}
   /* v147：12/25 起，新遊戲（城堡保衛戰、字母學院、收銀台、廚房實驗室、各數學冒險）也會被抽成「玩一局」任務；當天之前沿用舊清單，免得打亂已經做到一半的任務 */
   var TDN={td_e:'🏰 魔法城堡保衛戰（英文）',td_m:'🏰 魔法城堡保衛戰（數學）',td_s:'🏰 魔法城堡保衛戰（自然）',td_so:'🏰 魔法城堡保衛戰（社會）'};
-  function quests(id,d){if(d<'2026-11-15')return questsV1(id,d);var NEWQ=d>='2026-12-25',EN_G=NEWQ?EN_G0.concat(['td_e','v2phonics']):EN_G0,MA_G=NEWQ?MA_G0.concat(['v2fraction','v2clock','v2measure','v2bricks','v2cash','td_m']):MA_G0,
+  function quests(id,d){if(d<'2026-11-15')return questsV1(id,d);var NEWQ=d>='2026-12-25',EN_G=NEWQ?EN_G0.concat(['td_e','v2phonics']):EN_G0,MA_G=NEWQ?MA_G0.concat(['v2fraction','v2clock','v2measure','v2bricks','v2cash','td_m']).concat(d>='2026-12-30'?['v2scale','v2decimal','v2circle','v2table','v2calendar']:[]):MA_G0,
       h=mix(hash(id+d)),soc=socOK(id),SC_G=STN.filter(function(s){return s.on}).map(function(s){return s.id}).concat(NEWQ?['v2kitchen','td_s']:[]),SO_G=soc?(NEWQ?['soc','socadv','td_so']:['soc','socadv']):[],all=EN_G.concat(MA_G,SC_G,SO_G),g1=all[h%all.length],
       u1=MA_G.indexOf(g1)>=0?'math':SC_G.indexOf(g1)>=0?'sci':SO_G.indexOf(g1)>=0?'soc':'en',subs=soc?['en','math','sci','soc']:['en','math','sci'],s2=subs[(h>>>3)%subs.length];
     if(s2===u1)s2=subs[((h>>>3)+1)%subs.length];
@@ -5562,7 +5562,7 @@ function v3Order(R,b,index,startLevel){
   return {id:index,need:need,words:items,en:sentence,zh:translated,service:service,hot:items.some(function(k){return !!hot[k]}),tray:[],cooked:false,cooking:0,chosenService:'',tries:0,age:0,delivered:false,color:color,phase:phase};
 }
 var v3DinerClassic=IMPL.diner;
-IMPL.diner=function(g,o){if(!o.v3)return v3DinerClassic(g,o);/* v155：小朋友比較喜歡原版，預設玩原版；精緻版保留（o.v3） */var X=seeded(o),b=X.b,vs=!!o.tok,N=12,TL=120;
+IMPL.diner=function(g,o){if(o.classic)return v3DinerClassic(g,o);var X=seeded(o),b=X.b,vs=!!o.tok,N=12,TL=120;
   pad(g,o,function(a){
     var B=$('#pdB'),original=isKid()?Store.kid(who):{},dn0=+original.dn||0,queue=[],nextId=0,selected=0,served=0,correct=0,combo=0,bestCombo=0,tipTotal=0,busy=false,done=false,seen={},missed={},myF=isKid()?facOf(who):'',customers=['fox','bear','owl','panda','unicorn','eagle','dragon'],hintOpen=false,paused=false;
     a.el.classList.add('v3-diner','v35-diner');if(vs)a.el.classList.add('v35-versus');
@@ -6006,6 +6006,11 @@ var V2=(function(){
     v2fraction:{id:'v2fraction',zh:'分數魔法廚房',en:'Fraction Kitchen',ico:'🥧',bg:'kitchen',sub:'math',d:'親手分派、組合切片，從幾分之一到異分母加減。'},
     v2bricks:{id:'v2bricks',zh:'數字魔法磚',en:'Number Bricks',ico:'🧱',bg:'clock',sub:'math',d:'用千、百、十、一的魔法磚拼出數字，排排糖果學乘法和除法。'},
     v2measure:{id:'v2measure',zh:'測量工坊',en:'Measure Workshop',ico:'📏',bg:'clock',sub:'math',d:'用尺量長度、比角的大小、數面積、倒水量容量。'},
+    v2scale:{id:'v2scale',zh:'魔法秤',en:'Magic Scale',ico:'⚖️',bg:'clock',sub:'math',d:'讀秤、換算公斤和公克、估一估多重；二年級用蹺蹺板比輕重。'},
+    v2decimal:{id:'v2decimal',zh:'小數果汁吧',en:'Decimal Juice Bar',ico:'🧃',bg:'kitchen',sub:'math',d:'量杯裡的 0.1 公升、數線上的小數，比大小、加加減減。'},
+    v2circle:{id:'v2circle',zh:'圓形魔法陣',en:'Circle Magic',ico:'⭕',bg:'clock',sub:'math',d:'圓心、半徑、直徑，認識正方形和長方形；二年級認識形狀。'},
+    v2table:{id:'v2table',zh:'小鎮統計站',en:'Town Data Desk',ico:'📊',bg:'clock',sub:'math',d:'看懂統計表和圖畫統計，找最多、算相差、加總。'},
+    v2calendar:{id:'v2calendar',zh:'魔法月曆',en:'Magic Calendar',ico:'📅',bg:'clock',sub:'math',d:'看月曆找星期幾、算過幾天、認識大月小月；三年級加上日時分秒換算。'},
     v2clock:{id:'v2clock',zh:'時鐘修理師',en:'Clock Workshop',ico:'🕰️',bg:'clock',sub:'math',d:'修好時鐘、安排出發時間，練習讀鐘與時間計算。'},
     smoon:{id:'smoon',zh:'月相觀測站',en:'Moon Observatory',ico:'🌙',bg:'moon',sub:'sci',station:'moon',d:'月亮不會自己發光！觀察亮面、月相與變化。',levels:[['月亮觀察員','辨認月亮的亮面與月相'],['月相時間軸','排出月相變化的順序'],['月亮小偵探','理解月相與觀察方法']]},
     ssound:{id:'ssound',zh:'聲音魔法工坊',en:'Sound Studio',ico:'🎵',bg:'sound',sub:'sci',station:'sound',d:'操作振動實驗，分清音量與音高。',levels:[['看見振動','觀察物體振動與聲音'],['音量調音師','比較振動幅度與音量'],['音高實驗室','比較振動快慢與音高']]},
@@ -6021,7 +6026,7 @@ var V2=(function(){
   function give(n){if(!isKid())return;roundPts+=n*10;Store.award(who,n*10,curGame);plusFx(n*10)}
   function talk(t,lang){if(muted||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=lang||'zh-TW';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
   function stop(){serial++;if(active){active.done=true;active=null}try{window.speechSynthesis.cancel()}catch(e){}}
-  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'||m.id==='v2cash'?'fox':m.id==='v2kitchen'?'frog':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'?'robot':'frog'}
+  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'||m.id==='v2cash'?'fox':m.id==='v2kitchen'?'frog':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'||m.id==='v2scale'||m.id==='v2circle'||m.id==='v2table'||m.id==='v2calendar'?'robot':m.id==='v2decimal'?'fox':'frog'}
   function world(s,body){
     s.root=gBody;gBody.innerHTML='<section class="v2world'+(s.meta.id==='swind'?' a23-science':'')+'" style="background-image:url('+PATH+s.meta.bg+'.webp)"><div class="v2hud"><span>'+s.meta.ico+' '+esc(s.meta.zh)+' · '+egrade+'年級</span><button id="v2Leave" aria-label="離開新版遊戲">← '+(s.meta.station?'回小島':'回選單')+'</button></div><div class="v2glass">'+body+'</div></section>';
     bind(el('#v2Leave'),'click',function(){var m=s.meta;stop();if(m.station)station(m);else backGameHome()});
@@ -6210,6 +6215,107 @@ var V2=(function(){
     function(){var it=pick([['要把沙子和水分開，可以用什麼方法？','用濾紙過濾',['用力攪拌','加更多水'],'把混了沙子的水倒進濾紙，水會流下去，沙子會留在濾紙上。'],['做實驗的時候，實驗用的東西可以嚐嚐看嗎？','不可以，要聽老師的指示',['可以，嚐一下沒關係','偷偷嚐就好'],'實驗用的材料不一定能吃，不可以隨便嚐或聞，要聽老師和大人的指示。'],['用熱水做溶解實驗時，要注意什麼？','小心燙，請大人幫忙',['用手直接摸熱水','越燙越好玩'],'熱水會燙傷，要請大人幫忙倒，也不要用手碰。']]);
       return choices(it[0],it[1],it[2],it[3],labRow(labIco('beaker','🧪')))}];
   function kitchenQ(i,g,s){var order=[0,1,4,5,2,3,4,6];return KQ[order[i%8]]()}
+  /* ===== v157 下學期新冒險：魔法秤、小數果汁吧、圓形魔法陣、小鎮統計站、魔法月曆 ===== */
+  function w3(correct,cands,fmt){fmt=fmt||function(v){return String(v)};var c=fmt(correct),out=[];mix(cands).forEach(function(v){var t=fmt(v);if(out.length<3&&t!==c&&out.indexOf(t)<0)out.push(t)});return [c,out]}
+  function svgWrap(W,H,label,body){return '<svg viewBox="0 0 '+W+' '+H+'" style="width:min(100%,'+Math.min(W*1.4,520)+'px)" role="img" aria-label="'+esc(label)+'">'+body+'</svg>'}
+  /* ---- 魔法秤 ---- */
+  function dialSVG(val,max,major,minor,unitTxt,label){var cx=130,cy=130,r=100,b='<circle cx="130" cy="130" r="118" fill="#fff8e8" stroke="#c99a3b" stroke-width="6"/><circle cx="130" cy="130" r="104" fill="#fff" stroke="#e6d3a6"/>';
+    for(var v=0;v<max;v+=minor){var a=-Math.PI/2+2*Math.PI*v/max,big=v%major===0,r1=big?84:92;b+='<line x1="'+(cx+Math.cos(a)*r1).toFixed(1)+'" y1="'+(cy+Math.sin(a)*r1).toFixed(1)+'" x2="'+(cx+Math.cos(a)*r).toFixed(1)+'" y2="'+(cy+Math.sin(a)*r).toFixed(1)+'" stroke="#3b4a66" stroke-width="'+(big?3:1.2)+'"/>';
+      if(big)b+='<text x="'+(cx+Math.cos(a)*68).toFixed(1)+'" y="'+(cy+Math.sin(a)*68+5).toFixed(1)+'" font-size="14" font-weight="700" text-anchor="middle" fill="#253753">'+unitTxt(v)+'</text>'}
+    var a=-Math.PI/2+2*Math.PI*val/max;b+='<line x1="130" y1="130" x2="'+(cx+Math.cos(a)*92).toFixed(1)+'" y2="'+(cy+Math.sin(a)*92).toFixed(1)+'" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/><circle cx="130" cy="130" r="9" fill="#e5484d"/>';
+    return svgWrap(260,260,label,b)}
+  var WITEMS=[['🍎','蘋果'],['🍉','西瓜'],['🎒','書包'],['🐱','小貓'],['📚','一疊書'],['🥕','紅蘿蔔'],['🧸','玩具熊'],['🍍','鳳梨']];
+  function seesawSVG(L,R,heavyLeft){var t=heavyLeft?8:-8;return svgWrap(320,170,'蹺蹺板比重量','<polygon points="160,150 140,170 180,170" fill="#8a5a2b"/><g transform="rotate('+t+' 160 150)"><rect x="30" y="142" width="260" height="10" rx="5" fill="#c98b4a"/><text x="70" y="128" font-size="48" text-anchor="middle">'+L+'</text><text x="250" y="128" font-size="48" text-anchor="middle">'+R+'</text></g>')}
+  function kgTxt(gm){var k=Math.floor(gm/1000),r=gm%1000;return (k?k+' 公斤':'')+(k&&r?' ':'')+(r||!k?r+' 公克':'')}
+  function scaleQ(i,g){var t=i%4;
+    if(g<=2){
+      if(t===0||t===2){var it=mix(WITEMS).slice(0,2),hl=rand(2)===0;return choices('蹺蹺板往哪邊沉？哪一個比較重？',it[hl?0:1][1],[it[hl?1:0][1],'一樣重'],'蹺蹺板往重的那一邊沉下去，所以'+it[hl?0:1][1]+'比較重。',seesawSVG(it[0][0],it[1][0],hl),'m:wt-cmp')}
+      if(t===1){var a=3+rand(6),b=1+rand(a-1),x=w3(a-b,[a-b+1,a-b-1,a+b,a-b+2].filter(function(v){return v>0}),function(v){return v+' 個積木'});return choices('蘋果和 '+a+' 個積木一樣重，香蕉和 '+b+' 個積木一樣重。蘋果比香蕉重幾個積木？',x[0],x[1],a+' − '+b+' = '+(a-b)+'，蘋果比香蕉重 '+(a-b)+' 個積木。',null,'m:wt-unit')}
+      var kg=2+rand(8),x2=w3(kg,[kg+1,kg-1,kg+2,kg-2].filter(function(v){return v>0}),function(v){return v+' 公斤'});return choices('秤上的指針指著幾公斤？',x2[0],x2[1],'指針停在 '+kg+'，所以是 '+kg+' 公斤。',dialSVG(kg,10,1,1,function(v){return v},'秤'),'m:wt-read')}
+    if(t===0){if(i%8===0){var v=(1+rand(18))*50,x=w3(v,[v+50,v-50,v+100,v-100,1000-v].filter(function(z){return z>0&&z<1000}),function(z){return z+' 公克'});return choices('秤上的東西有多重？',x[0],x[1],'一大格是 100 公克，一小格是 50 公克，指針指在 '+v+'，所以是 '+v+' 公克。',dialSVG(v,1000,100,50,function(z){return z},'1000 公克的秤'),'m:wt-read')}
+      var gm=1000+(1+rand(9))*100,x3=w3(gm,[gm+100,gm-100,gm+1000,gm-200],kgTxt);return choices('這個秤最多 2 公斤。指針指著多重？',x3[0],x3[1],'一大格是 1 公斤，每一小格是 100 公克。指針過了 1 公斤再多 '+(gm-1000)+' 公克，所以是 '+kgTxt(gm)+'。',dialSVG(gm,2000,1000,100,function(z){return z/1000+'kg'},'2 公斤的秤'),'m:wt-read2')}
+    if(t===1){var k=1+rand(4),r=(1+rand(9))*100,tot=k*1000+r;
+      if(rand(2))return (function(){var x=w3(tot,[k*100+r,tot+100,tot-100,k*1000+r*10],function(z){return z+' 公克'});return choices(k+' 公斤 '+r+' 公克 = 幾公克？',x[0],x[1],'1 公斤 = 1000 公克，'+k+' 公斤 = '+(k*1000)+' 公克，再加 '+r+' 公克，共 '+tot+' 公克。',null,'m:kg-g')})();
+      var x4=w3(tot,[tot+1000,tot-1000,tot+100,k*1000+Math.round(r/10)],kgTxt);return choices(tot+' 公克 = 幾公斤幾公克？',x4[0],x4[1],'每 1000 公克是 1 公斤：'+tot+' 公克 = '+k+' 公斤 '+r+' 公克。',null,'m:g-kg')}
+    if(t===2){var a1=1+rand(4),a2=(1+rand(4))*100,b1=1+rand(3),b2=(1+rand(4))*100,add=rand(2)===0||a1*1000+a2<=b1*1000+b2;
+      if(add){var s=(a1+b1)*1000+a2+b2,x5=w3(s,[s+1000,s-100,s+100,s-1000],kgTxt);return choices('媽媽買了 '+a1+' 公斤 '+a2+' 公克的米和 '+b1+' 公斤 '+b2+' 公克的麵粉，一共多重？',x5[0],x5[1],'公斤加公斤、公克加公克：'+(a1+b1)+' 公斤 '+(a2+b2)+' 公克。',null,'m:kg+')}
+      var big=a1*1000+a2,sm=b1*1000+b2,d=big-sm;if(a2<b2){a2=b2+100;big=a1*1000+a2;d=big-sm}var x6=w3(d,[d+1000,d+100,d-100,big+sm],kgTxt);return choices('西瓜重 '+kgTxt(big)+'，鳳梨重 '+kgTxt(sm)+'。西瓜比鳳梨重多少？',x6[0],x6[1],'公斤減公斤、公克減公克：'+kgTxt(d)+'。',null,'m:kg-')}
+    var Q=[['一瓶 1 公升的水大約重？','1 公斤',['1 公克','10 公斤','100 公克'],'1 公升的水大約是 1 公斤重。'],['一顆蘋果大約重？','200 公克',['200 公斤','2 公克','20 公斤'],'一顆蘋果大約 200 公克，用手掂一掂就知道不會到公斤那麼重。'],['一枚 1 元硬幣大約重？','4 公克',['4 公斤','400 公克','40 公斤'],'硬幣很輕，大約只有幾公克。'],['三年級小朋友大約重？','30 公斤',['30 公克','300 公斤','3 公斤'],'小朋友的體重用「公斤」量，大約 20～40 公斤。'],['哪一個用「公斤」量比較適合？','一袋米',['一顆糖果','一枝鉛筆','一張貼紙'],'很重的東西用公斤，很輕的東西用公克。一袋米比較重。']],q=Q[(i>>2)%Q.length];return choices(q[0],q[1],q[2],q[3],null,'m:wt-sense')}
+  /* ---- 小數果汁吧 ---- */
+  function juiceSVG(tenths){var full=Math.floor(tenths/10),part=tenths%10,n=full+(part?1:0),W=Math.max(1,n)*120+20,b='';
+    for(var c=0;c<Math.max(1,n);c++){var x=20+c*120,fill=c<full?10:part;for(var k=0;k<10;k++){var y=170-k*15;b+='<rect x="'+x+'" y="'+y+'" width="90" height="15" fill="'+(k<fill?'#ffb547':'#fff')+'" stroke="#c2873a" stroke-width="1.2"/>'}b+='<text x="'+(x+45)+'" y="205" font-size="14" text-anchor="middle" fill="#253753">1 公升</text>'}
+    return svgWrap(W,215,'量杯裡的果汁',b)}
+  function lineSVG(lo,hi,step,val,lab){var n=Math.round((hi-lo)/step),W=Math.min(560,n*28+60),dx=(W-60)/n,b='<line x1="30" y1="60" x2="'+(W-30)+'" y2="60" stroke="#253753" stroke-width="3"/>';
+    for(var k=0;k<=n;k++){var v=lo+k*step,x=30+k*dx,big=Math.abs(v-Math.round(v))<1e-9;b+='<line x1="'+x.toFixed(1)+'" y1="'+(big?46:52)+'" x2="'+x.toFixed(1)+'" y2="'+(big?74:68)+'" stroke="#253753" stroke-width="'+(big?2.5:1.2)+'"/>';if(big||lab)b+='<text x="'+x.toFixed(1)+'" y="96" font-size="14" font-weight="700" text-anchor="middle" fill="#253753">'+(Math.round(v*10)/10)+'</text>'}
+    var xv=30+(val-lo)/step*dx;b+='<polygon points="'+xv.toFixed(1)+',42 '+(xv-9).toFixed(1)+',22 '+(xv+9).toFixed(1)+',22" fill="#e5484d"/>';return svgWrap(W,110,'數線',b)}
+  function d1(v){return (Math.round(v*10)/10).toString()}
+  function decimalQ(i,g){var t=i%4;
+    if(g<=2){var lo=0,hi=20,v=1+rand(19);if(t%2===0){var x=w3(v,[v+1,v-1,v+2,v-2].filter(function(z){return z>=0&&z<=20}));return choices('紅色箭頭指著數線上的哪個數？',x[0],x[1],'從 0 開始一格一格往右數，箭頭停在 '+v+'。',lineSVG(lo,hi,1,v,false),'m:nl-int')}
+      var a=2+rand(10),b=1+rand(6),x2=w3(a+b,[a+b+1,a+b-1,a-b,a+b+2]);return choices('在數線上從 '+a+' 往右走 '+b+' 格，會到哪個數？',x2[0],x2[1],a+' 往右 '+b+' 格就是 '+a+' + '+b+' = '+(a+b)+'。',lineSVG(0,20,1,a,false),'m:nl-add')}
+    if(t===0){var tn=1+rand(19);if(tn%10===0)tn++;var x3=w3(tn/10,[tn/10+.1,tn/10-.1,tn,(tn%10)/10+1].filter(function(z){return z>0}),function(z){return d1(z)+' 公升'});return choices('量杯裡一共有幾公升果汁？（每個量杯是 1 公升，分成 10 格）',x3[0],x3[1],'1 公升平分成 10 格，1 格是 0.1 公升。'+(tn>=10?'滿滿 1 杯是 1 公升，':'')+'數一數共 '+tn+' 格，就是 '+d1(tn/10)+' 公升。',juiceSVG(tn),'m:dec-read')}
+    if(t===1){var vv=1+rand(19);if(vv%10===0)vv+=1;var x4=w3(vv/10,[vv/10+.1,vv/10-.1,vv/10+1,vv].filter(function(z){return z>0}),d1);return choices('紅色箭頭指著多少？',x4[0],x4[1],'0 到 1 之間平分成 10 小格，每格 0.1。箭頭在第 '+vv+' 小格，就是 '+d1(vv/10)+'。',lineSVG(0,2,.1,vv/10,false),'m:dec-line')}
+    if(t===2){var p=1+rand(19),q=1+rand(19);while(q===p)q=1+rand(19);var A=d1(p/10),B=d1(q/10);return choices(A+' 和 '+B+' 哪一個比較大？',p>q?A:B,[p>q?B:A,'一樣大'],'比一比有幾個 0.1：'+A+' 是 '+p+' 個 0.1，'+B+' 是 '+q+' 個 0.1，所以 '+(p>q?A:B)+' 比較大。',null,'m:dec-cmp')}
+    var a5=1+rand(9),b5=1+rand(9),plus=rand(2)===0;if(!plus&&a5<b5){var tmp=a5;a5=b5;b5=tmp}if(!plus&&a5===b5)a5++;var big5=rand(2)?10:0,A5=(big5+a5)/10,B5=b5/10,R5=plus?A5+B5:A5-B5,x5=w3(R5,[R5+.1,R5-.1,R5+1,plus?A5-B5:A5+B5].filter(function(z){return z>=0&&Math.abs(z-R5)>1e-9}),d1);
+    return choices(plus?'杯子裡有 '+d1(A5)+' 公升果汁，再倒進 '+d1(B5)+' 公升，一共幾公升？':'杯子裡有 '+d1(A5)+' 公升果汁，喝掉 '+d1(B5)+' 公升，還剩幾公升？',x5[0],x5[1],'把小數點對齊，一位一位算：'+d1(A5)+(plus?' + ':' − ')+d1(B5)+' = '+d1(R5)+'。',null,plus?'m:dec+':'m:dec-')}
+  /* ---- 圓形魔法陣 ---- */
+  function circleSVG(mark){var b='<circle cx="130" cy="120" r="90" fill="#eaf6ff" stroke="#2f80ed" stroke-width="4"/><circle cx="130" cy="120" r="5" fill="#253753"/>';
+    if(mark==='r')b+='<line x1="130" y1="120" x2="208" y2="75" stroke="#e5484d" stroke-width="5"/>';
+    if(mark==='d')b+='<line x1="40" y1="120" x2="220" y2="120" stroke="#e5484d" stroke-width="5"/>';
+    if(mark==='c')b+='<circle cx="130" cy="120" r="10" fill="none" stroke="#e5484d" stroke-width="5"/>';
+    if(mark==='p')b+='<circle cx="130" cy="120" r="90" fill="none" stroke="#e5484d" stroke-width="8"/>';
+    if(mark==='x')b+='<line x1="60" y1="70" x2="215" y2="140" stroke="#e5484d" stroke-width="5"/>';
+    return svgWrap(260,240,'圓',b)}
+  function rectSVG(w,h,showLen){var s=22,W=w*s,H=h*s,ox=(300-W)/2,oy=20;return svgWrap(300,H+70,'四邊形','<rect x="'+ox+'" y="'+oy+'" width="'+W+'" height="'+H+'" fill="#fff3d6" stroke="#c98b4a" stroke-width="4"/>'+(showLen?'<text x="'+(ox+W/2)+'" y="'+(oy+H+26)+'" font-size="15" font-weight="700" text-anchor="middle" fill="#253753">'+w+' 公分</text><text x="'+(ox+W+10)+'" y="'+(oy+H/2+5)+'" font-size="15" font-weight="700" fill="#253753">'+h+' 公分</text>':''))}
+  var SHAPES=[['三角形',3,'<polygon points="130,20 40,180 220,180" fill="#ffe1e6" stroke="#e5484d" stroke-width="4"/>'],['正方形',4,'<rect x="50" y="20" width="160" height="160" fill="#e5f6ff" stroke="#2f80ed" stroke-width="4"/>'],['長方形',4,'<rect x="20" y="50" width="220" height="110" fill="#eaffe6" stroke="#2f9e44" stroke-width="4"/>'],['圓形',0,'<circle cx="130" cy="100" r="85" fill="#fff3d6" stroke="#c98b4a" stroke-width="4"/>'],['五邊形',5,'<polygon points="130,15 220,80 185,185 75,185 40,80" fill="#f1e6ff" stroke="#7a4cff" stroke-width="4"/>']];
+  function circleQ(i,g){var t=i%4;
+    if(g<=2){var s=SHAPES[rand(SHAPES.length)];if(t%2===0){var x=w3(s[0],SHAPES.map(function(z){return z[0]}));return choices('這是什麼形狀？',x[0],x[1],'看邊和角：'+(s[1]?s[0]+'有 '+s[1]+' 條邊、'+s[1]+' 個角。':'圓形沒有邊也沒有角，是一條彎彎的線圍起來。'),svgWrap(260,200,s[0],s[2]),'m:shape')}
+      var s2=SHAPES.filter(function(z){return z[1]})[rand(4)],x2=w3(s2[1],[3,4,5,6,0]);return choices('這個'+s2[0]+'有幾個角？',x2[0],x2[1],'一個一個角數過去：'+s2[0]+'有 '+s2[1]+' 個角。',svgWrap(260,200,s2[0],s2[2]),'m:shape-n')}
+    if(t===0){var mk=['r','d','c','p'][rand(4)],nm={r:'半徑',d:'直徑',c:'圓心',p:'圓周'}[mk],x3=w3(nm,['半徑','直徑','圓心','圓周']);return choices('紅色標出來的是圓的什麼？',x3[0],x3[1],{r:'從圓心連到圓周上的線段是「半徑」。',d:'穿過圓心、兩端都在圓周上的線段是「直徑」。',c:'圓正中間的那一點是「圓心」，圓規的針就插在這裡。',p:'圍成圓的那一條彎彎的線叫「圓周」。'}[mk],circleSVG(mk),'m:circle-part')}
+    if(t===1){var r=2+rand(9),toD=rand(2)===0,ans=toD?r*2:r,x4=w3(ans,[ans+1,ans-1,toD?r:r*2,ans*2,ans+2].filter(function(z){return z>0}),function(z){return z+' 公分'});return choices(toD?'一個圓的半徑是 '+r+' 公分，直徑是幾公分？':'一個圓的直徑是 '+(r*2)+' 公分，半徑是幾公分？',x4[0],x4[1],'直徑是半徑的 2 倍：'+(toD?r+' × 2 = '+(r*2):(r*2)+' ÷ 2 = '+r)+' 公分。',circleSVG(toD?'r':'d'),'m:circle-rd')}
+    if(t===2){var Q=[['用圓規畫圓，圓規兩腳張開 4 公分，畫出來的圓半徑是多少？','4 公分',['8 公分','2 公分','4 毫米'],'圓規兩腳張開的距離就是半徑。'],['同一個圓裡，所有的半徑都一樣長嗎？','都一樣長',['不一樣長','只有兩條一樣長','看位置決定'],'圓周上每一點到圓心的距離都相同，所以半徑都一樣長。'],['紅色線段沒有穿過圓心，它是直徑嗎？','不是直徑',['是直徑','是半徑','是圓心'],'直徑一定要穿過圓心。這條線沒有穿過圓心，所以不是直徑。'],['一個圓有幾條直徑？','無數條',['1 條','2 條','4 條'],'穿過圓心的線段都是直徑，可以畫出無數條。']],q=Q[(i>>2)%Q.length];return choices(q[0],q[1],q[2],q[3],q[0].indexOf('紅色')>=0?circleSVG('x'):null,'m:circle-c')}
+    var sq=rand(2)===0,w=3+rand(6),h=sq?w:Math.max(2,w-1-rand(3));if(!sq&&h===w)h=w-1;var Q2=rand(3);
+    if(Q2===0)return choices('這個四邊形是正方形還是長方形？',sq?'正方形':'長方形',[sq?'長方形':'正方形','三角形','圓形'],sq?'四條邊一樣長、四個角都是直角，是正方形。':'四個角都是直角，對邊一樣長、長邊和短邊不一樣，是長方形。',rectSVG(w,h,true),'m:rect');
+    if(Q2===1)return choices((sq?'正方形':'長方形')+'有幾個直角？','4 個',['2 個','3 個','0 個'],'正方形和長方形的四個角都是直角。',rectSVG(w,h,false),'m:rect-ang');
+    var pr=2*(w+h),x5=w3(pr,[w+h,w*h,pr+2,pr-2].filter(function(z){return z>0}),function(z){return z+' 公分'});return choices('這個'+(sq?'正方形':'長方形')+'四條邊加起來一共幾公分？',x5[0],x5[1],(sq?'正方形四邊一樣長：'+w+' × 4 = '+pr:'長方形兩條長邊、兩條短邊：'+w+' + '+h+' + '+w+' + '+h+' = '+pr)+' 公分。',rectSVG(w,h,true),'m:rect-p')}
+  /* ---- 小鎮統計站 ---- */
+  var TFR=[['🍎','蘋果'],['🍌','香蕉'],['🍇','葡萄'],['🍉','西瓜'],['🍓','草莓']];
+  function tableSVG(head,rows,label){var cw=Math.max(80,Math.floor(300/head.length)),W=cw*head.length+20,H=36*(rows.length+1)+20,b='';
+    head.forEach(function(h,c){b+='<rect x="'+(10+c*cw)+'" y="10" width="'+cw+'" height="36" fill="#2f80ed"/><text x="'+(10+c*cw+cw/2)+'" y="34" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">'+esc(h)+'</text>'});
+    rows.forEach(function(r,y){r.forEach(function(v,c){b+='<rect x="'+(10+c*cw)+'" y="'+(46+y*36)+'" width="'+cw+'" height="36" fill="'+(y%2?'#f3f8ff':'#fff')+'" stroke="#c9d9ee"/><text x="'+(10+c*cw+cw/2)+'" y="'+(70+y*36)+'" font-size="15" text-anchor="middle" fill="#253753">'+esc(String(v))+'</text>'})});
+    return svgWrap(W,H,label,b)}
+  function pictoSVG(data){var H=data.length*44+20,b='';data.forEach(function(d,y){b+='<text x="10" y="'+(40+y*44)+'" font-size="15" font-weight="700" fill="#253753">'+esc(d[1])+'</text>';for(var k=0;k<d[2];k++)b+='<text x="'+(70+k*30)+'" y="'+(42+y*44)+'" font-size="24">'+d[0]+'</text>'});return svgWrap(400,H,'圖畫統計',b)}
+  function tableQ(i,g){var t=i%4,fr=mix(TFR).slice(0,g<=2?3:4),cnt=fr.map(function(){return 2+rand(g<=2?6:10)});
+    while(new Set(cnt).size<cnt.length)cnt=fr.map(function(){return 2+rand(g<=2?6:10)});
+    var mxI=cnt.indexOf(Math.max.apply(null,cnt)),mnI=cnt.indexOf(Math.min.apply(null,cnt));
+    if(g<=2){var data=fr.map(function(f,k){return [f[0],f[1],cnt[k]]});
+      if(t%3===0)return choices('全班最喜歡哪一種水果的人最多？',fr[mxI][1],fr.filter(function(f,k){return k!==mxI}).map(function(f){return f[1]}),'數一數每一排的圖案，'+fr[mxI][1]+'有 '+cnt[mxI]+' 個，最多。',pictoSVG(data),'m:picto-max');
+      var k=rand(fr.length),x=w3(cnt[k],[cnt[k]+1,cnt[k]-1,cnt[k]+2].filter(function(z){return z>0}),function(z){return z+' 人'});return choices('喜歡'+fr[k][1]+'的有幾人？（一個圖案代表 1 人）',x[0],x[1],'數一數'+fr[k][1]+'那一排有 '+cnt[k]+' 個圖案，就是 '+cnt[k]+' 人。',pictoSVG(data),'m:picto-n')}
+    var rows=fr.map(function(f,k){return [f[0]+' '+f[1],cnt[k]]}),tb=tableSVG(['水果','人數'],rows,'喜歡的水果統計表');
+    if(t===0)return choices('三年二班喜歡哪一種水果的人最多？',fr[mxI][1],fr.filter(function(f,k){return k!==mxI}).map(function(f){return f[1]}).slice(0,3),'比較「人數」那一欄，'+fr[mxI][1]+' '+cnt[mxI]+' 人最多。',tb,'m:tab-max');
+    if(t===1){var d=cnt[mxI]-cnt[mnI],x2=w3(d,[d+1,d-1,cnt[mxI]+cnt[mnI],d+2].filter(function(z){return z>0}),function(z){return z+' 人'});return choices('喜歡'+fr[mxI][1]+'的比喜歡'+fr[mnI][1]+'的多幾人？',x2[0],x2[1],cnt[mxI]+' − '+cnt[mnI]+' = '+d+' 人。',tb,'m:tab-diff')}
+    if(t===2){var sum=cnt.reduce(function(a,b){return a+b},0),x3=w3(sum,[sum+1,sum-1,sum+2,sum-2,sum+10],function(z){return z+' 人'});return choices('這張表一共統計了幾人？',x3[0],x3[1],'把每一種水果的人數加起來：'+cnt.join(' + ')+' = '+sum+' 人。',tb,'m:tab-sum')}
+    var cls=['一班','二班'],bg=cls.map(function(){return [2+rand(12),2+rand(12)]}),rows2=cls.map(function(c,k){return [c,bg[k][0],bg[k][1]]}),tb2=tableSVG(['班級','男生','女生'],rows2,'二維統計表'),qa=rand(3);
+    if(qa===0){var c2=rand(2),sx=rand(2),v=bg[c2][sx],x4=w3(v,[bg[c2][1-sx],bg[1-c2][sx],v+1,v-1].filter(function(z){return z>0}),function(z){return z+' 人'});return choices(cls[c2]+'的'+(sx?'女生':'男生')+'有幾人？',x4[0],x4[1],'先找「'+cls[c2]+'」那一列，再往右找「'+(sx?'女生':'男生')+'」那一欄，交叉的格子是 '+v+'。',tb2,'m:tab2-read')}
+    var sx2=rand(2),tot2=bg[0][sx2]+bg[1][sx2],x5=w3(tot2,[tot2+1,tot2-1,bg[0][0]+bg[0][1],tot2+2].filter(function(z){return z>0}),function(z){return z+' 人'});return choices('兩班的'+(sx2?'女生':'男生')+'一共有幾人？',x5[0],x5[1],'把「'+(sx2?'女生':'男生')+'」那一欄上下相加：'+bg[0][sx2]+' + '+bg[1][sx2]+' = '+tot2+' 人。',tb2,'m:tab2-sum')}
+  /* ---- 魔法月曆 ---- */
+  var WK=['日','一','二','三','四','五','六'];
+  function mdays(y,m){return new Date(y,m,0).getDate()}
+  function calSVG(y,m,hl){var first=new Date(y,m-1,1).getDay(),n=mdays(y,m),rowsN=Math.ceil((first+n)/7),cw=44,b='<text x="164" y="26" font-size="18" font-weight="800" text-anchor="middle" fill="#253753">'+y+' 年 '+m+' 月</text>';
+    WK.forEach(function(w,c){b+='<text x="'+(10+c*cw+cw/2)+'" y="54" font-size="14" font-weight="700" text-anchor="middle" fill="'+(c===0||c===6?'#e5484d':'#253753')+'">'+w+'</text>'});
+    for(var d=1;d<=n;d++){var p=first+d-1,c=p%7,r=Math.floor(p/7),x=10+c*cw,yy=64+r*38,on=hl&&hl.indexOf(d)>=0;b+='<rect x="'+(x+2)+'" y="'+yy+'" width="'+(cw-4)+'" height="34" rx="8" fill="'+(on?'#ffcf3d':'#fff')+'" stroke="#d9e3f0"/><text x="'+(x+cw/2)+'" y="'+(yy+23)+'" font-size="15" font-weight="'+(on?800:600)+'" text-anchor="middle" fill="'+(c===0||c===6?'#e5484d':'#253753')+'">'+d+'</text>'}
+    return svgWrap(328,64+rowsN*38+10,y+'年'+m+'月月曆',b)}
+  function calendarQ(i,g){var t=i%4,y=2027,m=1+rand(12),n=mdays(y,m);
+    if(t===0){var d=1+rand(n),wd=new Date(y,m-1,d).getDay(),x=w3('星期'+WK[wd],WK.map(function(w){return '星期'+w}));return choices(m+' 月 '+d+' 日是星期幾？',x[0],x[1],'在月曆上找到 '+d+' 號，往上看它在哪一欄：星期'+WK[wd]+'。',calSVG(y,m,[d]),'m:cal-wd')}
+    if(t===1){if(rand(2)){var d2=1+rand(n-8),k=[7,3,5,7][rand(4)],dd=d2+k,x2=w3(dd,[dd+1,dd-1,d2+k*2,dd+7].filter(function(z){return z>0&&z<=31}),function(z){return m+' 月 '+z+' 日'});return choices('今天是 '+m+' 月 '+d2+' 日，再過 '+k+' 天是幾月幾日？',x2[0],x2[1],d2+' + '+k+' = '+dd+'，所以是 '+m+' 月 '+dd+' 日。'+(k===7?'過 7 天剛好是下個星期的同一天。':''),calSVG(y,m,[d2]),'m:cal-add')}
+      var wd2=rand(7),cnt=0,list=[];for(var q=1;q<=n;q++)if(new Date(y,m-1,q).getDay()===wd2){cnt++;list.push(q)}var x3=w3(cnt,[4,5,3,6]);return choices(y+' 年 '+m+' 月有幾個星期'+WK[wd2]+'？',x3[0],x3[1],'數一數星期'+WK[wd2]+'那一欄：'+list.join('、')+' 號，共 '+cnt+' 個。',calSVG(y,m,list),'m:cal-cnt')}
+    if(t===2){var Q=[['一年有幾個月？','12 個月',['10 個月','7 個月','30 個月'],'一年有 1 月到 12 月，共 12 個月。'],['一個星期有幾天？','7 天',['5 天','10 天','12 天'],'星期日、一、二、三、四、五、六，共 7 天。'],['下面哪一個月有 31 天（大月）？',['1 月','3 月','5 月','7 月','8 月','10 月','12 月'][rand(7)],['4 月','6 月','9 月'],'大月有 31 天：1、3、5、7、8、10、12 月。4、6、9、11 月是小月，有 30 天。'],['2027 年的 2 月有幾天？','28 天',['30 天','31 天','29 天'],'2 月比較特別，平年有 28 天，閏年有 29 天。2027 年是平年，有 28 天。'],['下面哪一個月只有 30 天（小月）？',['4 月','6 月','9 月','11 月'][rand(4)],['1 月','7 月','12 月'],'小月有 30 天：4、6、9、11 月。'],['星期三的後兩天是星期幾？','星期五',['星期四','星期六','星期一'],'星期三往後數兩天：星期四、星期五。']],qq=Q[(i>>2)%Q.length];return choices(qq[0],qq[1],qq[2],qq[3],null,'m:cal-fact')}
+    if(g<=2){var wdA=rand(7),k2=1+rand(5),ans=(wdA+k2)%7,x4=w3('星期'+WK[ans],WK.map(function(w){return '星期'+w}));return choices('今天是星期'+WK[wdA]+'，再過 '+k2+' 天是星期幾？',x4[0],x4[1],'從星期'+WK[wdA]+'往後數 '+k2+' 天，是星期'+WK[ans]+'。一個星期 7 天，數完星期六就回到星期日。',null,'m:cal-wk')}
+    var T=[['1 天 = 幾小時？','24 小時',['12 小時','60 小時','10 小時'],'一天有 24 小時。'],['1 小時 = 幾分鐘？','60 分鐘',['100 分鐘','24 分鐘','30 分鐘'],'1 小時 = 60 分鐘。']],h=1+rand(3),mm=(1+rand(5))*10,mi=2+rand(4);
+    T.push([h+' 小時 '+mm+' 分鐘 = 幾分鐘？',(h*60+mm)+' 分鐘',[(h*100+mm)+' 分鐘',(h*60+mm+10)+' 分鐘',(h+mm)+' 分鐘'],h+' 小時 = '+(h*60)+' 分鐘，再加 '+mm+' 分鐘，共 '+(h*60+mm)+' 分鐘。']);
+    T.push([mi+' 分鐘 = 幾秒？',(mi*60)+' 秒',[(mi*100)+' 秒',(mi*10)+' 秒',(mi*60+30)+' 秒'],'1 分鐘 = 60 秒，'+mi+' × 60 = '+(mi*60)+' 秒。']);
+    T.push(['2 天 = 幾小時？','48 小時',['24 小時','36 小時','60 小時'],'1 天 24 小時，2 天就是 24 × 2 = 48 小時。']);
+    var tq=T[rand(T.length)];return choices(tq[0],tq[1],tq[2],tq[3],null,'m:time-unit')}
+
   function make(s){var m=s.meta,g=s.grade,i=s.index,lv=s.level,csub=m.station?null:m.id==='v2post'?'e':m.sub==='math'?'m':null,CL=csub&&isKid()&&PGX&&PGX.chal?PGX.chal(who,csub):0;g=Math.min(6,g+CL);/* 挑戰等級越高，題目照高年級出 */
     if(m.id==='v2phonics')return phonicsQ(i,g,s);
     if(m.id==='v2post'){
@@ -6231,6 +6337,7 @@ var V2=(function(){
       return {kind:'clock',title:txt,hint:'使用小時與分鐘選單調整時鐘，再按「完成修理」。',h:Math.floor(end/60)%12||12,m:end%60,why:why};
     }
     if(m.id==='v2measure')return measureQ(i,g);
+    if(m.id==='v2scale')return scaleQ(i,g);if(m.id==='v2decimal')return decimalQ(i,g);if(m.id==='v2circle')return circleQ(i,g);if(m.id==='v2table')return tableQ(i,g);if(m.id==='v2calendar')return calendarQ(i,g);
     if(m.id==='v2bricks')return bricksQ(i,g);
     if(m.id==='v2cash')return cashQ(i,g);
     if(m.id==='v2kitchen')return kitchenQ(i,g,s);
