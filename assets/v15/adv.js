@@ -15,8 +15,8 @@ var ZONES=[
  {k:'3a2',n:'學習森林',g:3,boss:'m_cyclops',bn:'分心怪',tr:['l_lib','智慧之書'],deco:['l_lib','l_museum','l_garden','l_paint','l_dict','l_flute'],foes:['s_wizard','s_ghost','s_slime'],sky:0xc6f0d4,top:0x6fc65a,side:0x8a6a44,path:0xe9e2b8,built:1},
  {k:'3a4',n:'校園大操場',g:3,boss:'m_red',bn:'霸凌怪',tr:['sc_tug','友誼拔河繩'],deco:['sc_relay','sc_tug','sc_janitor','sc_wheel','sc_help','sc_learn'],foes:['s_flame','s_slime','s_helmet'],sky:0xa9dcff,top:0x86d46a,side:0xb07a4a,path:0xf3c9a4,built:1},
  {k:'3b1',n:'社區街道',g:3,boss:'m_slime',bn:'亂丟垃圾怪',tr:['ii_postman','郵差的信'],deco:['pf_police','pf_fire','pf_lib','pf_office','pf_garbage','pf_market'],foes:['s_slime','s_cross','s_ghost'],sky:0xb8e2ff,top:0x8fcf74,side:0x9a8a7a,path:0xdcd6cc,built:1},
- {k:'3b2',n:'熱鬧市場',g:3,boss:'m_cat',bn:'亂花錢怪',tr:['i_piggy','金撲滿'],deco:['pf_market','sh_night','cs_price','cs_scale','i_piggy','cs_save'],foes:['s_light','s_slime','s_flame'],sky:0xffe0a8,top:0x9fd36a,side:0xb7864e,path:0xf4d39a,built:1},
- {k:'3b3',n:'超市大樓',g:3,boss:'m_fire',bn:'過期怪',tr:['i_ecobag','環保購物袋'],deco:['sh_super','sh_cvs','sh_online','i_ecobag','ck_receipt','ck_date'],foes:['s_ice','s_slime','s_ghost'],sky:0xd4ecff,top:0x92d38a,side:0x8c9aa8,path:0xe6edf2,built:1},
+ {k:'3b2',n:'社區活動中心',g:3,boss:'m_cat',bn:'吵鬧怪',tr:['pf_center','里民服務章'],deco:['pf_center','pf_office','pf_fire','pf_lib','pf_police','pf_garbage'],foes:['s_light','s_slime','s_flame'],sky:0xffe0a8,top:0x9fd36a,side:0xb7864e,path:0xf4d39a,built:1},
+ {k:'3b3',n:'熱鬧市場',g:3,boss:'m_fire',bn:'亂花錢怪',tr:['i_piggy','金撲滿'],deco:['pf_market','sh_super','cs_price','i_piggy','cs_save','ck_receipt'],foes:['s_ice','s_slime','s_ghost'],sky:0xd4ecff,top:0x92d38a,side:0x8c9aa8,path:0xe6edf2,built:1},
  {k:'3b4',n:'古地名山谷',g:3,boss:'s_wizard',bn:'忘記怪',tr:['nm_stone','古老地名碑'],deco:['nm_stone','nm_story','nm_terrain','nm_tribe','nm_water','nm_animal'],foes:['s_wizard','s_ghost','s_boar'],sky:0xd9d0ff,top:0x7cc06a,side:0x8b6b4a,path:0xe2d2b0,built:1},
  {k:'4a1',n:'山河平原',g:4,boss:'m_snow',bn:'浪費水怪',tr:['w_dam','水庫之鑰'],deco:['g_mt','g_river','g_plain','g_basin','w_dam','g_estuary'],foes:['s_ice','s_slime','s_boar'],sky:0xa8e4ff,top:0x6fcf6a,side:0x7d6a52,path:0xd9c9a0,built:1},
  {k:'4a2',n:'三合院村',g:4,boss:'s_boar',bn:'拆房怪',tr:['a_lamp','古早煤油燈'],deco:['h_stone','h_hak','a_well','a_stove','a_mill','a_lamp'],foes:['s_boar','s_ghost','s_flame'],sky:0xffe7c8,top:0x93c968,side:0xa0603c,path:0xe7c39a,built:1},
@@ -740,7 +740,7 @@ function p41World(g){
  p.budget=global.AdventureFrameBudget?new global.AdventureFrameBudget(g.ren.getPixelRatio()):null;
  // Use each district's original palette while retaining the generated materials.
  var m=p16Mats(g);
- var district=ZONES.indexOf(g.z),detail=new T.Group(),festive=/4a3|4a4|3b2/.test(g.z.k),forest=/3a2|4b1|4b4/.test(g.z.k);
+ var district=ZONES.indexOf(g.z),detail=new T.Group(),festive=/4a3|4a4|3b3/.test(g.z.k),forest=/3a2|4b1|4b4/.test(g.z.k);
  // Side landmarks are outside the route; they never create collision surfaces.
  for(var i=0;i<8;i++){
   var side=i%2?1:-1,x=side*(19+(district%3)),z=-12-i*24,y=-2;
@@ -827,7 +827,7 @@ var p47Animate0=p16Animate;p16Animate=function(actor,dt,g,self){if(self&&g.p47q)
 };
 /* 每一區的家鄉建築 [主建築, 兩旁建築…]：[模型包, 名稱, 寬] */
 var P47Z={'3a3':[['taiwan','school',8],['village','house_b',4.2],['nature','tree_round',4]],'3a1':[['taiwan','shop_a',4.8],['taiwan','shop_b',4.8],['village','house_c',4.4],['village','house_a',4.4]],'3a2':[['taiwan','school',8],['village','tavern',4.6],['village','house_b',4.2]],'3a4':[['taiwan','school',8],['village','tent',4.2],['village','target',2.2]],
- '3b1':[['taiwan','shop_b',4.8],['city','b_e',6.2],['city','b_a',4.8],['taiwan','shop_a',4.8]],'3b2':[['taiwan','stall',4.2],['taiwan','shop_a',4.8],['village','market',5],['taiwan','stall',4]],'3b3':[['city','b_g',6.6],['taiwan','shop_b',4.8],['city','b_e',6.4],['city','b_c',4.6]],'3b4':[['taiwan','paifang',7],['village','mine',5.4],['taiwan','sanheyuan',7.6]],
+ '3b1':[['taiwan','shop_b',4.8],['city','b_e',6.2],['city','b_a',4.8],['taiwan','shop_a',4.8]],'3b2':[['city','b_g',6.6],['taiwan','shop_b',4.8],['city','b_e',6.4],['city','b_c',4.6]],'3b3':[['taiwan','stall',4.2],['taiwan','shop_a',4.8],['village','market',5],['taiwan','stall',4]],'3b4':[['taiwan','paifang',7],['village','mine',5.4],['taiwan','sanheyuan',7.6]],
  '4a1':[['village','watermill',5],['village','windmill',4.6],['village','lumbermill',5]],'4a2':[['taiwan','sanheyuan',8.4],['village','well',3],['taiwan','paifang',6.4],['taiwan','sanheyuan',8]],'4a3':[['taiwan','temple',7.6],['taiwan','shop_a',4.8],['taiwan','paifang',6.4],['taiwan','stall',4]],'4a4':[['taiwan','temple',7.4],['taiwan','stall',4.2],['taiwan','shop_b',4.8],['taiwan','lanternpost',1.8]],
  '4b1':[['village','windmill',4.8],['taiwan','ricefield',6.4],['village','watermill',4.8],['taiwan','sanheyuan',7.6]],'4b2':[['city','b_h',6.4],['city','b_f',6.2],['taiwan','shop_a',4.8],['city','b_b',5.4]],'4b3':[['taiwan','station',8],['city','b_d',5],['taiwan','shop_b',4.8],['city','b_a',4.8]],'4b4':[['taiwan','temple',7.4],['taiwan','sanheyuan',7.8],['taiwan','stall',4.2],['village','house_d',4.4]]};
 function p47Set(g){return P47Z[g.z.k]||P47Z['3a3']}
@@ -836,7 +836,7 @@ var p47Pav0=p16Pavilion;p16Pavilion=function(g,x,y,z,scale,kind){var root=p47Pav
  p47Swap(root,root,q[0],q[1],{w:Math.min(q[2],kind==='school'?7.4:6.4)*(w<.6?.8:1)*(start&&/^(shop|b_|stall)/.test(q[1])?.74:1)});return root};
 /* 新的花和樹叢在 p47World 統一種，舊的不再重複畫 */
 var p47Flower0=p16Flowers;p16Flowers=function(){if(!p47On())return p47Flower0.apply(this,arguments)};
-var p47Tree0=p16Tree;p16Tree=function(g,x,y,z,scale){var root=p47Tree0.apply(this,arguments);if(!p47On())return root;var n=g.p47t=(g.p47t||0)+1,k=/3b2|4b1|4b4|3a1/.test(g.z.k)?['fruit_tree','tree_round','palm']:/3b4|4a1|3a2/.test(g.z.k)?['tree_round','pine_b','tree_round']:['tree_round','fruit_tree','tree_round'],i=k[n%3];
+var p47Tree0=p16Tree;p16Tree=function(g,x,y,z,scale){var root=p47Tree0.apply(this,arguments);if(!p47On())return root;var n=g.p47t=(g.p47t||0)+1,k=/3b3|4b1|4b4|3a1/.test(g.z.k)?['fruit_tree','tree_round','palm']:/3b4|4a1|3a2/.test(g.z.k)?['tree_round','pine_b','tree_round']:['tree_round','fruit_tree','tree_round'],i=k[n%3];
  p47Swap(root,root,'nature',i,{h:3.1+(n%4)*.16,ry:n*1.7});return root};
 /* 家鄉圖片變成立在建築前面的木框告示牌 */
 var p47Bld0=Game.prototype.bld;Game.prototype.bld=function(k,x,y,z,s){var p=p47Bld0.apply(this,arguments);if(!p47On()||!p.isGroup&&p.type!=='Group')return p;var art=p.children.filter(function(c){return c.isMesh&&c.geometry.type==='PlaneGeometry'&&c.material.map})[0];if(!art)return p;var m=p16Mats(this),sg=new T.Group(),sd=x<0?1:-1;
@@ -845,7 +845,7 @@ var p47Bld0=Game.prototype.bld;Game.prototype.bld=function(k,x,y,z,s){var p=p47B
 var p47House0=Game.prototype.house;Game.prototype.house=function(x,z,col,w,h,d){var g=this,b=p47House0.apply(g,arguments);if(!p47On()||!b.p16Art)return b;var i=g.p47h=(g.p47h||0)+1,q=[['taiwan','shop_a'],['village','house_b'],['taiwan','shop_b']][(i-1)%3],root=b.p16Art,old=root.children.slice();
  global.RT3D.put(root,q[0],q[1],{y:-h/2,z:q[0]==='taiwan'?-.32:-.05,w:q[0]==='taiwan'?3.7:3.7,done:function(){old.forEach(function(c){c.visible=false})}});return b};
 function p47World(g){if(!p47On())return;g.p47q=global.RT3D.guard(g.ren,g.sc,{ownRatio:true});
-var p=g.p47={},R=rng(g.seed+47047),RT=global.RT3D,z=g.z.k,city=/3b1|3b3|4b2|4b3/.test(z),fest=/3b2|4a3|4a4/.test(z),mount=/4a1|3b4|4b4|3a2/.test(z);
+var p=g.p47={},R=rng(g.seed+47047),RT=global.RT3D,z=g.z.k,city=/3b1|3b2|4b2|4b3/.test(z),fest=/3b3|4a3|4a4/.test(z),mount=/4a1|3b4|4b4|3a2/.test(z);
  // 霧在 110 就完全遮住了，更遠的本來就看不到，不用再畫
  var dome=g.p16.skyDome;if(dome&&g.sc.fog&&g.sc.fog.far<=112){dome.geometry.computeBoundingSphere();var dr=dome.geometry.boundingSphere.radius;dome.scale.setScalar(112/dr);p.dome=dome;g.cam.far=124;g.cam.updateProjectionMatrix()}
  

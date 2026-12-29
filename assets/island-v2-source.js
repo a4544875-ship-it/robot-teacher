@@ -16,6 +16,13 @@ var V2=(function(){
     v2circle:{id:'v2circle',zh:'圓形魔法陣',en:'Circle Magic',ico:'⭕',bg:'clock',sub:'math',d:'圓心、半徑、直徑，認識正方形和長方形；二年級認識形狀。'},
     v2table:{id:'v2table',zh:'小鎮統計站',en:'Town Data Desk',ico:'📊',bg:'clock',sub:'math',d:'看懂統計表和圖畫統計，找最多、算相差、加總。'},
     v2calendar:{id:'v2calendar',zh:'魔法月曆',en:'Magic Calendar',ico:'📅',bg:'clock',sub:'math',d:'看月曆找星期幾、算過幾天、認識大月小月；三年級加上日時分秒換算。'},
+    v2story:{id:'v2story',zh:'應用題偵探',en:'Word Problem Detective',ico:'🔍',bg:'clock',sub:'math',d:'兩步驟應用題、估一估大約多少；先想先算什麼，再算什麼。'},
+    v2divide:{id:'v2divide',zh:'分糖果工廠',en:'Candy Sharing Factory',ico:'🍬',bg:'kitchen',sub:'math',d:'平分、分裝，有餘數的除法，還有「至少要幾輛車」的生活題。'},
+    v2pattern:{id:'v2pattern',zh:'規律魔法陣',en:'Pattern Magic',ico:'🔷',bg:'clock',sub:'math',d:'找圖形和數字的規律、正方體展開圖、剪剪拼拼；二年級量周長。'},
+    v2force:{id:'v2force',zh:'力與光實驗室',en:'Force & Light Lab',ico:'🔦',bg:'kitchen',sub:'sci',d:'推力拉力、彈性和摩擦力；光直直走、遇到鏡子會反射。'},
+    v2earth:{id:'v2earth',zh:'大地探險隊',en:'Earth Explorers',ico:'⛰️',bg:'kitchen',sub:'sci',d:'礫石砂黏土、水和風改變地表、地震來了怎麼辦。'},
+    v2change:{id:'v2change',zh:'變化魔法屋',en:'Change Magic House',ico:'🔥',bg:'kitchen',sub:'sci',d:'重量和體積、燃燒三條件、生鏽和發酵，溫度帶來的變化。'},
+    v2talk:{id:'v2talk',zh:'教室對話站',en:'Classroom Talk',ico:'💬',bg:'sky',sub:'en',d:'聽懂老師的教室英文、學會招呼和回應，拍拍音節、找重音。'},
     v2clock:{id:'v2clock',zh:'時鐘修理師',en:'Clock Workshop',ico:'🕰️',bg:'clock',sub:'math',d:'修好時鐘、安排出發時間，練習讀鐘與時間計算。'},
     smoon:{id:'smoon',zh:'月相觀測站',en:'Moon Observatory',ico:'🌙',bg:'moon',sub:'sci',station:'moon',d:'月亮不會自己發光！觀察亮面、月相與變化。',levels:[['月亮觀察員','辨認月亮的亮面與月相'],['月相時間軸','排出月相變化的順序'],['月亮小偵探','理解月相與觀察方法']]},
     ssound:{id:'ssound',zh:'聲音魔法工坊',en:'Sound Studio',ico:'🎵',bg:'sound',sub:'sci',station:'sound',d:'操作振動實驗，分清音量與音高。',levels:[['看見振動','觀察物體振動與聲音'],['音量調音師','比較振動幅度與音量'],['音高實驗室','比較振動快慢與音高']]},
@@ -31,7 +38,7 @@ var V2=(function(){
   function give(n){if(!isKid())return;roundPts+=n*10;Store.award(who,n*10,curGame);plusFx(n*10)}
   function talk(t,lang){if(muted||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang=lang||'zh-TW';u.rate=.82;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}}
   function stop(){serial++;if(active){active.done=true;active=null}try{window.speechSynthesis.cancel()}catch(e){}}
-  function companion(m){return m.id==='v2post'||m.id==='v2phonics'?'owl':m.id==='v2fraction'||m.id==='v2cash'?'fox':m.id==='v2kitchen'?'frog':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'||m.id==='v2scale'||m.id==='v2circle'||m.id==='v2table'||m.id==='v2calendar'?'robot':m.id==='v2decimal'?'fox':'frog'}
+  function companion(m){return m.id==='v2post'||m.id==='v2phonics'||m.id==='v2talk'?'owl':m.id==='v2fraction'||m.id==='v2cash'?'fox':m.id==='v2kitchen'||m.id==='v2earth'||m.id==='v2change'?'frog':m.id==='v2force'?'owl':m.id==='v2clock'||m.id==='v2measure'||m.id==='v2bricks'||m.id==='v2scale'||m.id==='v2circle'||m.id==='v2table'||m.id==='v2calendar'||m.id==='v2story'||m.id==='v2pattern'?'robot':m.id==='v2decimal'||m.id==='v2divide'?'fox':'frog'}
   function world(s,body){
     s.root=gBody;gBody.innerHTML='<section class="v2world'+(s.meta.id==='swind'?' a23-science':'')+'" style="background-image:url('+PATH+s.meta.bg+'.webp)"><div class="v2hud"><span>'+s.meta.ico+' '+esc(s.meta.zh)+' · '+egrade+'年級</span><button id="v2Leave" aria-label="離開新版遊戲">← '+(s.meta.station?'回小島':'回選單')+'</button></div><div class="v2glass">'+body+'</div></section>';
     bind(el('#v2Leave'),'click',function(){var m=s.meta;stop();if(m.station)station(m);else backGameHome()});
@@ -293,6 +300,8 @@ var V2=(function(){
     while(new Set(cnt).size<cnt.length)cnt=fr.map(function(){return 2+rand(g<=2?6:10)});
     var mxI=cnt.indexOf(Math.max.apply(null,cnt)),mnI=cnt.indexOf(Math.min.apply(null,cnt));
     if(g<=2){var data=fr.map(function(f,k){return [f[0],f[1],cnt[k]]});
+      if(t===2){var CL=[['水果',['🍎 蘋果','🍌 香蕉','🍇 葡萄','🍓 草莓']],['文具',['✏️ 鉛筆','📏 尺','📒 筆記本','✂️ 剪刀']],['動物',['🐶 小狗','🐱 小貓','🐰 兔子','🐟 魚']]],ca=mix(CL).slice(0,2),na=1+rand(4),nb=1+rand(4);while(nb===na)nb=1+rand(4);var items=mix(ca[0][1]).slice(0,na).concat(mix(ca[1][1]).slice(0,nb)),askA=rand(2)===0,ans=askA?na:nb,xc=w3(ans,[na+nb,askA?nb:na,ans+1,ans-1].filter(function(v){return v>0}),function(v){return v+' 個'});
+        return choices('把下面的東西分成「'+ca[0][0]+'」和「'+ca[1][0]+'」兩類。「'+(askA?ca[0][0]:ca[1][0])+'」有幾個？　'+mix(items).join('、'),xc[0],xc[1],'先一個一個分類：'+ca[0][0]+'有 '+na+' 個，'+ca[1][0]+'有 '+nb+' 個。',null,'m:classify')}
       if(t%3===0)return choices('全班最喜歡哪一種水果的人最多？',fr[mxI][1],fr.filter(function(f,k){return k!==mxI}).map(function(f){return f[1]}),'數一數每一排的圖案，'+fr[mxI][1]+'有 '+cnt[mxI]+' 個，最多。',pictoSVG(data),'m:picto-max');
       var k=rand(fr.length),x=w3(cnt[k],[cnt[k]+1,cnt[k]-1,cnt[k]+2].filter(function(z){return z>0}),function(z){return z+' 人'});return choices('喜歡'+fr[k][1]+'的有幾人？（一個圖案代表 1 人）',x[0],x[1],'數一數'+fr[k][1]+'那一排有 '+cnt[k]+' 個圖案，就是 '+cnt[k]+' 人。',pictoSVG(data),'m:picto-n')}
     var rows=fr.map(function(f,k){return [f[0]+' '+f[1],cnt[k]]}),tb=tableSVG(['水果','人數'],rows,'喜歡的水果統計表');
@@ -321,8 +330,134 @@ var V2=(function(){
     T.push(['2 天 = 幾小時？','48 小時',['24 小時','36 小時','60 小時'],'1 天 24 小時，2 天就是 24 × 2 = 48 小時。']);
     var tq=T[rand(T.length)];return choices(tq[0],tq[1],tq[2],tq[3],null,'m:time-unit')}
 
+  /* ===== v157 補課綱缺口：應用題偵探（兩步驟、估算）、分糖果工廠（有餘數除法、平分）、規律魔法陣（規律、展開圖、周長） ===== */
+  var PPL=['小明','小華','小美','阿寶','小安','小芸'],THG=[['彈珠','顆'],['貼紙','張'],['餅乾','片'],['鉛筆','枝'],['糖果','顆']];
+  function storyQ(i,g){var t=i%4,p=pick(PPL),th=pick(THG),u=th[1],fmt=function(v){return v+' '+u};
+    if(g<=2){
+      if(t===0||t===2){var a=20+rand(70),b=10+rand(40),ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,s=ra+rb,x=w3(s,[s+10,s-10,a+b,s+20].filter(function(v){return v>0}),function(v){return '大約 '+v});
+        return choices(p+'有 '+a+' '+u+th[0]+'，又拿到 '+b+' '+u+'。用「估一估」：大約有幾'+u+'？（先把兩個數都看成最接近的整十）',x[0],x[1],a+' 大約是 '+ra+'，'+b+' 大約是 '+rb+'，'+ra+' + '+rb+' = '+s+'。',null,'m:est2')}
+      if(t===1){var a1=30+rand(40),b1=5+rand(15),c1=5+rand(15),r=a1-b1-c1,x1=w3(r,[r+b1,r+c1,a1-b1,r+10,r-1].filter(function(v){return v>0}),fmt);
+        return choices(p+'有 '+a1+' '+u+th[0]+'，送給妹妹 '+b1+' '+u+'，又送給弟弟 '+c1+' '+u+'，還剩幾'+u+'？',x1[0],x1[1],'先算送出去：'+a1+' − '+b1+' = '+(a1-b1)+'，再 '+(a1-b1)+' − '+c1+' = '+r+'。',null,'m:two2')}
+      var k=2+rand(4),n=2+rand(4),add=1+rand(6),tot=k*n+add,x2=w3(tot,[k*n,tot+k,tot-1,k+n+add],fmt);
+      return choices('每盒有 '+k+' '+u+th[0]+'，'+p+'買了 '+n+' 盒，又多拿 '+add+' '+u+'，一共有幾'+u+'？',x2[0],x2[1],'先算 '+n+' 盒：'+k+' × '+n+' = '+(k*n)+'，再加 '+add+'：'+tot+'。',null,'m:two2b')}
+    if(t===0){var A=100+rand(800),B=100+rand(800),rA=Math.round(A/100)*100,rB=Math.round(B/100)*100,plus=rand(2)===0||A<B;if(!plus&&rA<=rB){plus=true}
+      var E=plus?rA+rB:rA-rB,x3=w3(E,[E+100,E-100,E+200,plus?A+B:A-B].filter(function(v){return v>0}),function(v){return '大約 '+v+' 元'});
+      return choices(plus?'書包 '+A+' 元、外套 '+B+' 元。估一估，兩樣大約共要多少元？（先看成最接近的整百）':'媽媽帶了 '+A+' 元，買了 '+B+' 元的東西。估一估，大約剩多少元？（先看成最接近的整百）',x3[0],x3[1],A+' 大約是 '+rA+'，'+B+' 大約是 '+rB+'，'+rA+(plus?' + ':' − ')+rB+' = '+E+'。',null,'m:est3')}
+    if(t===1){var per=3+rand(7),bx=2+rand(5),kids=[2,3,4,5,6].filter(function(z){return per*bx%z===0&&per*bx/z>1}),kk=kids.length?pick(kids):1;
+      if(kk===1){per=4;bx=3;kk=2}var each=per*bx/kk,x4=w3(each,[per*bx,each+1,each-1,per+bx].filter(function(v){return v>0}),fmt);
+      return choices('一盒有 '+per+' '+u+th[0]+'，買了 '+bx+' 盒，平分給 '+kk+' 個人，每人分到幾'+u+'？',x4[0],x4[1],'先算全部：'+per+' × '+bx+' = '+(per*bx)+'，再平分：'+(per*bx)+' ÷ '+kk+' = '+each+'。',null,'m:two3a')}
+    if(t===2){var a5=2+rand(4),b5=2+rand(5),c5=2+rand(4),r5=a5*b5*c5,x5=w3(r5,[a5*b5+c5,r5+a5*b5,a5+b5+c5,r5-c5].filter(function(v){return v>0}),function(v){return v+' 顆'});
+      return choices('一包有 '+a5+' 顆糖，一盒有 '+b5+' 包，'+p+'買了 '+c5+' 盒，一共有幾顆糖？',x5[0],x5[1],'連乘：'+a5+' × '+b5+' = '+(a5*b5)+'（一盒），'+(a5*b5)+' × '+c5+' = '+r5+'。',null,'m:two3b')}
+    var price=10+rand(40),n6=2+rand(4),pay=Math.ceil(price*n6/100)*100;if(pay===price*n6)pay+=100;var ch=pay-price*n6,x6=w3(ch,[pay-price,price*n6,ch+price,ch-10].filter(function(v){return v>0}),function(v){return v+' 元'});
+    return choices('一枝筆 '+price+' 元，'+p+'買了 '+n6+' 枝，付了 '+pay+' 元，可以找回多少元？',x6[0],x6[1],'先算總價：'+price+' × '+n6+' = '+(price*n6)+' 元，再 '+pay+' − '+(price*n6)+' = '+ch+' 元。',null,'m:two3c')}
+  function candySVG(total,group,label){var cols=Math.min(10,total),rows=Math.ceil(total/cols),b='';for(var k=0;k<total;k++){var gi=Math.floor(k/group),full=gi<Math.floor(total/group),x=16+(k%cols)*26,y=18+Math.floor(k/cols)*26;b+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="'+(full?['#ff7aa8','#6cc4ff','#ffc84a','#7ad27a','#b18cff','#ff9e5e'][gi%6]:'#c9cfd8')+'" stroke="#fff" stroke-width="2"/>'}
+    return svgWrap(cols*26+8,rows*26+12,label,b)}
+  function divideQ(i,g){var t=i%4,th=pick(THG),u=th[1];
+    if(g<=2){var per=2+rand(4),n=2+rand(4),tot=per*n;
+      if(t%2===0){var x=w3(per,[per+1,per-1,n,tot].filter(function(v){return v>0}),function(v){return v+' '+u});return choices(tot+' '+u+th[0]+'平分給 '+n+' 個人，每人分到幾'+u+'？',x[0],x[1],'一人一'+u+'輪流分，分完每人有 '+per+' '+u+'。'+n+' × '+per+' = '+tot+'。',candySVG(tot,per,'平分糖果'),'m:share2')}
+      var x2=w3(n,[n+1,n-1,per,tot].filter(function(v){return v>0}),function(v){return v+' 人'});return choices(tot+' '+u+th[0]+'，每人分 '+per+' '+u+'，可以分給幾個人？',x2[0],x2[1],'每 '+per+' '+u+'圈成一份，共圈出 '+n+' 份。',candySVG(tot,per,'分裝'),'m:share2b')}
+    var d=2+rand(8),q=2+rand(8),r=rand(d),tot2=d*q+r;
+    if(t===0){var x3=w3(q+' 顆，剩 '+r+' 顆',[(q+1)+' 顆，剩 '+r+' 顆',q+' 顆，剩 '+(r+1)+' 顆',(q-1)+' 顆，剩 '+(r+d)+' 顆',q+' 顆，剩 '+(r?0:1)+' 顆']);
+      return choices(tot2+' 顆糖平分給 '+d+' 個人，每人分到幾顆？還剩幾顆？',x3[0],x3[1],d+' × '+q+' = '+(d*q)+'，'+tot2+' − '+(d*q)+' = '+r+'。剩下的 '+r+' 顆比 '+d+' 少，不能再平分。',candySVG(tot2,d,'有餘數的除法'),'m:div-r')}
+    if(t===1){var x4=w3(tot2+' ÷ '+d+' = '+q+' … '+r,[tot2+' ÷ '+d+' = '+(q+1)+' … '+r,tot2+' ÷ '+d+' = '+q+' … '+(r+d),tot2+' ÷ '+d+' = '+(q-1)+' … '+(r+d)].filter(function(z){return z!==tot2+' ÷ '+d+' = '+q+' … '+r}));
+      return choices('哪一個算式是對的？（… 後面是餘數）',x4[0],x4[1],d+' × '+q+' + '+r+' = '+tot2+'，而且餘數 '+r+' 一定要比除數 '+d+' 小。',null,'m:div-eq')}
+    if(t===2){var cap=3+rand(5),ppl=10+rand(30);if(ppl%cap===0)ppl++;var need=Math.ceil(ppl/cap),x5=w3(need,[need-1,need+1,Math.floor(ppl/cap)+2].filter(function(v){return v>0}),function(v){return v+' 輛'});
+      return choices(ppl+' 個人去郊遊，每輛車最多坐 '+cap+' 人，至少要幾輛車？',x5[0],x5[1],ppl+' ÷ '+cap+' = '+Math.floor(ppl/cap)+' … '+(ppl%cap)+'，剩下的 '+(ppl%cap)+' 人也要坐車，所以要再多 1 輛，共 '+need+' 輛。',null,'m:div-up')}
+    var big=Math.floor(tot2/d)*d===tot2?tot2+1:tot2,qq=Math.floor(big/d),rr=big%d,x6=w3(qq,[qq+1,qq-1,big-d].filter(function(v){return v>0}),function(v){return v+' 盒'});
+    return choices(big+' 顆蛋，每 '+d+' 顆裝一盒，可以裝滿幾盒？',x6[0],x6[1],big+' ÷ '+d+' = '+qq+' … '+rr+'，剩下 '+rr+' 顆裝不滿一盒，所以只能裝滿 '+qq+' 盒。',null,'m:div-down')}
+  /* 展開圖：0~5 是能摺成正方體的，6~8 不能 */
+  var NETS=[[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]],[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2]],[[1,0],[0,1],[1,1],[2,1],[3,1],[2,2]],[[0,0],[1,0],[1,1],[2,1],[3,1],[3,2]],[[0,0],[1,0],[1,1],[2,1],[2,2],[3,2]],[[0,1],[1,1],[2,1],[2,0],[3,0],[4,0]],
+    [[0,1],[1,1],[2,1],[3,1],[1,0],[2,0]],[[0,0],[1,0],[2,0],[3,0],[4,0],[2,1]],[[0,0],[1,0],[0,1],[1,1],[2,1],[3,1]]];
+  function netSVG(n){var c=26,mx=0,my=0;n.forEach(function(p){mx=Math.max(mx,p[0]);my=Math.max(my,p[1])});return '<svg viewBox="0 0 '+((mx+1)*c+8)+' '+((my+1)*c+8)+'" style="width:'+((mx+1)*c+8)+'px;max-width:100%" aria-hidden="true">'+n.map(function(p){return '<rect x="'+(4+p[0]*c)+'" y="'+(4+p[1]*c)+'" width="'+c+'" height="'+c+'" fill="#ffe7a6" stroke="#c98b4a" stroke-width="2"/>'}).join('')+'</svg>'}
+  function gridShapeSVG(cells){var c=30,mx=0,my=0;cells.forEach(function(p){mx=Math.max(mx,p[0]);my=Math.max(my,p[1])});var W=(mx+3)*c,H=(my+3)*c,b='';for(var x=0;x<=mx+2;x++)for(var y=0;y<=my+2;y++)b+='<rect x="'+(x*c)+'" y="'+(y*c)+'" width="'+c+'" height="'+c+'" fill="none" stroke="#d9e3f0"/>';
+    cells.forEach(function(p){b+='<rect x="'+((p[0]+1)*c)+'" y="'+((p[1]+1)*c)+'" width="'+c+'" height="'+c+'" fill="#b9e6ff" stroke="#2f80ed" stroke-width="2"/>'});return svgWrap(W,H,'方格上的圖形',b)}
+  function perim(cells){var set={},p=0;cells.forEach(function(c){set[c[0]+','+c[1]]=1});cells.forEach(function(c){[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){if(!set[(c[0]+d[0])+','+(c[1]+d[1])])p++})});return p}
+  var SHP=[[[0,0],[1,0],[2,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[0,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[3,0]]];
+  function patternQ(i,g){var t=i%4;
+    if(t===0){var EM=[['🔴','🔵'],['⭐','🌙','☀️'],['🍎','🍎','🍌'],['🐶','🐱','🐱']],pat=pick(EM),n=pat.length,len=n*2+1+rand(n),seq=[];for(var k=0;k<len;k++)seq.push(pat[k%n]);var ans=pat[len%n],opts=[];['🔴','🔵','⭐','🌙','☀️','🍎','🍌','🐶','🐱'].forEach(function(e){if(e!==ans&&opts.length<3&&(pat.indexOf(e)>=0||opts.length<1))opts.push(e)});while(opts.length<3){var e2=pick(['🟢','🟡','🌸','🍇']);if(opts.indexOf(e2)<0&&e2!==ans)opts.push(e2)}
+      return choices('照規律，下一個是什麼？　'+seq.join(' ')+' ？',ans,opts,'每 '+n+' 個一組重複：'+pat.join(' ')+'，所以下一個是 '+ans+'。',null,'m:pat-shape')}
+    if(t===1){var st=1+rand(g<=2?10:20),d=g<=2?pick([2,5,10]):pick([3,4,6,7,9,11,25]),mul=g>2&&rand(3)===0,s=[st];for(var k2=1;k2<5;k2++)s.push(mul?s[k2-1]*2:s[k2-1]+d);if(mul&&s[0]>12){s=[1,2,4,8,16];}var nx=mul?s[4]*2:s[4]+d,x=w3(nx,[nx+1,nx-1,mul?s[4]+s[3]:nx+d,nx-d],function(v){return String(v)});
+      return choices('找規律：'+s.slice(0,5).join('、')+'、？',x[0],x[1],mul?'每一個數都是前一個的 2 倍，'+s[4]+' × 2 = '+nx+'。':'每次都多 '+d+'，'+s[4]+' + '+d+' = '+nx+'。',null,'m:pat-num')}
+    if(g<=2){var sh=pick(SHP),pp=perim(sh),x2=w3(pp,[pp+2,pp-2,sh.length,pp+1].filter(function(v){return v>0}),function(v){return v+' 公分'});
+      return choices('每一小格的邊長是 1 公分。藍色圖形一圈（周長）是幾公分？',x2[0],x2[1],'沿著藍色圖形的外框走一圈，一條邊一條邊數，共 '+pp+' 條，所以周長 '+pp+' 公分。',gridShapeSVG(sh),'m:perim')}
+    if(t===2){var good=rand(2)===0,ni=good?rand(6):6+rand(3);return choices('這個展開圖，可以摺成一個正方體嗎？',good?'可以摺成正方體':'不能摺成正方體',[good?'不能摺成正方體':'可以摺成正方體'],good?'把中間連成一排的面當成側面，上下各有一面當蓋子和底，剛好圍成正方體。':'摺起來會有兩個面疊在一起，另一邊卻空著，所以摺不成正方體。',netSVG(NETS[ni]),'m:net')}
+    var Q=[['兩個一樣的直角三角形，可以拼成下面哪一種形狀？','長方形',['圓形','五邊形','半圓形'],'兩個一樣的直角三角形，把長邊（斜邊）對齊拼起來，就是長方形（或正方形）。'],['一張正方形紙沿著對角線剪開，會得到什麼？','2 個一樣的三角形',['2 個長方形','4 個正方形','1 個圓形'],'正方形沿對角線剪開，得到兩個一樣大的三角形。'],['把長方形剪成兩半再重新拼起來，面積會怎樣？','面積不變',['面積變大','面積變小','面積變成 0'],'剪開再拼，紙的大小沒有增加也沒有減少，所以面積不變。'],['一個正方體有幾個面？','6 個',['4 個','8 個','12 個'],'正方體有上、下、前、後、左、右 6 個面，每個面都是正方形。'],['正方體的展開圖，一共有幾個正方形？','6 個',['4 個','5 個','8 個'],'正方體有 6 個面，所以展開圖有 6 個正方形。']],q=Q[(i>>2)%Q.length];
+    return choices(q[0],q[1],q[2],q[3],null,'m:cut')}
+
+  /* ===== v157 自然缺口：力與光實驗室、大地探險隊、變化魔法屋 ===== */
+  function arrowSVG(items,label){var b='';items.forEach(function(it,k){var y=40+k*60;b+='<rect x="20" y="'+(y-18)+'" width="44" height="36" rx="6" fill="#ffd98a" stroke="#c98b4a" stroke-width="2"/><text x="42" y="'+(y+6)+'" font-size="18" text-anchor="middle">📦</text><line x1="70" y1="'+y+'" x2="'+(70+it[0])+'" y2="'+y+'" stroke="#e5484d" stroke-width="6"/><polygon points="'+(74+it[0])+','+y+' '+(60+it[0])+','+(y-10)+' '+(60+it[0])+','+(y+10)+'" fill="#e5484d"/><text x="'+(86+it[0])+'" y="'+(y+6)+'" font-size="16" font-weight="800" fill="#253753">'+it[1]+'</text>'});return svgWrap(320,items.length*60+20,label,b)}
+  function mirrorSVG(){return svgWrap(300,170,'光照到鏡子','<rect x="40" y="140" width="220" height="10" fill="#9fc6e8" stroke="#4a7aa8"/><line x1="40" y1="20" x2="150" y2="138" stroke="#ffb800" stroke-width="5"/><line x1="150" y1="138" x2="260" y2="20" stroke="#ffb800" stroke-width="5" stroke-dasharray="8 6"/><text x="40" y="16" font-size="22">🔦</text><text x="250" y="16" font-size="14" font-weight="800" fill="#253753">？</text><text x="128" y="166" font-size="13" fill="#253753">鏡子</text>')}
+  function layersSVG(){return svgWrap(280,190,'倒進水裡沉澱的土','<rect x="70" y="10" width="140" height="170" rx="10" fill="#e6f4ff" stroke="#6b8aa8" stroke-width="3"/><rect x="74" y="140" width="132" height="36" fill="#9a7b5a"/><rect x="74" y="110" width="132" height="30" fill="#c9a77a"/><rect x="74" y="86" width="132" height="24" fill="#a88c7a" opacity=".85"/><text x="220" y="164" font-size="13" fill="#253753">A</text><text x="220" y="130" font-size="13" fill="#253753">B</text><text x="220" y="102" font-size="13" fill="#253753">C</text>')}
+  var SQ={
+   v2force:[
+    ['用手把門推開，這是哪一種力？','推力',['拉力','磁力','沒有用力'],'把東西往外推開，是推力；往自己這邊拉，是拉力。'],
+    ['拉開抽屜時，手對抽屜用的是什麼力？','拉力',['推力','浮力','磁力'],'往自己的方向拉，就是拉力。'],
+    ['用力捏黏土，黏土變扁了。這說明力可以改變物體的什麼？','形狀',['顏色','重量','味道'],'力可以改變物體的形狀，也可以改變它的運動。'],
+    ['踢足球時，球從停著變成飛出去。這說明力可以改變什麼？','物體的運動',['物體的顏色','物體的材料','物體的味道'],'力可以讓停著的東西動起來，也可以讓動的東西停下或轉彎。'],
+    ['圖中用箭頭表示推箱子的力，哪一個箱子被推的力最大？','箭頭最長的 C',['箭頭最短的 A','B','三個一樣大'],'箭頭越長，代表力越大；箭頭指的方向就是用力的方向。',function(){return arrowSVG([[40,'A'],[90,'B'],[150,'C']],'用箭頭表示力')}],
+    ['拉長橡皮筋，一放手它就縮回去。這是因為橡皮筋有什麼性質？','彈性',['磁性','溶解','導電'],'受力會變形、不受力會恢復原狀，這種性質叫彈性。'],
+    ['彈簧下面掛越重的東西，彈簧會怎麼樣？','拉得越長',['變得越短','完全不變','變成紅色'],'掛的東西越重，拉彈簧的力越大，彈簧伸得越長。彈簧秤就是用這個道理。'],
+    ['下面哪一個東西「沒有」用到彈性？','玻璃杯',['彈簧床','橡皮筋','跳跳球'],'玻璃杯受力不會變形再恢復，用力太大反而會破。'],
+    ['在粗糙的地毯上推玩具車，比在光滑的地板上推難，是因為什麼？','地毯的摩擦力比較大',['地毯比較香','玩具車變重了','地板有磁力'],'表面越粗糙，摩擦力越大，東西越不容易滑動。'],
+    ['手電筒的光可以穿過彎彎的水管照到另一頭嗎？','不行，光是直直前進的',['可以，光會轉彎','只有晚上可以','光會變成水'],'光沿著直線前進，所以遇到彎曲的管子就照不過去。'],
+    ['手電筒照向鏡子，光會怎樣？','被鏡子反射，改變方向',['穿過鏡子消失','被鏡子吃掉','變成聲音'],'光照到鏡子這種光滑的表面，會反射回來、改變前進的方向。',mirrorSVG],
+    ['汽車的照後鏡可以看到後面的車，是利用光的什麼性質？','反射',['溶解','彈性','蒸發'],'後面車子的光照到鏡子反射進司機眼睛，所以看得到後方。'],
+    ['潛望鏡可以從牆後面看到另一邊，裡面主要裝了什麼？','兩面鏡子',['一顆燈泡','一塊磁鐵','一個彈簧'],'光照到上面的鏡子轉彎往下，再被下面的鏡子反射進眼睛。'],
+    ['我們看得到書上的字，是因為什麼？','光照到書再反射進眼睛',['眼睛會發光','書會發光','字會發出聲音'],'大部分物體自己不發光，是反射了光，我們才看得到。'],
+    ['影子是怎麼產生的？','光直直前進被物體擋住',['光會轉彎','物體會發黑光','影子是水做的'],'光沿直線前進，被不透光的物體擋住，後面就形成影子。'],
+    ['用放大鏡和鏡子比較，鏡子主要的作用是？','反射光',['讓字變大','讓東西變熱','發出聲音'],'鏡子會反射光，所以可以照出我們的樣子。']],
+   v2earth:[
+    ['礫石、砂、黏土三種，顆粒最大的是哪一種？','礫石',['砂','黏土','一樣大'],'礫石顆粒最大，砂其次，黏土的顆粒最細小。'],
+    ['把相同的水倒進礫石、砂、黏土，哪一種的水流得最快、最不保水？','礫石',['黏土','砂','一樣快'],'礫石顆粒大、縫隙大，水很快就流走；黏土縫隙小，最能保水。'],
+    ['哪一種土最能把水留住？','黏土',['礫石','沙漠的沙','石頭'],'黏土顆粒細、縫隙小，最能保水，但太黏也容易積水。'],
+    ['把土倒進水裡攪一攪再靜置，最下面沉的是哪一種？','顆粒最大、最重的礫石（A）',['最細的黏土（C）','砂（B）','全部浮在水上'],'顆粒越大越重越先沉到底，所以由下往上是礫石、砂、黏土。',layersSVG],
+    ['土壤裡黑黑的、由落葉和動物遺體分解變成的東西叫什麼？','腐植質',['礫石','鹽巴','塑膠'],'腐植質讓土壤更肥沃，適合植物生長。'],
+    ['大石頭經過很久的風吹、日曬、雨淋，慢慢碎裂變小，這叫什麼？','風化',['融化','溶解','發酵'],'岩石長時間受到風、水、溫度變化的影響而碎裂，叫做風化。'],
+    ['河流的上游水流很急，常常會把河道切得深深的，這是水的什麼作用？','侵蝕',['堆積','蒸發','凝固'],'流水沖刷地表、帶走土石，叫侵蝕。'],
+    ['河流到了下游，水流變慢，砂和泥會怎樣？','慢慢沉下來堆積',['往上飛','變成岩石馬上消失','往上游流回去'],'水流變慢，搬不動的砂土就堆積下來，形成平原或沙洲。'],
+    ['海浪長時間拍打海岸的岩石，會形成什麼？','海蝕洞、海蝕平台等地形',['高山','火山','冰河'],'海浪的侵蝕會把海岸雕出各種特別的地形，例如野柳。'],
+    ['沙漠裡的岩石被風吹得奇形怪狀，主要是什麼的作用？','風',['雪','火','動物'],'風帶著沙粒長時間吹打岩石，也會改變地表。'],
+    ['地震發生時，在教室裡應該怎麼做？','趴下、掩護、穩住',['馬上衝出教室','站到窗戶旁邊','搭電梯下樓'],'先趴下、躲到桌子下掩護頭頸、抓穩桌腳，等搖晃停了再依指示疏散。'],
+    ['地震時為什麼不能搭電梯？','電梯可能停電卡住或故障',['電梯太慢','電梯會變熱','電梯不准小孩搭'],'地震可能造成停電或電梯故障，被困在裡面很危險。'],
+    ['家裡的「防災包」最適合放什麼？','水、乾糧、手電筒、急救用品',['玩具和遊戲機','漫畫書','新衣服'],'防災包要放災難時維持生活和安全需要的東西。'],
+    ['台灣為什麼常常發生地震？','台灣在板塊交界的地方',['台灣太熱','台灣的人太多','台灣常下雨'],'台灣位在歐亞板塊和菲律賓海板塊交界，板塊擠壓所以地震多。'],
+    ['山坡地大量砍樹，下大雨時容易發生什麼？','土石流',['下雪','地震','日食'],'樹根能抓住土壤，砍掉樹木後土石容易被大雨沖下來。'],
+    ['下面哪一個做法可以減少土壤被雨水沖走？','多種樹、種草保護地表',['把山坡的樹砍光','在河邊亂倒垃圾','把草地鋪滿水泥再沖水'],'植物的根能抓住土壤，減少侵蝕。']],
+   v2change:[
+    ['一樣大小的鐵塊和木塊，哪一個比較重？','鐵塊',['木塊','一樣重','看顏色決定'],'體積一樣時，不同材料的重量不一樣，鐵塊比木塊重。'],
+    ['比較兩個東西有多重，最準確的工具是？','秤',['尺','溫度計','時鐘'],'用秤可以量出重量；用手掂只能大約比較。'],
+    ['把石頭放進裝水的量杯，水位上升了，水位上升的多少代表什麼？','石頭的體積',['石頭的重量','石頭的顏色','石頭的溫度'],'石頭佔了水的空間，水位上升多少就是石頭的體積。'],
+    ['一公斤的棉花和一公斤的鐵，哪一個比較重？','一樣重',['鐵比較重','棉花比較重','不能比較'],'都是一公斤，重量一樣；只是棉花的體積大很多。'],
+    ['把一塊黏土捏成小狗的形狀，黏土的重量會怎樣？','不變',['變重','變輕','變成 0'],'形狀改變了，但黏土的多少沒變，所以重量不變。'],
+    ['東西要燒起來，需要哪三樣條件？','可以燒的東西、空氣（氧氣）、夠高的溫度',['水、沙、石頭','冰塊、風、鹽','只要有火柴盒'],'可燃物、助燃物（氧氣）和達到燃點的溫度，缺一樣就燒不起來。'],
+    ['用杯子蓋住點燃的蠟燭，蠟燭很快熄滅了，原因是？','杯子裡的空氣（氧氣）用完了',['杯子太冷','蠟燭變重了','杯子有磁力'],'燃燒需要氧氣，蓋住後氧氣用完，火就熄滅。'],
+    ['油鍋起火時，最好的滅火方法是？','關火並蓋上鍋蓋',['用水潑','用嘴吹','用扇子搧'],'蓋上鍋蓋隔絕空氣；油鍋起火用水潑會讓火噴濺更危險。'],
+    ['鐵釘放在潮濕的地方很容易生鏽，生鏽需要什麼？','水和空氣',['只要陽光','只要黑暗','只要冷氣'],'鐵和水、空氣中的氧氣作用，就會生鏽。'],
+    ['下面哪一個方法最能防止腳踏車生鏽？','保持乾燥，塗油或上漆',['常常淋雨','泡在水裡','用鹽水擦'],'隔絕水和空氣、保持乾燥，就不容易生鏽。'],
+    ['做麵包時麵團會膨脹，是什麼的作用？','酵母菌發酵',['鹽巴融化','麵粉生鏽','麵團燃燒'],'酵母菌發酵會產生氣體，讓麵團膨脹鬆軟。'],
+    ['麵團放在哪裡發酵得比較快？','溫暖的地方',['冷凍庫','冰塊上','冰箱裡'],'溫暖的溫度讓酵母菌比較活潑，發酵比較快。'],
+    ['牛奶放在室溫太久會變酸，放冰箱比較不容易壞，是因為？','溫度低，細菌長得慢',['冰箱有香味','冰箱會發光','牛奶怕黑'],'低溫讓細菌生長變慢，食物就比較不容易腐壞。'],
+    ['方糖放進熱水和冷水，哪一杯溶解得比較快？','熱水',['冷水','一樣快','都不會溶解'],'溫度越高，糖溶解得越快。'],
+    ['下面哪一種變化「不能」再變回原來的樣子？','紙燒成灰',['冰融化成水','水結成冰','巧克力融化再凝固'],'燃燒是不可逆的變化；融化和凝固可以來回變化。'],
+    ['鐵生鏽以後，鐵鏽和原本的鐵一樣嗎？','不一樣，變成了新的物質',['完全一樣','只是變髒了','擦一擦就回去了'],'生鏽是鐵變成新的物質（鐵鏽），顏色和性質都改變了。']]};
+  function sciQ(m,i,s){var P=SQ[m.id];if(!s.qo||s.qo.length<s.total){var idx=[];for(var k=0;k<P.length;k++)idx.push(k);s.qo=mix(idx)}var q=P[s.qo[i%s.qo.length]];return choices(q[0],q[1],q[2].slice(),q[3],q[4]?q[4]():null,'s:'+m.id)}
+
+  /* ===== v157 英文缺口：教室對話站（教室用語、招呼與回應、音節、重音、語調） ===== */
+  var TCMD=[['Stand up.','站起來'],['Sit down.','坐下'],['Open your book.','打開你的書'],['Close your book.','闔上你的書'],['Raise your hand.','舉手'],['Line up.','排隊'],['Be quiet, please.','請安靜'],['Listen carefully.','仔細聽'],['Look at the board.','看黑板'],['Take out your pencil.','拿出你的鉛筆'],['Come here, please.','請過來'],['Clean up your desk.','整理你的桌子']];
+  var TRESP=[['How are you?','I\'m fine, thank you.',['Goodbye.','I\'m ten.','It\'s a cat.']],['Thank you.','You\'re welcome.',['Good morning.','I\'m sorry.','Yes, it is.']],['Nice to meet you.','Nice to meet you, too.',['See you.','No, thanks.','I\'m hungry.']],['I\'m sorry.','That\'s OK.',['You\'re welcome.','Good night.','How old are you?']],['What\'s your name?','My name is Dave.',['I\'m fine.','It\'s red.','I like apples.']],['How old are you?','I\'m nine years old.',['I\'m fine.','My name is Ray.','It\'s Monday.']],['Good morning!','Good morning!',['Good night!','Goodbye!','You\'re welcome.']],['See you tomorrow.','See you.',['Nice to meet you.','Thank you.','I\'m sorry.']],['May I go to the restroom?','Yes, you may.',['No, I\'m fine.','It\'s a pen.','I\'m eight.']]];
+  var TSYL=[['cat','🐱',1],['dog','🐶',1],['fish','🐟',1],['apple','🍎',2],['tiger','🐯',2],['monkey','🐒',2],['pencil','✏️',2],['rabbit','🐰',2],['banana','🍌',3],['elephant','🐘',3],['computer','💻',3],['butterfly','🦋',3],['hamburger','🍔',3],['watermelon','🍉',4],['kangaroo','🦘',3],['pizza','🍕',2]];
+  var TSTR=[['apple','AP-ple',['ap-PLE']],['banana','ba-NA-na',['BA-na-na','ba-na-NA']],['computer','com-PU-ter',['COM-pu-ter','com-pu-TER']],['elephant','EL-e-phant',['el-E-phant','el-e-PHANT']],['tomato','to-MA-to',['TO-ma-to','to-ma-TO']],['guitar','gui-TAR',['GUI-tar']],['balloon','bal-LOON',['BAL-loon']],['kangaroo','kan-ga-ROO',['KAN-ga-roo','kan-GA-roo']],['monkey','MON-key',['mon-KEY']],['potato','po-TA-to',['PO-ta-to','po-ta-TO']],['giraffe','gi-RAFFE',['GI-raffe']],['pizza','PIZ-za',['piz-ZA']]];
+  var TCUL=[['在日本，人們打招呼常常怎麼做？','鞠躬',['碰鼻子','雙手合十','拍肩膀'],'日本人見面常常彎腰鞠躬表示禮貌。'],['在泰國，人們打招呼常常怎麼做？','雙手合十',['鞠躬','擁抱親臉頰','握拳碰碰'],'泰國人雙手合十放在胸前，說 Sawasdee。'],['在美國，第一次見面的大人常常怎麼打招呼？','握手並說 Nice to meet you.',['跪下來','雙手合十','背對對方'],'握手是很多西方國家常見的打招呼方式。'],['紐西蘭的毛利人有一種傳統打招呼方式是？','碰碰鼻子和額頭',['鞠躬','握拳','拍手三下'],'毛利人的傳統招呼叫 hongi，鼻子和額頭輕輕相碰。'],['英文問句 Are you OK? 唸的時候，句子最後的聲音通常？','往上揚 ↗',['往下降 ↘','完全不變','要大叫'],'用 Yes 或 No 回答的問句，句尾通常上揚。'],['英文 I like cats. 這種一般的句子，句尾聲音通常？','往下降 ↘',['往上揚 ↗','突然停住','唱成歌'],'一般的直述句，句尾通常下降。']];
+  function talkQ(i,g,s){var t=i%4,q;
+    if(t===0){var c=pick(TCMD),x=w3(c[1],TCMD.map(function(z){return z[1]}));q=choices('老師說了一句話，是什麼意思？',x[0],x[1],c[0]+' 的意思是「'+c[1]+'」。',null,'e:cmd');q.kind='hear';q.say=c[0];return q}
+    if(t===1){var r=pick(TRESP);q=choices('朋友對你說：「'+r[0]+'」你要怎麼回答？',r[1],r[2].slice(),'聽到 '+r[0]+'，可以回答 '+r[1],null,'e:resp');q.kind='hear';q.say=r[0];return q}
+    if(t===2||g<=2&&t===3&&i%8===3){var w=pick(TSYL),x2=w3(w[2]+' 拍',[1,2,3,4].map(function(n){return n+' 拍'}));q=choices('聽一聽，'+w[1]+' '+w[0]+' 要拍幾下（有幾個音節）？',x2[0],x2[1],w[0]+' 有 '+w[2]+' 個音節，一個音節拍一下。',null,'e:syl');q.kind='hear';q.say=w[0];return q}
+    if(i%8===3){var st=pick(TSTR);q=choices('聽一聽，'+st[0]+' 哪個部分唸得最重？（大寫是重音）',st[1],st[2].slice(),st[0]+' 的重音在 '+st[1]+'，大寫的地方要唸重、唸長一點。',null,'e:stress');q.kind='hear';q.say=st[0];if(q.opts.length<3)q.opts.push({label:'每個部分一樣重',ok:false});return q}
+    var cu=TCUL[(i>>2)%TCUL.length];return choices(cu[0],cu[1],cu[2].slice(),cu[3],null,'e:culture')}
+
   function make(s){var m=s.meta,g=s.grade,i=s.index,lv=s.level,csub=m.station?null:m.id==='v2post'?'e':m.sub==='math'?'m':null,CL=csub&&isKid()&&PGX&&PGX.chal?PGX.chal(who,csub):0;g=Math.min(6,g+CL);/* 挑戰等級越高，題目照高年級出 */
     if(m.id==='v2phonics')return phonicsQ(i,g,s);
+    if(m.id==='v2talk')return talkQ(i,g,s);
     if(m.id==='v2post'){
       var list=Learn.boost(poolW(),false),remaining=list.filter(function(w){return s.seen.indexOf(w[0])<0}),w=Learn.pick(remaining.length?remaining:list);s.seen.push(w[0]);var stage=g>=3&&(CL>=2?i%3!==0:i%2===1)?'spell':'delivery';
       if(stage==='spell')return {kind:'spell',title:'包裹標籤掉了！拼出「'+w[2]+'」。',hint:'點字母放到標籤上；點已放的字母可以收回。',word:w,why:w[0]+' 的意思是「'+w[2]+'」。'};
@@ -342,7 +477,7 @@ var V2=(function(){
       return {kind:'clock',title:txt,hint:'使用小時與分鐘選單調整時鐘，再按「完成修理」。',h:Math.floor(end/60)%12||12,m:end%60,why:why};
     }
     if(m.id==='v2measure')return measureQ(i,g);
-    if(m.id==='v2scale')return scaleQ(i,g);if(m.id==='v2decimal')return decimalQ(i,g);if(m.id==='v2circle')return circleQ(i,g);if(m.id==='v2table')return tableQ(i,g);if(m.id==='v2calendar')return calendarQ(i,g);
+    if(m.id==='v2scale')return scaleQ(i,g);if(m.id==='v2decimal')return decimalQ(i,g);if(m.id==='v2circle')return circleQ(i,g);if(m.id==='v2table')return tableQ(i,g);if(m.id==='v2calendar')return calendarQ(i,g);if(m.id==='v2story')return storyQ(i,g);if(m.id==='v2divide')return divideQ(i,g);if(m.id==='v2pattern')return patternQ(i,g);if(SQ[m.id])return sciQ(m,i,s);
     if(m.id==='v2bricks')return bricksQ(i,g);
     if(m.id==='v2cash')return cashQ(i,g);
     if(m.id==='v2kitchen')return kitchenQ(i,g,s);

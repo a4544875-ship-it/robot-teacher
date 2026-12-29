@@ -5,7 +5,7 @@ function p41World(g){
  p.budget=global.AdventureFrameBudget?new global.AdventureFrameBudget(g.ren.getPixelRatio()):null;
  // Use each district's original palette while retaining the generated materials.
  var m=p16Mats(g);
- var district=ZONES.indexOf(g.z),detail=new T.Group(),festive=/4a3|4a4|3b2/.test(g.z.k),forest=/3a2|4b1|4b4/.test(g.z.k);
+ var district=ZONES.indexOf(g.z),detail=new T.Group(),festive=/4a3|4a4|3b3/.test(g.z.k),forest=/3a2|4b1|4b4/.test(g.z.k);
  // Side landmarks are outside the route; they never create collision surfaces.
  for(var i=0;i<8;i++){
   var side=i%2?1:-1,x=side*(19+(district%3)),z=-12-i*24,y=-2;

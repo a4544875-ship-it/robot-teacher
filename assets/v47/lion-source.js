@@ -26,7 +26,7 @@ var p47Animate0=p16Animate;p16Animate=function(actor,dt,g,self){if(self&&g.p47q)
 };
 /* 每一區的家鄉建築 [主建築, 兩旁建築…]：[模型包, 名稱, 寬] */
 var P47Z={'3a3':[['taiwan','school',8],['village','house_b',4.2],['nature','tree_round',4]],'3a1':[['taiwan','shop_a',4.8],['taiwan','shop_b',4.8],['village','house_c',4.4],['village','house_a',4.4]],'3a2':[['taiwan','school',8],['village','tavern',4.6],['village','house_b',4.2]],'3a4':[['taiwan','school',8],['village','tent',4.2],['village','target',2.2]],
- '3b1':[['taiwan','shop_b',4.8],['city','b_e',6.2],['city','b_a',4.8],['taiwan','shop_a',4.8]],'3b2':[['taiwan','stall',4.2],['taiwan','shop_a',4.8],['village','market',5],['taiwan','stall',4]],'3b3':[['city','b_g',6.6],['taiwan','shop_b',4.8],['city','b_e',6.4],['city','b_c',4.6]],'3b4':[['taiwan','paifang',7],['village','mine',5.4],['taiwan','sanheyuan',7.6]],
+ '3b1':[['taiwan','shop_b',4.8],['city','b_e',6.2],['city','b_a',4.8],['taiwan','shop_a',4.8]],'3b2':[['city','b_g',6.6],['taiwan','shop_b',4.8],['city','b_e',6.4],['city','b_c',4.6]],'3b3':[['taiwan','stall',4.2],['taiwan','shop_a',4.8],['village','market',5],['taiwan','stall',4]],'3b4':[['taiwan','paifang',7],['village','mine',5.4],['taiwan','sanheyuan',7.6]],
  '4a1':[['village','watermill',5],['village','windmill',4.6],['village','lumbermill',5]],'4a2':[['taiwan','sanheyuan',8.4],['village','well',3],['taiwan','paifang',6.4],['taiwan','sanheyuan',8]],'4a3':[['taiwan','temple',7.6],['taiwan','shop_a',4.8],['taiwan','paifang',6.4],['taiwan','stall',4]],'4a4':[['taiwan','temple',7.4],['taiwan','stall',4.2],['taiwan','shop_b',4.8],['taiwan','lanternpost',1.8]],
  '4b1':[['village','windmill',4.8],['taiwan','ricefield',6.4],['village','watermill',4.8],['taiwan','sanheyuan',7.6]],'4b2':[['city','b_h',6.4],['city','b_f',6.2],['taiwan','shop_a',4.8],['city','b_b',5.4]],'4b3':[['taiwan','station',8],['city','b_d',5],['taiwan','shop_b',4.8],['city','b_a',4.8]],'4b4':[['taiwan','temple',7.4],['taiwan','sanheyuan',7.8],['taiwan','stall',4.2],['village','house_d',4.4]]};
 function p47Set(g){return P47Z[g.z.k]||P47Z['3a3']}
@@ -35,7 +35,7 @@ var p47Pav0=p16Pavilion;p16Pavilion=function(g,x,y,z,scale,kind){var root=p47Pav
  p47Swap(root,root,q[0],q[1],{w:Math.min(q[2],kind==='school'?7.4:6.4)*(w<.6?.8:1)*(start&&/^(shop|b_|stall)/.test(q[1])?.74:1)});return root};
 /* 新的花和樹叢在 p47World 統一種，舊的不再重複畫 */
 var p47Flower0=p16Flowers;p16Flowers=function(){if(!p47On())return p47Flower0.apply(this,arguments)};
-var p47Tree0=p16Tree;p16Tree=function(g,x,y,z,scale){var root=p47Tree0.apply(this,arguments);if(!p47On())return root;var n=g.p47t=(g.p47t||0)+1,k=/3b2|4b1|4b4|3a1/.test(g.z.k)?['fruit_tree','tree_round','palm']:/3b4|4a1|3a2/.test(g.z.k)?['tree_round','pine_b','tree_round']:['tree_round','fruit_tree','tree_round'],i=k[n%3];
+var p47Tree0=p16Tree;p16Tree=function(g,x,y,z,scale){var root=p47Tree0.apply(this,arguments);if(!p47On())return root;var n=g.p47t=(g.p47t||0)+1,k=/3b3|4b1|4b4|3a1/.test(g.z.k)?['fruit_tree','tree_round','palm']:/3b4|4a1|3a2/.test(g.z.k)?['tree_round','pine_b','tree_round']:['tree_round','fruit_tree','tree_round'],i=k[n%3];
  p47Swap(root,root,'nature',i,{h:3.1+(n%4)*.16,ry:n*1.7});return root};
 /* 家鄉圖片變成立在建築前面的木框告示牌 */
 var p47Bld0=Game.prototype.bld;Game.prototype.bld=function(k,x,y,z,s){var p=p47Bld0.apply(this,arguments);if(!p47On()||!p.isGroup&&p.type!=='Group')return p;var art=p.children.filter(function(c){return c.isMesh&&c.geometry.type==='PlaneGeometry'&&c.material.map})[0];if(!art)return p;var m=p16Mats(this),sg=new T.Group(),sd=x<0?1:-1;
@@ -44,7 +44,7 @@ var p47Bld0=Game.prototype.bld;Game.prototype.bld=function(k,x,y,z,s){var p=p47B
 var p47House0=Game.prototype.house;Game.prototype.house=function(x,z,col,w,h,d){var g=this,b=p47House0.apply(g,arguments);if(!p47On()||!b.p16Art)return b;var i=g.p47h=(g.p47h||0)+1,q=[['taiwan','shop_a'],['village','house_b'],['taiwan','shop_b']][(i-1)%3],root=b.p16Art,old=root.children.slice();
  global.RT3D.put(root,q[0],q[1],{y:-h/2,z:q[0]==='taiwan'?-.32:-.05,w:q[0]==='taiwan'?3.7:3.7,done:function(){old.forEach(function(c){c.visible=false})}});return b};
 function p47World(g){if(!p47On())return;g.p47q=global.RT3D.guard(g.ren,g.sc,{ownRatio:true});
-var p=g.p47={},R=rng(g.seed+47047),RT=global.RT3D,z=g.z.k,city=/3b1|3b3|4b2|4b3/.test(z),fest=/3b2|4a3|4a4/.test(z),mount=/4a1|3b4|4b4|3a2/.test(z);
+var p=g.p47={},R=rng(g.seed+47047),RT=global.RT3D,z=g.z.k,city=/3b1|3b2|4b2|4b3/.test(z),fest=/3b3|4a3|4a4/.test(z),mount=/4a1|3b4|4b4|3a2/.test(z);
  // 霧在 110 就完全遮住了，更遠的本來就看不到，不用再畫
  var dome=g.p16.skyDome;if(dome&&g.sc.fog&&g.sc.fog.far<=112){dome.geometry.computeBoundingSphere();var dr=dome.geometry.boundingSphere.radius;dome.scale.setScalar(112/dr);p.dome=dome;g.cam.far=124;g.cam.updateProjectionMatrix()}
  

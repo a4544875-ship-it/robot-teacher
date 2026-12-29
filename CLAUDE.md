@@ -48,6 +48,8 @@
 - 中文字型切成 5 包 `assets/fonts/hn/h0..h4-<雜湊>.woff2`（unicode-range），首屏只載 h0。新增大量中文字後跑 `python3 tools/build-font-slices.py`（來源 `tools/fonts/huninn-core-src.woff2`、首屏字 `tools/fonts/first-screen-chars.txt`），它會自動改 index.html 與 sw.js。
 - 封面 `assets/v17/cover/bg.webp` 壓到 143 KB 並 preload；Google 英文字型改成不擋畫面。
 - 數學新冒險（island-v2-source.js）：`v2scale` 魔法秤、`v2decimal` 小數果汁吧、`v2circle` 圓形魔法陣、`v2table` 小鎮統計站、`v2calendar` 魔法月曆；二年級自動降難度；12/30 起進今日任務。
+- 社會三下改成南一版（social.js 的 MAP 與 v157 搬題區塊）：3b1 居住的地方、3b2 地方生活、3b3 生活理財、3b4 居住地方的地名與故事；移除 3bx。town.js、adv.js（含 v47/lion-source.js 再跑 sync-lion.py）、expert-soc.js 同步改。三上仍是舊單元（孩子已有紀錄，先不動）。
+- 補課綱缺口（island-v2-source.js）：數學 `v2story` 應用題偵探、`v2divide` 分糖果工廠、`v2pattern` 規律魔法陣（展開圖 NETS 前 6 個可摺、後 3 個不可摺，已用摺疊模擬驗證）、統計站二年級加分類；自然 `v2force`、`v2earth`、`v2change`（題庫 `SQ`，卡片插在自然地圖下方，跟 td_s 同一段）；英文 `v2talk` 教室對話站（`kind:'hear'` 自動唸）。12/31 起進今日任務。
 - 花園：每日天氣 `gwDay()`（晴／雨／彩虹，兄弟同一天相同）、季節 `gwSeason()`；雨天自動澆水一次（`k.wx`）；彩虹日稀有動物較常來；數學花園配種 `fbBreed`（相鄰兩束花每天一次，圖鑑 `k.fb.s`，顏色用 `FB_BASE` 換算 hue-rotate）。
 
 接下來：
